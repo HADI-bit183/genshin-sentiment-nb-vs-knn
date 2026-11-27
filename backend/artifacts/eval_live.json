@@ -1,0 +1,50 @@
+{
+ "dataset_file": "data_bersih_genshin (1).xlsx",
+ "n_total": 7973,
+ "n_train": 6378,
+ "n_test": 1595,
+ "naive_bayes": {
+  "model": "Naive Bayes",
+  "accuracy": 0.8244514106583072,
+  "precision_macro": 0.8131974897803393,
+  "recall_macro": 0.8162660553214067,
+  "f1_macro": 0.8146377259128657,
+  "train_sec": 0.270686875,
+  "predict_sec": 0.02508683300000003,
+  "confusion_matrix": [
+   [
+    841,
+    148
+   ],
+   [
+    132,
+    474
+   ]
+  ]
+ },
+ "knn": {
+  "model": "KNN",
+  "accuracy": 0.7667711598746082,
+  "precision_macro": 0.7570618041420076,
+  "recall_macro": 0.7368437298734929,
+  "f1_macro": 0.7434387355880492,
+  "train_sec": 0.13053329199999997,
+  "predict_sec": 0.20442512499999976,
+  "confusion_matrix": [
+   [
+    852,
+    137
+   ],
+   [
+    235,
+    371
+   ]
+  ]
+ },
+ "mcnemar": {
+  "nb_right_knn_wrong": 177,
+  "nb_wrong_knn_right": 85,
+  "p_value": 1.3526964714982135e-08
+ },
+ "n_both_wrong": 195
+}
