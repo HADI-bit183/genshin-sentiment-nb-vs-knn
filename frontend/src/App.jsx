@@ -147,7 +147,7 @@ export default function App() {
               />
               <span className={`truncate font-medium text-slate-600 dark:text-slate-300 ${collapsed ? 'lg:hidden' : ''}`}>
                 {summary
-                  ? `API Aktif · ${summary.dataset.rows.toLocaleString('id-ID')} data`
+                  ? `${summary._mode === 'static' ? 'Mode Online' : 'API Aktif'} · ${summary.dataset.rows.toLocaleString('id-ID')} data`
                   : error
                     ? 'API Terputus'
                     : 'Menghubungkan…'}
