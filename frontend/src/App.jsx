@@ -1,5 +1,8 @@
 import { useEffect, useState, useCallback } from 'react'
-import { Menu, X, Moon, Sun, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import {
+  LayoutGrid, GitBranch, PieChart, BarChart2, Database, MessageSquare,
+  Menu, X, Moon, Sun, HelpCircle, Info, ChevronDown,
+} from 'lucide-react'
 import { ThemeCtx, Loading, ErrorBox } from './components/ui'
 import { getSummary, errMsg } from './api'
 import Overview from './pages/Overview'
@@ -9,14 +12,20 @@ import Comparison from './pages/Comparison'
 import Explorer from './pages/Explorer'
 import Playground from './pages/Playground'
 
-const NAV = [
-  { id: 'overview', sec: '§ 1', label: 'Abstrak & Ringkasan', el: Overview },
-  { id: 'method', sec: '§ 2', label: 'Metodologi Eksperimen', el: Methodology },
-  { id: 'eda', sec: '§ 3', label: 'Eksplorasi & Validasi Label', el: EDA },
-  { id: 'compare', sec: '§ 4', label: 'Hasil & Uji Hipotesis', el: Comparison },
-  { id: 'explorer', sec: '§ 5', label: 'Korpus & Analisis Galat', el: Explorer },
-  { id: 'playground', sec: '§ 6', label: 'Simulasi Inferensi Model', el: Playground },
+const GROUPS = [
+  [
+    { id: 'overview', label: 'Dashboard', title: 'Dashboard', icon: LayoutGrid, el: Overview },
+    { id: 'method', label: 'Metodologi', title: 'Metodologi & Pipeline', icon: GitBranch, el: Methodology },
+    { id: 'eda', label: 'EDA & Validasi', title: 'Eksplorasi Data & Validasi', icon: PieChart, el: EDA },
+  ],
+  [
+    { id: 'compare', label: 'Komparasi Model', title: 'Komparasi Model & Statistik', icon: BarChart2, el: Comparison },
+    { id: 'explorer', label: 'Korpus & Galat', title: 'Eksplorasi Korpus & Error Analysis', icon: Database, el: Explorer },
+    { id: 'playground', label: 'Uji Sentimen', title: 'Live Sentiment Playground', icon: MessageSquare, el: Playground },
+  ],
 ]
+
+const ALL_NAV = GROUPS.flat()
 
 export default function App() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
@@ -25,6 +34,7 @@ export default function App() {
   const [collapsed, setCollapsed] = useState(false)
   const [summary, setSummary] = useState(null)
   const [error, setError] = useState(null)
+  const [showAuthorInfo, setShowAuthorInfo] = useState(false)
 
   const load = useCallback(() => {
     setError(null)
@@ -50,8 +60,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const currentIdx = Math.max(0, NAV.findIndex((n) => n.id === page))
-  const current = NAV[currentIdx]
+  const current = ALL_NAV.find((n) => n.id === page) || ALL_NAV[0]
   const Page = current.el
 
   return (
@@ -59,161 +68,187 @@ export default function App() {
       <div className="min-h-screen lg:flex">
         {open && (
           <div
-            className="fixed inset-0 z-40 bg-slate-950/50 lg:hidden"
+            className="fixed inset-0 z-40 bg-black/25 lg:hidden"
             onClick={() => setOpen(false)}
           />
         )}
 
-        {/* Sidebar Daftar Isi Penelitian */}
+        {/* Minimalist Left Sidebar (exact reference style) */}
         <aside
-          className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-slate-300/90 bg-white transition-all duration-200 dark:border-slate-800 dark:bg-[#11161e] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
-            collapsed ? 'lg:w-16' : 'lg:w-64'
-          } w-72 ${open ? 'translate-x-0 shadow-xl' : '-translate-x-full'}`}
+          className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[#eceef2] bg-[#fafbfc] transition-all duration-200 dark:border-slate-800 dark:bg-[#11151d] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+            collapsed ? 'lg:w-16' : 'lg:w-56'
+          } w-60 ${open ? 'translate-x-0 shadow-xl' : '-translate-x-full'}`}
         >
-          {/* Institutional Masthead */}
-          <div className={`flex items-center border-b border-slate-200 px-4 py-4 dark:border-slate-800 ${collapsed ? 'lg:justify-center lg:px-2' : 'justify-between gap-2'}`}>
-            <div className={`min-w-0 ${collapsed ? 'lg:hidden' : ''}`}>
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#1e4d8c] dark:text-blue-400">
-                Dokumentasi Riset
-              </p>
-              <p className="mt-0.5 truncate font-serif text-sm font-bold text-slate-900 dark:text-slate-100">
-                Universitas Teknokrat
-              </p>
-              <p className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-                S1 Informatika · FTIK
-              </p>
-            </div>
-            {collapsed && (
-              <span className="hidden font-serif text-sm font-bold text-[#1e4d8c] dark:text-blue-400 lg:inline">
-                UTI
-              </span>
-            )}
+          {/* Top Hamburger + Black Circle Monogram */}
+          <div className={`flex h-16 items-center px-5 ${collapsed ? 'lg:justify-center lg:px-2' : 'gap-3.5'}`}>
             <button
-              className="rounded p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 lg:hidden"
-              onClick={() => setOpen(false)}
-              aria-label="Tutup navigasi"
+              onClick={() => setCollapsed((c) => !c)}
+              className="hidden text-[#6b7280] hover:text-[#111827] dark:text-slate-400 dark:hover:text-white lg:inline-flex"
+              aria-label="Ciutkan menu"
             >
-              <X size={18} />
+              <Menu size={17} strokeWidth={1.75} />
+            </button>
+            <button
+              onClick={() => go('overview')}
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#111827] text-[11px] font-bold tracking-tighter text-white dark:bg-white dark:text-[#111827]"
+              title="Sentimen Genshin Impact — Universitas Teknokrat Indonesia"
+            >
+              GI
+            </button>
+            <span className={`truncate text-xs font-semibold text-[#111827] dark:text-white ${collapsed ? 'lg:hidden' : ''}`}>
+              Riset Sentimen
+            </span>
+            <button
+              className="ml-auto text-[#6b7280] lg:hidden"
+              onClick={() => setOpen(false)}
+              aria-label="Tutup menu"
+            >
+              <X size={17} />
             </button>
           </div>
 
-          {/* Daftar Isi */}
-          <nav className="flex-1 overflow-y-auto px-2.5 py-4 scrollbar-thin">
-            <p className={`px-2.5 pb-2 font-mono text-[10px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 ${collapsed ? 'lg:hidden' : ''}`}>
-              Daftar Isi
-            </p>
-            <div className="space-y-0.5">
-              {NAV.map((n) => {
-                const active = n.id === current.id
-                return (
-                  <button
-                    key={n.id}
-                    onClick={() => go(n.id)}
-                    title={collapsed ? `${n.sec} ${n.label}` : undefined}
-                    className={`flex w-full items-baseline gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] transition-colors ${
-                      collapsed ? 'lg:justify-center lg:px-0' : ''
-                    } ${
-                      active
-                        ? 'border-l-[3px] border-[#1e4d8c] bg-slate-100/90 font-semibold text-slate-900 dark:border-blue-400 dark:bg-slate-800/80 dark:text-white'
-                        : 'text-slate-600 hover:bg-slate-100/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/40 dark:hover:text-slate-200'
-                    }`}
-                  >
-                    <span
-                      className={`shrink-0 font-mono text-xs ${
-                        active ? 'font-bold text-[#1e4d8c] dark:text-blue-400' : 'text-slate-400 dark:text-slate-500'
+          {/* Menu Groups */}
+          <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-3 scrollbar-thin">
+            {GROUPS.map((grp, gi) => (
+              <div key={gi} className="space-y-1">
+                {grp.map((n) => {
+                  const active = n.id === current.id
+                  return (
+                    <button
+                      key={n.id}
+                      onClick={() => go(n.id)}
+                      title={collapsed ? n.label : undefined}
+                      className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-[13px] transition-colors ${
+                        collapsed ? 'lg:justify-center lg:px-0' : ''
+                      } ${
+                        active
+                          ? 'bg-[#e6eefc] font-medium text-[#2554c7] dark:bg-blue-500/20 dark:text-blue-300'
+                          : 'font-normal text-[#4b5563] hover:bg-slate-200/50 hover:text-[#111827] dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200'
                       }`}
                     >
-                      {n.sec}
-                    </span>
-                    <span className={`truncate ${collapsed ? 'lg:hidden' : ''}`}>
-                      {n.label}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
+                      <n.icon
+                        size={16}
+                        strokeWidth={1.7}
+                        className={`shrink-0 ${active ? 'text-[#2554c7] dark:text-blue-300' : 'text-[#6b7280] dark:text-slate-400'}`}
+                      />
+                      <span className={`truncate ${collapsed ? 'lg:hidden' : ''}`}>{n.label}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            ))}
           </nav>
 
-          {/* Status Korpus */}
-          <div className="border-t border-slate-200 p-3.5 text-xs dark:border-slate-800">
-            <div className={`flex items-center gap-2 font-mono text-[11px] ${collapsed ? 'lg:justify-center' : ''}`}>
+          {/* Bottom Utility Links (like Help / Settings in reference) */}
+          <div className="space-y-1 px-3 pb-5 pt-2">
+            <button
+              onClick={() => setDark((d) => !d)}
+              title={collapsed ? 'Ubah tema' : undefined}
+              className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-[13px] text-[#4b5563] hover:bg-slate-200/50 hover:text-[#111827] dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200 ${
+                collapsed ? 'lg:justify-center lg:px-0' : ''
+              }`}
+            >
+              {dark ? <Sun size={16} strokeWidth={1.7} className="text-[#6b7280]" /> : <Moon size={16} strokeWidth={1.7} className="text-[#6b7280]" />}
+              <span className={collapsed ? 'lg:hidden' : ''}>{dark ? 'Mode Terang' : 'Mode Gelap'}</span>
+            </button>
+
+            <button
+              onClick={() => setShowAuthorInfo((s) => !s)}
+              title={collapsed ? 'Tim Peneliti' : undefined}
+              className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-[13px] text-[#4b5563] hover:bg-slate-200/50 hover:text-[#111827] dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200 ${
+                collapsed ? 'lg:justify-center lg:px-0' : ''
+              }`}
+            >
+              <HelpCircle size={16} strokeWidth={1.7} className="text-[#6b7280]" />
+              <span className={collapsed ? 'lg:hidden' : ''}>Info Penelitian</span>
+            </button>
+
+            <div
+              className={`flex items-center gap-2.5 px-3 pt-2 text-[11px] text-[#9ca3af] ${
+                collapsed ? 'lg:justify-center lg:px-0' : ''
+              }`}
+            >
               <span
                 className={`h-2 w-2 shrink-0 rounded-full ${
-                  summary ? 'bg-teal-600 dark:bg-teal-400' : error ? 'bg-red-600' : 'bg-amber-500'
+                  summary ? 'bg-[#127488]' : error ? 'bg-[#eb5e55]' : 'bg-[#f5b841]'
                 }`}
               />
-              <span className={`truncate text-slate-600 dark:text-slate-400 ${collapsed ? 'lg:hidden' : ''}`}>
-                {summary
-                  ? `N = ${summary.dataset.rows.toLocaleString('id-ID')} (${summary._mode === 'static' ? 'Arsip Statis' : 'Server Lokal'})`
-                  : error
-                    ? 'Tidak terhubung'
-                    : 'Memuat…'}
+              <span className={`truncate ${collapsed ? 'lg:hidden' : ''}`}>
+                {summary ? `${summary.dataset.rows.toLocaleString('id-ID')} ulasan aktif` : 'Memuat…'}
               </span>
             </div>
-            <p className={`mt-2 text-[11px] leading-snug text-slate-400 dark:text-slate-500 ${collapsed ? 'lg:hidden' : ''}`}>
-              Priono, Zaurdhan, Salma, &amp; Wardani
-            </p>
           </div>
         </aside>
 
-        {/* Area Naskah & Visualisasi */}
+        {/* Main Workspace */}
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Running Header Jurnal */}
-          <header className="sticky top-0 z-30 flex h-12 items-center justify-between gap-3 border-b border-slate-300/80 bg-white/95 px-4 backdrop-blur-sm dark:border-slate-800 dark:bg-[#11161e]/95 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 items-center gap-2.5">
+          {/* Clean White Top Header (exact reference style) */}
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#eceef2] bg-white px-5 dark:border-slate-800 dark:bg-[#141922] sm:px-8">
+            <div className="flex min-w-0 items-center gap-3">
               <button
-                className="btn-ghost !p-1.5 lg:hidden"
+                className="text-[#6b7280] hover:text-[#111827] lg:hidden"
                 onClick={() => setOpen(true)}
-                aria-label="Buka daftar isi"
+                aria-label="Buka menu"
               >
-                <Menu size={16} />
+                <Menu size={19} />
               </button>
-              <button
-                className="btn-ghost hidden !p-1.5 lg:inline-flex"
-                onClick={() => setCollapsed((c) => !c)}
-                title={collapsed ? 'Tampilkan daftar isi' : 'Sembunyikan daftar isi'}
-              >
-                {collapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
-              </button>
-              <span className="truncate text-xs text-slate-500 dark:text-slate-400">
-                <b className="font-mono text-slate-700 dark:text-slate-300">{current.sec}</b>
-                <span className="mx-1.5">·</span>
-                <span className="font-medium text-slate-700 dark:text-slate-200">{current.label}</span>
-                <span className="hidden md:inline"> — Komparasi Naive Bayes &amp; KNN pada Sentimen Genshin Impact</span>
-              </span>
+              <h1 className="truncate text-xl font-semibold tracking-tight text-[#111827] dark:text-white sm:text-[22px]">
+                {current.title}
+              </h1>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2.5">
               <button
-                onClick={() => setDark((d) => !d)}
-                className="btn-ghost !px-2.5 !py-1 text-xs"
-                aria-label="Ubah mode tampilan"
+                onClick={() => go(page === 'playground' ? 'compare' : 'playground')}
+                className="btn-primary"
               >
-                {dark ? <Sun size={14} /> : <Moon size={14} />}
-                <span className="hidden sm:inline">{dark ? 'Mode Kertas' : 'Mode Gelap'}</span>
+                <span>{page === 'playground' ? 'Lihat Komparasi' : 'Uji Sentimen'}</span>
+                <ChevronDown size={13} className="-rotate-90 opacity-80" />
               </button>
             </div>
           </header>
 
-          <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+          {/* Optional Collapsible Research Info Banner */}
+          {showAuthorInfo && summary && (
+            <div className="border-b border-[#eceef2] bg-white px-5 py-4 text-xs dark:border-slate-800 dark:bg-[#141922] sm:px-8">
+              <div className="mx-auto flex max-w-6xl items-start justify-between gap-4">
+                <div className="space-y-1">
+                  <p className="font-semibold text-[#111827] dark:text-white">
+                    {summary.paper.meta.title}
+                  </p>
+                  <p className="text-[#4b5563] dark:text-slate-300">
+                    Penulis: {summary.paper.meta.authors.join(', ')}
+                  </p>
+                  <p className="text-[#6b7280] dark:text-slate-400">
+                    {summary.paper.meta.institution}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowAuthorInfo(false)}
+                  className="text-[#9ca3af] hover:text-[#111827] dark:hover:text-white"
+                >
+                  <X size={15} />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Content Container */}
+          <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-7">
             <div className="mx-auto max-w-6xl">
               {error && (
-                <div className="mb-6">
+                <div className="mb-5">
                   <ErrorBox msg={error} onRetry={load} />
                 </div>
               )}
               {!summary && !error && <Loading />}
               {summary && <Page key={current.id} summary={summary} go={go} />}
 
-              <footer className="mt-14 border-t border-slate-300/80 pt-5 pb-4 text-xs leading-relaxed text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                <div className="flex flex-col justify-between gap-2 sm:flex-row">
-                  <span>
-                    <b>Sitasi:</b> Priono, H., Zaurdhan, M. B., Salma, U. K., &amp; Wardani, N. F. <i>Analisis Komparasi Algoritma Naive Bayes dan KNN pada Sentimen Pemain Game Genshin Impact</i>.
-                  </span>
-                  <span className="shrink-0 font-mono text-[11px]">
-                    Program Studi Informatika · Universitas Teknokrat Indonesia
-                  </span>
-                </div>
+              <footer className="mt-10 flex flex-col justify-between gap-2 border-t border-[#e5e7eb] pt-4 text-[11px] text-[#9ca3af] sm:flex-row dark:border-slate-800">
+                <span>
+                  Hadi Priono, Muhammad Ba&apos;asith Zaurdhan, Ukhvi Khilwa Salma, Noni Fifit Wardani
+                </span>
+                <span>Program Studi Informatika · Universitas Teknokrat Indonesia</span>
               </footer>
             </div>
           </main>

@@ -1,16 +1,63 @@
+import { useState } from 'react'
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, LabelList,
+  PieChart, Pie, Cell, AreaChart, Area, BarChart, Bar, XAxis, YAxis,
+  CartesianGrid, Tooltip, ResponsiveContainer, LabelList,
 } from 'recharts'
-import { ArrowRight } from 'lucide-react'
-import { Card, useChartTheme } from '../components/ui'
-import { num, pct } from '../lib/format'
+import { Calendar, Info, ArrowUpRight } from 'lucide-react'
+import { SubBar, ColorDot, useChartTheme } from '../components/ui'
+import { num, pct, COLORS } from '../lib/format'
 
 export default function Overview({ summary, go }) {
   const P = summary.paper
+  const D = summary.dataset
   const ev = P.evaluation
   const t = useChartTheme()
 
-  const metrics = [
+  const [subTab, setSubTab] = useState('analytics')
+  const [donutMode, setDonutMode] = useState('test')
+  const [chartMode, setChartMode] = useState('trend')
+  const [hoverStage, setHoverStage] = useState(null)
+
+  const funnelRows = [
+    { label: 'Scraping Play Store', count: 20000, pctText: '100%', meta: 'Sort.NEWEST', note: 'Ulasan mentah com.miHoYo.GenshinImpact', color: COLORS.neg },
+    { label: 'Bebas duplikat & kosong', count: 17084, pctText: '85,4%', meta: '−2.916', note: 'dropna & drop_duplicates(content)', color: COLORS.knn },
+    { label: 'Seleksi > 10 kata', count: 7976, pctText: '39,9%', meta: '−9.108', note: 'Hanya ulasan informatif', color: COLORS.navy },
+    { label: 'Data latih (80%)', count: P.split.train, pctText: '80,0%', meta: '5-Fold CV', note: 'Stratified split dari 7.973 korpus final', color: COLORS.mint },
+    { label: 'Data uji (20%)', count: P.split.test, pctText: '20,0%', meta: 'Evaluasi', note: '989 negatif · 606 positif (random_state=42)', color: COLORS.plum },
+  ]
+
+  const donutViews = {
+    test: {
+      title: ' Sebaran hasil uji (n = 1.595)',
+      slices: [
+        { name: 'Keduanya benar', val: 1138, pct: '71,3%', color: COLORS.pos },
+        { name: 'Keduanya salah', val: 195, pct: '12,2%', color: COLORS.neg },
+        { name: 'Hanya NB benar', val: 177, pct: '11,1%', color: COLORS.mint },
+        { name: 'Hanya KNN benar', val: 85, pct: '5,3%', color: COLORS.knn },
+      ],
+    },
+    label: {
+      title: 'Distribusi sentimen (N = 7.973)',
+      slices: [
+        { name: 'Sentimen negatif', val: P.labeling.negatif, pct: '62,0%', color: COLORS.neg },
+        { name: 'Sentimen positif', val: P.labeling.positif, pct: '38,0%', color: COLORS.pos },
+        { name: 'Netral dialihkan', val: P.labeling.neutral_redirected, pct: '3,6%', color: COLORS.knn },
+      ],
+    },
+    rating: {
+      title: 'Crosstab IndoRoBERTa (n = 7.324)',
+      slices: [
+        { name: 'Rating 1–2 → Neg', val: 2961, pct: '40,4%', color: COLORS.neg },
+        { name: 'Rating 4–5 → Pos', val: 2596, pct: '35,4%', color: COLORS.pos },
+        { name: 'Rating 4–5 → Neg', val: 1461, pct: '20,0%', color: COLORS.knn },
+        { name: 'Rating 1–2 → Pos', val: 306, pct: '4,2%', color: COLORS.mint },
+      ],
+    },
+  }
+
+  const currentDonut = donutViews[donutMode]
+
+  const metricCompare = [
     { m: 'Accuracy', NB: ev.naive_bayes.accuracy, KNN: ev.knn.accuracy },
     { m: 'Precision', NB: ev.naive_bayes.precision_macro, KNN: ev.knn.precision_macro },
     { m: 'Recall', NB: ev.naive_bayes.recall_macro, KNN: ev.knn.recall_macro },
@@ -18,245 +65,472 @@ export default function Overview({ summary, go }) {
   ]
 
   return (
-    <div className="space-y-6">
-      {/* Lembar Judul & Abstrak Jurnal Ilmiah */}
-      <article className="card fade-up border-t-4 border-t-slate-900 p-6 sm:p-8 dark:border-t-slate-200">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 text-xs dark:border-slate-800">
-          <span className="font-mono font-semibold uppercase tracking-wider text-[#1e4d8c] dark:text-blue-400">
-            Artikel Penelitian · Klasifikasi Sentimen &amp; Penambangan Teks
+    <div className="space-y-5">
+      <SubBar
+        tabs={[
+          ['analytics', 'Ikhtisar Analitik'],
+          ['paper', 'Profil & Temuan Penelitian'],
+        ]}
+        active={subTab}
+        onChange={setSubTab}
+        right={
+          <span className="inline-flex items-center gap-1.5">
+            <Calendar size={13} className="text-[#9ca3af]" />
+            <span>Korpus Google Play · {num(D.rows)} ulasan</span>
           </span>
-          <span className="font-mono text-slate-500 dark:text-slate-400">
-            Korpus: Google Play Store ({P.meta.app_id})
-          </span>
-        </div>
+        }
+      />
 
-        <h1 className="mt-5 font-serif text-2xl font-bold leading-snug tracking-tight text-slate-900 dark:text-slate-50 sm:text-3xl lg:text-[32px]">
-          {P.meta.title}
-        </h1>
+      {subTab === 'analytics' ? (
+        <>
+          {/* ROW 1: Unified 2-Column Panel (Funnel count | Sources Donut) */}
+          <div className="panel fade-up grid divide-y divide-[#eceef2] lg:grid-cols-2 lg:divide-x lg:divide-y-0 dark:divide-slate-800">
+            {/* Left: Funnel Korpus */}
+            <div className="p-6 sm:p-7">
+              <h3 className="panel-title">Seleksi korpus ulasan</h3>
+              <div className="mt-3 flex items-baseline gap-2">
+                <span className="metric-lg">{num(P.funnel[3].value)}</span>
+                <span className="text-xs text-[#6b7280] dark:text-slate-400">ulasan bersih final</span>
+              </div>
 
-        {/* Baris Penulis & Afiliasi */}
-        <div className="mt-4 space-y-1 text-sm">
-          <p className="font-semibold text-slate-800 dark:text-slate-200">
-            {P.meta.authors.map((a, idx) => (
-              <span key={a}>
-                {a}<sup className="ml-0.5 font-mono text-[10px] text-[#1e4d8c] dark:text-blue-400">1</sup>
-                {idx < P.meta.authors.length - 1 ? ', ' : ''}
-              </span>
-            ))}
-          </p>
-          <p className="text-xs sm:text-[13px] italic text-slate-600 dark:text-slate-400">
-            <sup className="mr-1 font-mono not-italic">1</sup>
-            {P.meta.institution}
-          </p>
-        </div>
+              {/* Multi-segment color bar */}
+              <div className="mt-4 flex h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+                <div style={{ width: '34%', backgroundColor: COLORS.neg }} />
+                <div style={{ width: '24%', backgroundColor: COLORS.knn }} />
+                <div style={{ width: '16%', backgroundColor: COLORS.navy }} />
+                <div style={{ width: '17%', backgroundColor: COLORS.mint }} />
+                <div style={{ width: '9%', backgroundColor: COLORS.plum }} />
+              </div>
 
-        {/* Abstrak Terstruktur */}
-        <div className="mt-6 rounded border border-slate-200/90 bg-slate-50/70 p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900/50">
-          <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-widest text-slate-700 dark:text-slate-300">
-            Abstrak
-          </p>
-          <p className="text-[13px] sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300 text-justify">
-            <b>Tujuan:</b> Penelitian ini bertujuan membandingkan kinerja algoritma klasifikasi probabilistik{' '}
-            <i>Multinomial Naive Bayes</i> (MNB) dan klasifikasi berbasis jarak <i>K-Nearest Neighbors</i> (KNN) dalam menganalisis sentimen ulasan berbahasa Indonesia dari pemain gim <i>Genshin Impact</i>.{' '}
-            <b>Metode:</b> Dari 20.000 ulasan terbaru di Google Play Store, diperoleh <b>{num(summary.dataset.rows)}</b> ulasan bersih berpanjang &gt;10 kata setelah tahap pembersihan teks, normalisasi kamus kata tidak baku, penghapusan <i>stopword</i> Sastrawi dengan retensi kata negasi, <i>stemming</i>, dan penggabungan token negasi (<code>neg_</code>). Pelabelan dilakukan menggunakan model <i>IndoRoBERTa</i> (kesepakatan terhadap skor rating 75,874%; κ = 0,528) dengan pembagian data 80:20 berstrata (6.378 latih; 1.595 uji) serta optimasi <i>GridSearchCV</i> 5-<i>fold</i> pada representasi TF-IDF <i>n-gram</i> (1,2).{' '}
-            <b>Hasil:</b> MNB (α = 0,5 dengan SMOTE) mencapai akurasi <b>82,45%</b> dan <i>F1-macro</i> <b>81,46%</b>, mengungguli KNN (<i>K</i> = 9, <i>cosine distance</i>, <i>distance weighting</i>) yang memperoleh akurasi <b>76,68%</b> dan <i>F1-macro</i> <b>74,34%</b>. Uji <i>McNemar Exact</i> menunjukkan perbedaan yang signifikan secara statistik (<i>b</i> = 177 vs. <i>c</i> = 85; <i>p</i> &lt; 0,001).
-          </p>
-          <p className="mt-3 border-t border-slate-200/80 pt-2.5 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
-            <b>Kata Kunci:</b> Analisis Sentimen; Genshin Impact; Multinomial Naive Bayes; K-Nearest Neighbors; IndoRoBERTa; TF-IDF; Uji McNemar.
-          </p>
-        </div>
+              {/* Clean borderless rows */}
+              <div className="mt-5 space-y-3">
+                {funnelRows.map((r, idx) => (
+                  <div
+                    key={r.label}
+                    onMouseEnter={() => setHoverStage(idx)}
+                    onMouseLeave={() => setHoverStage(null)}
+                    className="relative grid grid-cols-[1fr_72px_58px_76px] items-center gap-2 text-[13px]"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <ColorDot color={r.color} />
+                      <span className="truncate text-[#374151] dark:text-slate-200">{r.label}</span>
+                    </div>
+                    <span className="text-right tabular-nums text-[#374151] dark:text-slate-200">
+                      {num(r.count)}
+                    </span>
+                    <span className="text-right tabular-nums text-[#6b7280] dark:text-slate-400">
+                      {r.pctText}
+                    </span>
+                    <span className="text-right text-xs tabular-nums text-[#9ca3af] dark:text-slate-500">
+                      {r.meta}
+                    </span>
 
-        <div className="mt-5 flex flex-wrap items-center gap-2.5">
-          <button onClick={() => go('compare')} className="btn-primary">
-            Tinjau Hasil &amp; Uji Statistik (§ 4) <ArrowRight size={14} />
-          </button>
-          <button onClick={() => go('playground')} className="btn-ghost">
-            Buka Simulasi Inferensi Model (§ 6)
-          </button>
-          <button onClick={() => go('explorer')} className="btn-ghost">
-            Telusuri Korpus &amp; 195 Galat (§ 5)
-          </button>
-        </div>
-      </article>
-
-      {/* Strip Indikator Statistik Utama */}
-      <section className="card overflow-hidden">
-        <div className="grid divide-y divide-slate-200 sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4 dark:divide-slate-800">
-          {[
-            {
-              label: 'Ukuran Korpus Akhir (N)',
-              val: num(P.funnel[3].value),
-              meta: `Latih n = ${num(P.split.train)} · Uji n = ${num(P.split.test)}`,
-              sub: 'Seleksi dari 20.000 ulasan mentah',
-            },
-            {
-              label: 'Akurasi Uji — MNB',
-              val: pct(ev.naive_bayes.accuracy),
-              meta: `Δ = +${num(ev.delta.accuracy, 2)} poin persentase`,
-              sub: `Pembanding KNN: ${pct(ev.knn.accuracy)}`,
-              highlight: true,
-            },
-            {
-              label: 'F1-Score Macro — MNB',
-              val: pct(ev.naive_bayes.f1_macro),
-              meta: `Δ = +${num(ev.delta.f1_macro, 2)} poin persentase`,
-              sub: `Pembanding KNN: ${pct(ev.knn.f1_macro)}`,
-              highlight: true,
-            },
-            {
-              label: 'Uji Signifikansi McNemar',
-              val: 'p < 0,001',
-              meta: `b = ${P.mcnemar.nb_right_knn_wrong}, c = ${P.mcnemar.nb_wrong_knn_right} (α = 0,05)`,
-              sub: 'Keputusan: Tolak H₀ (Signifikan)',
-            },
-          ].map((it) => (
-            <div key={it.label} className="p-5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                {it.label}
-              </p>
-              <p className={`mt-1.5 font-mono text-2xl font-bold tracking-tight ${it.highlight ? 'text-[#1e4d8c] dark:text-blue-400' : 'text-slate-900 dark:text-white'}`}>
-                {it.val}
-              </p>
-              <p className="mt-1.5 font-mono text-xs font-medium text-teal-700 dark:text-teal-400">
-                {it.meta}
-              </p>
-              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{it.sub}</p>
+                    {hoverStage === idx && (
+                      <div className="pointer-events-none absolute -bottom-7 right-0 z-20 rounded bg-[#2f343d] px-2.5 py-1 text-[11px] text-white shadow">
+                        {r.note}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
-          ))}
-        </div>
-      </section>
 
-      {/* Gambar 1.1 & Ringkasan Temuan Empiris */}
-      <div className="grid gap-6 xl:grid-cols-12">
-        <Card
-          className="xl:col-span-7"
-          code="Gambar 1.1"
-          title="Perbandingan Metrik Evaluasi pada Himpunan Uji"
-          subtitle={`Pengukuran macro-average pada n = ${num(ev.n_test)} sampel uji (%)`}
-        >
-          <div className="h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={metrics}
-                barGap={8}
-                barCategoryGap="26%"
-                margin={{ top: 24, right: 16, left: 0, bottom: 6 }}
-              >
-                <CartesianGrid strokeDasharray="2 2" stroke={t.grid} vertical={false} />
-                <XAxis
-                  dataKey="m"
-                  tick={{ fill: t.axis, fontSize: 12, fontWeight: 600 }}
-                  axisLine={{ stroke: t.grid }}
-                  tickLine={false}
-                  dy={5}
-                />
-                <YAxis
-                  domain={[60, 90]}
-                  width={44}
-                  tick={{ fill: t.axis, fontSize: 11, fontFamily: '"JetBrains Mono", monospace' }}
-                  axisLine={{ stroke: t.grid }}
-                  tickLine={false}
-                  tickFormatter={(v) => `${v}%`}
-                />
-                <Tooltip {...t.tooltip} formatter={(v) => pct(v)} />
-                <Legend verticalAlign="top" height={34} wrapperStyle={{ fontSize: 12, fontWeight: 600 }} />
-                <Bar dataKey="NB" name="Multinomial Naive Bayes" fill={t.nb} radius={[2, 2, 0, 0]} maxBarSize={40}>
-                  <LabelList
-                    dataKey="NB"
-                    position="top"
-                    offset={6}
-                    formatter={(v) => num(v, 2)}
-                    style={{ fill: t.label, fontSize: 11, fontWeight: 600, fontFamily: '"JetBrains Mono", monospace' }}
-                  />
-                </Bar>
-                <Bar dataKey="KNN" name="K-Nearest Neighbors" fill={t.knn} radius={[2, 2, 0, 0]} maxBarSize={40}>
-                  <LabelList
-                    dataKey="KNN"
-                    position="top"
-                    offset={6}
-                    formatter={(v) => num(v, 2)}
-                    style={{ fill: t.label, fontSize: 11, fontWeight: 600, fontFamily: '"JetBrains Mono", monospace' }}
-                  />
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
+            {/* Right: Seamless Donut + Legend + Bottom Pill Switches */}
+            <div className="flex flex-col justify-between p-6 sm:p-7">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="panel-title">Distribusi &amp; evaluasi</h3>
+                  <span className="text-xs text-[#9ca3af]">{currentDonut.title}</span>
+                </div>
+
+                <div className="mt-4 grid items-center gap-4 sm:grid-cols-[180px_1fr]">
+                  <div className="mx-auto h-44 w-44">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={currentDonut.slices}
+                          dataKey="val"
+                          nameKey="name"
+                          innerRadius={52}
+                          outerRadius={80}
+                          paddingAngle={0}
+                          stroke="none"
+                        >
+                          {currentDonut.slices.map((s) => (
+                            <Cell key={s.name} fill={s.color} />
+                          ))}
+                        </Pie>
+                        <Tooltip
+                          {...t.tooltip}
+                          formatter={(v, n) => [`${num(v)} ulasan`, n]}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+
+                  <div className="space-y-3">
+                    {currentDonut.slices.map((s) => (
+                      <div
+                        key={s.name}
+                        className="grid grid-cols-[1fr_64px_48px] items-center gap-2 text-[13px]"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <ColorDot color={s.color} />
+                          <span className="truncate text-[#374151] dark:text-slate-200">{s.name}</span>
+                        </div>
+                        <span className="text-right tabular-nums text-[#374151] dark:text-slate-200">
+                          {num(s.val)}
+                        </span>
+                        <span className="text-right tabular-nums text-[#9ca3af]">
+                          {s.pct}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Pill Switch Tabs at Bottom Right */}
+              <div className="mt-6 flex flex-wrap justify-end gap-1.5">
+                {[
+                  ['test', 'Evaluasi Uji'],
+                  ['label', 'Sentimen Korpus'],
+                  ['rating', 'Validasi Rating'],
+                ].map(([id, label]) => (
+                  <button
+                    key={id}
+                    onClick={() => setDonutMode(id)}
+                    className={donutMode === id ? 'pill-tab-active' : 'pill-tab-idle'}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
-          <p className="fig-caption">
-            <b>Gambar 1.1.</b> Komparasi skor <i>Accuracy</i>, <i>Precision</i>, <i>Recall</i>, dan <i>F1-Score</i> (<i>macro-average</i>) antara MNB dan KNN pada data uji (<i>n</i> = 1.595). Sumbu vertikal ditampilkan pada rentang 60%–90% untuk memperjelas disparitas performa antarkedua model.
-          </p>
-        </Card>
 
-        <Card
-          className="xl:col-span-5"
-          code="Intisari"
-          title="Temuan Empiris Utama"
-          subtitle="Sintesis hasil pengujian kuantitatif dan observasi korpus"
-        >
-          <ol className="space-y-3 text-[13px] sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-            {[
-              <>
-                <b>Superioritas Konsisten MNB:</b> Konfigurasi MNB (α = 0,5; <i>n-gram</i> (1,2); SMOTE) melampaui KNN di keempat metrik evaluasi dengan margin akurasi +5,77 pp dan <i>F1-macro</i> +7,12 pp.
-              </>,
-              <>
-                <b>Sensitivitas terhadap Kelas Minoritas:</b> Disparitas terbesar tercatat pada <i>Recall</i> kelas Positif (MNB 0,78 vs. KNN 0,61); tanpa SMOTE, KNN terdampak ketimpangan distribusi kelas (62% negatif : 38% positif).
-              </>,
-              <>
-                <b>Validitas Statistik:</b> Pada 262 sampel uji yang menghasilkan keputusan berbeda (<i>discordant pairs</i>), MNB mengklasifikasikan 177 sampel secara tepat berbanding 85 pada KNN (<i>p</i> &lt; 0,001).
-              </>,
-              <>
-                <b>Efisiensi Waktu Inferensi:</b> Waktu prediksi MNB tercatat 0,0705 detik, sekitar 7,55 kali lebih cepat dibandingkan KNN (0,5324 detik) yang bersifat <i>lazy learner</i>.
-              </>,
-              <>
-                <b>Reliabilitas Pelabelan:</b> Model <i>IndoRoBERTa</i> menunjukkan koefisien kesepakatan <i>Cohen&apos;s Kappa</i> moderat (κ = 0,528) terhadap rating pengguna, mengungguli <i>Lexicon InSet</i> (κ = 0,307).
-              </>,
-            ].map((item, i) => (
-              <li key={i} className="flex items-baseline gap-2.5 border-b border-slate-100 pb-2.5 last:border-b-0 last:pb-0 dark:border-slate-800/70">
-                <span className="shrink-0 font-mono text-xs font-bold text-[#1e4d8c] dark:text-blue-400">
-                  [{i + 1}]
+          {/* ROW 2: Smooth Spline Tracking Panel ("Leads tracking" style) */}
+          <div className="panel panel-pad fade-up">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="panel-title">
+                {chartMode === 'trend' ? 'Tren ulasan pemain' : 'Perbandingan metrik evaluasi model'}
+              </h3>
+              <div className="flex items-center gap-1.5">
+                {[
+                  ['trend', 'Tren Waktu Ulasan'],
+                  ['metrics', 'Metrik NB vs KNN'],
+                ].map(([id, label]) => (
+                  <button
+                    key={id}
+                    onClick={() => setChartMode(id)}
+                    className={chartMode === id ? 'pill-tab-active' : 'pill-tab-idle'}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Dual Big Light-Weight Numbers */}
+            {chartMode === 'trend' ? (
+              <div className="mt-3 flex flex-wrap items-baseline gap-8">
+                <div className="flex items-baseline gap-2">
+                  <span className="metric-lg">{num(P.labeling.positif)}</span>
+                  <span className="text-xs text-[#6b7280] dark:text-slate-400">total positif (38,0%)</span>
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <span className="metric-lg">{num(P.labeling.negatif)}</span>
+                  <span className="text-xs text-[#6b7280] dark:text-slate-400">total negatif (62,0%)</span>
+                </div>
+              </div>
+            ) : (
+              <div className="mt-3 flex flex-wrap items-baseline gap-8">
+                <div className="flex items-baseline gap-2">
+                  <span className="metric-lg">{pct(ev.naive_bayes.accuracy)}</span>
+                  <span className="text-xs text-[#6b7280] dark:text-slate-400">akurasi Naive Bayes</span>
+                </div>
+                <div className="flex items-baseline gap-2">
+                  <span className="metric-lg">{pct(ev.knn.accuracy)}</span>
+                  <span className="text-xs text-[#6b7280] dark:text-slate-400">akurasi KNN (selisih −5,77%)</span>
+                </div>
+              </div>
+            )}
+
+            {/* Chart Area */}
+            <div className="mt-6 h-72 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                {chartMode === 'trend' ? (
+                  <AreaChart
+                    data={D.time_trend.series}
+                    margin={{ top: 10, right: 16, left: -12, bottom: 4 }}
+                  >
+                    <defs>
+                      <linearGradient id="washPos" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={COLORS.pos} stopOpacity={0.14} />
+                        <stop offset="100%" stopColor={COLORS.pos} stopOpacity={0.0} />
+                      </linearGradient>
+                      <linearGradient id="washNeg" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={COLORS.crimson} stopOpacity={0.12} />
+                        <stop offset="100%" stopColor={COLORS.crimson} stopOpacity={0.0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid stroke={t.grid} vertical={false} />
+                    <XAxis
+                      dataKey="date"
+                      tick={{ fill: t.axis, fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                      dy={8}
+                      minTickGap={32}
+                      tickFormatter={(d) =>
+                        new Date(d).toLocaleDateString('id-ID', { month: 'short', year: '2-digit' })
+                      }
+                    />
+                    <YAxis
+                      tick={{ fill: t.axis, fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip
+                      {...t.tooltip}
+                      labelFormatter={(d) =>
+                        new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+                      }
+                      formatter={(v, name) => [`${num(v)} ulasan`, name]}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="positif"
+                      name="Sentimen positif"
+                      stroke={COLORS.pos}
+                      strokeWidth={2}
+                      fill="url(#washPos)"
+                      dot={{ r: 3.2, fill: COLORS.pos, strokeWidth: 0 }}
+                      activeDot={{ r: 5, fill: COLORS.pos }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="negatif"
+                      name="Sentimen negatif"
+                      stroke={COLORS.crimson}
+                      strokeWidth={2}
+                      fill="url(#washNeg)"
+                      dot={{ r: 3.2, fill: COLORS.crimson, strokeWidth: 0 }}
+                      activeDot={{ r: 5, fill: COLORS.crimson }}
+                    />
+                  </AreaChart>
+                ) : (
+                  <BarChart
+                    data={metricCompare}
+                    barGap={10}
+                    barCategoryGap="28%"
+                    margin={{ top: 22, right: 16, left: -12, bottom: 4 }}
+                  >
+                    <CartesianGrid stroke={t.grid} vertical={false} />
+                    <XAxis
+                      dataKey="m"
+                      tick={{ fill: t.axis, fontSize: 12 }}
+                      axisLine={false}
+                      tickLine={false}
+                      dy={6}
+                    />
+                    <YAxis
+                      domain={[60, 90]}
+                      tick={{ fill: t.axis, fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                      tickFormatter={(v) => `${v}%`}
+                    />
+                    <Tooltip {...t.tooltip} formatter={(v) => pct(v)} />
+                    <Bar dataKey="NB" name="Naive Bayes" fill={COLORS.pos} radius={[3, 3, 0, 0]} maxBarSize={36}>
+                      <LabelList
+                        dataKey="NB"
+                        position="top"
+                        offset={6}
+                        formatter={(v) => pct(v, 1)}
+                        style={{ fill: t.label, fontSize: 11 }}
+                      />
+                    </Bar>
+                    <Bar dataKey="KNN" name="KNN" fill={COLORS.knn} radius={[3, 3, 0, 0]} maxBarSize={36}>
+                      <LabelList
+                        dataKey="KNN"
+                        position="top"
+                        offset={6}
+                        formatter={(v) => pct(v, 1)}
+                        style={{ fill: t.label, fontSize: 11 }}
+                      />
+                    </Bar>
+                  </BarChart>
+                )}
+              </ResponsiveContainer>
+            </div>
+
+            {/* Bottom Left Minimalist Legend */}
+            <div className="mt-4 flex flex-wrap items-center gap-6 text-xs text-[#4b5563] dark:text-slate-400">
+              {chartMode === 'trend' ? (
+                <>
+                  <span className="inline-flex items-center gap-2">
+                    <ColorDot color={COLORS.pos} /> Sentimen positif
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <ColorDot color={COLORS.crimson} /> Sentimen negatif
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="inline-flex items-center gap-2">
+                    <ColorDot color={COLORS.pos} /> Multinomial Naive Bayes
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <ColorDot color={COLORS.knn} /> K-Nearest Neighbors (KNN)
+                  </span>
+                </>
+              )}
+            </div>
+          </div>
+
+          {/* ROW 3: Unified 2-Column Panel ("Reasons of leads lost" | "Other data" style) */}
+          <div className="panel fade-up grid divide-y divide-[#eceef2] lg:grid-cols-2 lg:divide-x lg:divide-y-0 dark:divide-slate-800">
+            {/* Left: 2x2 Big Percentages */}
+            <div className="p-6 sm:p-7">
+              <h3 className="panel-title">Capaian model terbaik (Naive Bayes)</h3>
+              <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-7">
+                <div>
+                  <p className="metric-md">{pct(ev.naive_bayes.accuracy)}</p>
+                  <p className="mt-1.5 text-xs text-[#6b7280] dark:text-slate-400">
+                    Akurasi data uji (+{num(ev.delta.accuracy, 2)}% di atas KNN)
+                  </p>
+                </div>
+                <div>
+                  <p className="metric-md">{pct(ev.naive_bayes.f1_macro)}</p>
+                  <p className="mt-1.5 text-xs text-[#6b7280] dark:text-slate-400">
+                    F1-Score Macro (+{num(ev.delta.f1_macro, 2)}% di atas KNN)
+                  </p>
+                </div>
+                <div>
+                  <p className="metric-md">{pct(ev.naive_bayes.precision_macro)}</p>
+                  <p className="mt-1.5 text-xs text-[#6b7280] dark:text-slate-400">
+                    Precision Macro (KNN: {pct(ev.knn.precision_macro)})
+                  </p>
+                </div>
+                <div>
+                  <p className="metric-md">{pct(ev.naive_bayes.recall_macro)}</p>
+                  <p className="mt-1.5 text-xs text-[#6b7280] dark:text-slate-400">
+                    Recall Macro (Positif 0,78 vs KNN 0,61)
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: 3 Clean Stat Columns + Research Attribution */}
+            <div className="flex flex-col justify-between p-6 sm:p-7">
+              <div>
+                <h3 className="panel-title">Data statistik lainnya</h3>
+                <div className="mt-6 grid grid-cols-3 gap-4">
+                  <div>
+                    <p className="metric-md">&lt;0,001</p>
+                    <p className="mt-1.5 text-xs leading-snug text-[#6b7280] dark:text-slate-400">
+                      p-value uji McNemar (177 vs 85)
+                    </p>
+                  </div>
+                  <div>
+                    <p className="metric-md">0,528</p>
+                    <p className="mt-1.5 text-xs leading-snug text-[#6b7280] dark:text-slate-400">
+                      Cohen&apos;s Kappa label IndoRoBERTa
+                    </p>
+                  </div>
+                  <div>
+                    <p className="metric-md">195</p>
+                    <p className="mt-1.5 inline-flex items-center gap-1 text-xs leading-snug text-[#6b7280] dark:text-slate-400">
+                      <span>galat bersama</span>
+                      <Info
+                        size={12}
+                        className="shrink-0 text-[#9ca3af]"
+                        title="Ulasan uji yang salah diprediksi oleh Naive Bayes maupun KNN"
+                      />
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-[#eceef2] pt-4 text-xs dark:border-slate-800">
+                <span className="text-[#6b7280] dark:text-slate-400">
+                  Studi Komparasi Sentimen Genshin Impact · Universitas Teknokrat Indonesia
                 </span>
-                <span className="min-w-0">{item}</span>
-              </li>
-            ))}
-          </ol>
-        </Card>
-      </div>
+                <button
+                  onClick={() => setSubTab('paper')}
+                  className="inline-flex items-center gap-1 font-medium text-[#2b50aa] hover:underline dark:text-blue-400"
+                >
+                  Baca ringkasan riset <ArrowUpRight size={13} />
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      ) : (
+        /* Sub-tab 2: Profil, Temuan, Keterbatasan & Saran Penelitian */
+        <div className="space-y-5 fade-up">
+          <div className="panel panel-pad">
+            <p className="text-xs font-medium text-[#2b50aa] dark:text-blue-400">
+              Identitas Penelitian Akademik
+            </p>
+            <h2 className="mt-1.5 max-w-4xl text-xl font-semibold leading-snug text-[#111827] dark:text-white sm:text-2xl">
+              {P.meta.title}
+            </h2>
+            <p className="mt-3 text-[13px] text-[#374151] dark:text-slate-300">
+              <b>Tim Penulis:</b> {P.meta.authors.join(' · ')}
+            </p>
+            <p className="mt-1 text-xs text-[#6b7280] dark:text-slate-400">
+              {P.meta.institution}
+            </p>
 
-      {/* Keterbatasan & Saran Riset Lanjutan */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card code="Diskusi A" title="Keterbatasan Penelitian" subtitle="Batasan metodologis yang perlu diperhatikan dalam interpretasi hasil">
-          <ol className="list-decimal space-y-2 pl-4 text-[13px] sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-            <li>
-              <i>Ground truth</i> sentimen diturunkan secara otomatis melalui <i>IndoRoBERTa</i> (tingkat kesesuaian rating 75,874%), belum melalui proses anotasi manual multi-anotator sehingga masih berpotensi mengandung <i>label noise</i>.
-            </li>
-            <li>
-              Ruang kelas dibatasi menjadi klasifikasi biner; sebanyak 290 komentar berprobabilitas netral tertinggi direlokasi ke kelas dengan probabilitas <i>positif</i>/<i>negatif</i> dominan.
-            </li>
-            <li>
-              Kamus <i>stopword</i> baku Sastrawi belum mencakup partikel percakapan daring seperti <code>nya</code>, <code>aja</code>, dan <code>kalau</code>, sehingga kata tersebut tetap muncul dalam distribusi frekuensi teratas.
-            </li>
-            <li>
-              Representasi <i>bag-of-ngrams</i> TF-IDF memiliki keterbatasan dalam memodelkan ironi, sarkasme, dan klausa bersentimen kontradiktif (teridentifikasi pada 195 sampel yang gagal diprediksi kedua model).
-            </li>
-          </ol>
-        </Card>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <button onClick={() => go('method')} className="pill-tab-active">
+                Lihat 10 Tahap Metodologi
+              </button>
+              <button onClick={() => go('compare')} className="pill-tab-idle">
+                Lihat Confusion Matrix &amp; McNemar
+              </button>
+              <button onClick={() => go('explorer')} className="pill-tab-idle">
+                Telusuri 7.973 Ulasan
+              </button>
+            </div>
+          </div>
 
-        <Card code="Diskusi B" title="Rekomendasi Penelitian Lanjutan" subtitle="Agenda pengembangan untuk penelitian berikutnya">
-          <ol className="list-decimal space-y-2 pl-4 text-[13px] sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300">
-            <li>
-              Menyusun himpunan uji beranotasi manusia (<i>human-annotated gold standard</i>) dengan pengukuran kesepakatan antar-anotator untuk evaluasi yang lebih ketat.
-            </li>
-            <li>
-              Memperluas leksikon normalisasi kata tidak baku serta daftar <i>stopword</i> spesifik domain komunitas gim daring berbahasa Indonesia.
-            </li>
-            <li>
-              Membandingkan metode klasik dengan <i>fine-tuning</i> model <i>pretrained transformer</i> (seperti IndoBERT) secara <i>end-to-end</i>.
-            </li>
-            <li>
-              Mengembangkan <i>Aspect-Based Sentiment Analysis</i> (ABSA) guna mengurai opini per dimensi permainan (mekanisme <i>gacha</i>, narasi/fitur <i>skip</i> dialog, kualitas visual, dan optimasi ukuran penyimpanan).
-            </li>
-          </ol>
-        </Card>
-      </div>
+          <div className="panel grid divide-y divide-[#eceef2] lg:grid-cols-3 lg:divide-x lg:divide-y-0 dark:divide-slate-800">
+            <div className="p-6">
+              <h3 className="panel-title">Temuan utama</h3>
+              <ul className="mt-4 space-y-3 text-xs leading-relaxed text-[#4b5563] dark:text-slate-300">
+                <li>• Multinomial Naive Bayes (α = 0,5, n-gram (1,2), SMOTE) unggul konsisten di seluruh metrik evaluasi (akurasi 82,45%, F1-macro 81,46%).</li>
+                <li>• Recall kelas Positif NB mencapai 0,78 berbanding 0,61 pada KNN yang cenderung bias ke kelas mayoritas negatif.</li>
+                <li>• Uji McNemar Exact (177 vs 85, p &lt; 0,001) membuktikan keunggulan performa signifikan secara statistik.</li>
+                <li>• Inferensi NB ~7,55× lebih cepat (0,0705 dtk vs 0,5324 dtk pada KNN).</li>
+                <li>• Pelabelan IndoRoBERTa memiliki kesepakatan moderat terhadap rating (κ = 0,528 vs Lexicon InSet κ = 0,307).</li>
+              </ul>
+            </div>
+
+            <div className="p-6">
+              <h3 className="panel-title">Keterbatasan penelitian</h3>
+              <ul className="mt-4 space-y-3 text-xs leading-relaxed text-[#4b5563] dark:text-slate-300">
+                <li>• Label dihasilkan otomatis oleh IndoRoBERTa (kesepakatan 75,87%), bukan anotasi manual manusia sehingga berpotensi menyisakan label noise.</li>
+                <li>• Klasifikasi bersifat biner; sebanyak 290 komentar netral dialihkan ke kutub probabilitas terbesar.</li>
+                <li>• Kata informal seperti <code>nya</code>, <code>aja</code>, dan <code>kalau</code> masih lolos dari daftar stopword baku Sastrawi.</li>
+                <li>• Vektor TF-IDF belum menangkap sarkasme dan sentimen campuran (195 sampel gagal di kedua model).</li>
+              </ul>
+            </div>
+
+            <div className="p-6">
+              <h3 className="panel-title">Saran riset lanjutan</h3>
+              <ul className="mt-4 space-y-3 text-xs leading-relaxed text-[#4b5563] dark:text-slate-300">
+                <li>• Penyusunan sampel uji beranotasi manual (gold standard) untuk validasi objektif.</li>
+                <li>• Perluasan kamus slang dan stopword khusus komunitas pemain gim Indonesia.</li>
+                <li>• Eksplorasi fine-tuning model Transformer (IndoBERT) secara end-to-end.</li>
+                <li>• Penerapan Aspect-Based Sentiment Analysis (gacha, cerita/skip dialog, grafik, performa, memori).</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

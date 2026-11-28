@@ -3,15 +3,20 @@ export const num = (v, d = 0) =>
   Number(v).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d })
 export const pct = (v, d = 2) => `${num(v, d)}%`
 
-// Palet publikasi ilmiah (Oxford Navy, Warm Ochre, Botanical Teal, Brick Crimson)
+// Palet warna persis mengikuti referensi UI minimalis (Coral, Amber, Petrol Teal, Sage Mint, Deep Indigo)
 export const COLORS = {
-  nb: '#1e4d8c',
-  nbLight: '#3b82f6',
-  knn: '#b45309',
-  knnLight: '#d97706',
-  pos: '#0f766e',
-  neg: '#b91c1c',
-  slate: '#64748b',
+  nb: '#127488',
+  nbLight: '#3898ac',
+  knn: '#f5b841',
+  knnLight: '#f7c96e',
+  pos: '#127488',
+  mint: '#7ac2ab',
+  neg: '#eb5e55',
+  crimson: '#b81d2c',
+  navy: '#2e294e',
+  plum: '#8b3d88',
+  blue: '#2b50aa',
+  slate: '#94a3b8',
 }
 
 export const fmtDate = (iso) => {
