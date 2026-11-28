@@ -4,59 +4,70 @@
 
 @layer base {
   html {
-    font-family: 'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-slate-50 text-slate-800 antialiased selection:bg-indigo-500/20 selection:text-indigo-900 dark:bg-slate-950 dark:text-slate-200 dark:selection:text-indigo-200;
+    @apply bg-[#f6f7f9] text-slate-800 antialiased selection:bg-slate-800 selection:text-white dark:bg-[#0d1117] dark:text-slate-200 dark:selection:bg-slate-200 dark:selection:text-slate-900;
   }
 }
 
 @layer components {
   .card {
-    @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.03] transition-colors dark:border-slate-800/90 dark:bg-slate-900 dark:shadow-none;
+    @apply rounded-lg border border-slate-300/80 bg-white transition-colors dark:border-slate-800 dark:bg-[#131922];
   }
   .card-pad {
-    @apply p-4 sm:p-6;
+    @apply p-5 sm:p-6;
   }
   .h-section {
-    @apply text-base font-bold leading-snug text-slate-900 dark:text-white;
+    @apply font-serif text-lg font-bold leading-snug text-slate-900 dark:text-slate-100;
   }
   .sub {
-    @apply text-xs sm:text-sm leading-relaxed text-slate-500 dark:text-slate-400;
+    @apply text-xs sm:text-[13px] leading-relaxed text-slate-600 dark:text-slate-400;
   }
   .chip {
-    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold leading-none;
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded border px-2 py-0.5 text-[11px] font-semibold leading-tight;
   }
   .chip-pos {
-    @apply chip bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/30;
+    @apply chip border-teal-700/25 bg-teal-50/80 text-teal-800 dark:border-teal-500/30 dark:bg-teal-950/50 dark:text-teal-300;
   }
   .chip-neg {
-    @apply chip bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/30;
+    @apply chip border-red-800/25 bg-red-50/80 text-red-800 dark:border-red-500/30 dark:bg-red-950/50 dark:text-red-300;
   }
   .chip-nb {
-    @apply chip bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-600/20 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-400/30;
+    @apply chip border-[#1e4d8c]/30 bg-[#1e4d8c]/[0.07] text-[#1e4d8c] dark:border-blue-400/30 dark:bg-blue-950/50 dark:text-blue-300;
   }
   .chip-knn {
-    @apply chip bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-600/25 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/30;
+    @apply chip border-amber-800/30 bg-amber-50/90 text-amber-900 dark:border-amber-500/30 dark:bg-amber-950/50 dark:text-amber-300;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-semibold transition-all active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-indigo-600 text-white shadow-sm shadow-indigo-600/25 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-600;
+    @apply btn bg-[#1e3a6d] text-white hover:bg-[#162c54] dark:bg-blue-700 dark:hover:bg-blue-600;
   }
   .btn-ghost {
-    @apply btn border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700/80 dark:bg-slate-800/90 dark:text-slate-200 dark:hover:bg-slate-700;
+    @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-800;
   }
   .input {
-    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-800/90 dark:text-slate-100 dark:placeholder:text-slate-500;
+    @apply w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-[#1e4d8c] focus:ring-1 focus:ring-[#1e4d8c] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-blue-400 dark:focus:ring-blue-400;
+  }
+
+  /* Gaya Tabel Ilmiah (Booktabs) */
+  .table-academic {
+    @apply w-full border-collapse border-y-2 border-slate-800 text-sm dark:border-slate-300;
   }
   .th {
-    @apply whitespace-nowrap px-3.5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400;
+    @apply whitespace-nowrap border-b border-slate-400 bg-slate-50/70 px-3 py-2.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:border-slate-600 dark:bg-slate-800/40 dark:text-slate-300;
   }
   .td {
-    @apply px-3.5 py-3 align-middle text-sm tabular-nums;
+    @apply px-3 py-2.5 align-middle text-[13px] sm:text-sm tabular-nums text-slate-800 dark:text-slate-200;
+  }
+  .fig-caption {
+    @apply mt-3 border-t border-slate-200/90 pt-2.5 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:text-slate-400;
+  }
+  .tab-caption {
+    @apply mb-2.5 text-xs sm:text-[13px] leading-snug text-slate-700 dark:text-slate-300;
   }
 }
 
@@ -70,23 +81,17 @@
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
   background: rgba(100, 116, 139, 0.35);
-  border-radius: 9999px;
+  border-radius: 4px;
 }
 .recharts-wrapper:focus,
 .recharts-surface:focus {
   outline: none;
 }
 
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 .fade-up {
-  animation: fadeUp 0.3s ease-out both;
+  animation: fadeIn 0.2s ease-out both;
 }

@@ -1,130 +1,127 @@
 import { useState } from 'react'
-import {
-  Download, Filter, Eraser, Tags, ShieldCheck, Split, Binary, SlidersHorizontal,
-  ClipboardCheck, Sigma, Workflow, Settings2, ChevronRight, ChevronLeft, Layers,
-} from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Card, PageHeader } from '../components/ui'
 import { num, pct } from '../lib/format'
 
 const STAGES = [
   {
-    icon: Download,
-    title: 'Scraping Data',
+    roman: 'I',
+    title: 'Akuisisi Data (Scraping)',
     short: 'Google Play Store',
-    detail: 'Pengambilan ulasan aplikasi Genshin Impact berbahasa Indonesia menggunakan pustaka google-play-scraper.',
+    detail: 'Pengumpulan data ulasan pengguna gim Genshin Impact berbahasa Indonesia menggunakan pustaka google-play-scraper dengan pengurutan ulasan terbaru.',
     config: [
-      'App ID: com.miHoYo.GenshinImpact',
-      'lang = "id", country = "id"',
-      'sort = Sort.NEWEST, count = 200 / batch',
-      'Target awal: 20.000 ulasan mentah',
+      'Target aplikasi: com.miHoYo.GenshinImpact',
+      'Parameter lokalisasi: lang = "id", country = "id"',
+      'Metode pengurutan: Sort.NEWEST (200 ulasan per batch)',
+      'Volume korpus mentah awal: N₀ = 20.000 ulasan',
     ],
   },
   {
-    icon: Filter,
-    title: 'Seleksi Data',
-    short: 'Dedup & > 10 kata',
-    detail: 'Menghapus baris ulasan kosong dan duplikat konten identik, lalu menyaring hanya ulasan informatif (> 10 kata).',
+    roman: 'II',
+    title: 'Penyaringan Awal & Deduplikasi',
+    short: 'Dedup & panjang > 10 kata',
+    detail: 'Eliminasi entri kosong dan ulasan dengan teks identik, diikuti seleksi panjang minimum untuk mempertahankan ulasan yang memuat konteks opini memadai.',
     config: [
-      'dropna(subset=["content"])',
-      'drop_duplicates(subset=["content"]) → 17.084 ulasan',
-      'Filter panjang kata > 10 kata → 7.976 ulasan',
+      'Penghapusan nilai kosong: dropna(subset=["content"])',
+      'Deduplikasi eksak: drop_duplicates(subset=["content"]) → 17.084 ulasan',
+      'Kriteria panjang minimum: jumlah kata > 10 → 7.976 ulasan',
     ],
   },
   {
-    icon: Eraser,
-    title: 'Cleaning & Case Folding',
-    short: 'Pembersihan Regex',
-    detail: 'Menyeragamkan huruf menjadi huruf kecil, menghapus tautan URL, karakter non-alfabet, serta mereduksi huruf berulang.',
+    roman: 'III',
+    title: 'Pembersihan Teks & Case Folding',
+    short: 'Normalisasi ortografis',
+    detail: 'Penyeragaman huruf kecil, penghapusan URL, angka, tanda baca, karakter non-alfabet, serta penyederhanaan pengulangan huruf ekspresif.',
     config: [
-      'Case folding: str.lower()',
-      "Hapus URL: re.sub(r'http\\S+|www\\S+', ' ')",
-      "Hapus simbol/angka: re.sub(r'[^a-z\\s]', ' ')",
-      "Reduksi huruf berulang: re.sub(r'(.)\\1{2,}', r'\\1')",
-      'Tokenizing berbasis spasi: str.split()',
+      'Case folding: transformasi ke huruf kecil (lowercase)',
+      "Pembersihan tautan: re.sub(r'http\\S+|www\\S+', ' ')",
+      "Penyaringan alfabet: re.sub(r'[^a-z\\s]', ' ')",
+      "Reduksi karakter berulang ≥3: re.sub(r'(.)\\1{2,}', r'\\1')",
+      'Tokenisasi leksikal berbasis spasi',
     ],
   },
   {
-    icon: Tags,
-    title: 'Normalisasi Slang',
-    short: 'Kamus kata baku',
-    detail: 'Memetakan kata slang, singkatan, dan ejaan tidak baku khas ulasan pemain Indonesia ke padanan kata baku.',
+    roman: 'IV',
+    title: 'Normalisasi Kata Tidak Baku',
+    short: 'Kamus leksikal slang',
+    detail: 'Pemetaan singkatan, bahasa pergaulan daring, dan istilah komunitas pemain ke bentuk bahasa Indonesia baku sebelum pemrosesan morfologis.',
     config: [
-      'ga / gak / nggak / gk / tdk → tidak',
-      'bgt / bngt / bgtt → banget',
-      'ngelag / ngelek / lagging → lag',
-      'gabisa → tidak bisa · gasuka → tidak suka',
-      'rungkad → rugi · lemot → lambat',
+      'ga / gak / nggak / gk / tdk / kagak → tidak',
+      'bgt / bngt / bgtt / bgd → banget',
+      'ngelag / ngelek / lagging / nge-lag → lag',
+      'gabisa → tidak bisa ; gasuka → tidak suka',
+      'rungkad → rugi ; lemot → lambat',
     ],
   },
   {
-    icon: ShieldCheck,
-    title: 'Stopword, Stemming & Negasi',
-    short: 'Sastrawi + neg_',
-    detail: 'Menghapus stopword Sastrawi sambil mempertahankan kata negasi, melakukan stemming ber-cache, lalu mengikat kata negasi dengan kata setelahnya.',
+    roman: 'V',
+    title: 'Stopword, Stemming & Penanganan Negasi',
+    short: 'Sastrawi + pengikatan neg_',
+    detail: 'Penghapusan kata henti Sastrawi dengan pengecualian eksplisit terhadap kata negasi, dilanjutkan stemming ber-cache dan penggabungan token negasi dengan kata setelahnya.',
     config: [
-      'NEGASI = {tidak, bukan, belum, jangan, tanpa, kurang, tak}',
-      'STOPWORDS = Sastrawi − NEGASI',
-      'Sastrawi Stemmer + dictionary cache',
-      'Penanganan negasi: "tidak bagus" → "neg_bagus"',
-      'Hapus 2 kosong + 1 duplikat pasca-normalisasi → 7.973 final',
+      'Himpunan retensi: NEGASI = {tidak, bukan, belum, jangan, tanpa, kurang, tak}',
+      'Daftar kata henti: STOPWORDS = Sastrawi − NEGASI',
+      'Morfologi: Sastrawi Stemmer dengan kamus cache',
+      'Konstruksi fitur negasi: "tidak" + "bagus" → "neg_bagus"',
+      'Eliminasi pasca-normalisasi (2 kosong, 1 duplikat) → N = 7.973',
     ],
   },
   {
-    icon: Binary,
-    title: 'Pelabelan Otomatis',
-    short: 'IndoRoBERTa',
-    detail: 'Pelabelan sentimen menggunakan model pretrained IndoRoBERTa yang divalidasi silang terhadap skor bintang dan Lexicon InSet.',
+    roman: 'VI',
+    title: 'Pelabelan Sentimen Otomatis',
+    short: 'Model IndoRoBERTa',
+    detail: 'Penentuan polaritas sentimen menggunakan model bahasa terlatih IndoRoBERTa serta evaluasi validitas konvergen terhadap skor rating bintang dan kamus InSet.',
     config: [
-      'Model: w11wo/indonesian-roberta-base-sentiment-classifier',
-      'Aturan pengalihan 290 netral: p_pos ≥ p_neg → positif',
-      'Distribusi: Negatif 4.945 (62,0%) · Positif 3.028 (38,0%)',
-      "Validasi rating (7.324 ulasan): κ = 0,528 vs InSet κ = 0,307",
+      'Arsitektur: w11wo/indonesian-roberta-base-sentiment-classifier',
+      'Relokasi 290 prediksi netral: p_pos ≥ p_neg → positif, selainnya negatif',
+      'Proporsi kelas: Negatif = 4.945 (62,0%) ; Positif = 3.028 (38,0%)',
+      "Validasi terhadap rating (n = 7.324): κ = 0,528 (vs. InSet κ = 0,307)",
     ],
   },
   {
-    icon: Split,
-    title: 'Pembagian Data',
-    short: '80:20 Stratified',
-    detail: 'Membagi dataset bersih menjadi himpunan latih dan uji dengan menjaga proporsi kelas sentimen tetap seimbang.',
+    roman: 'VII',
+    title: 'Partisi Himpunan Latih & Uji',
+    short: '80 : 20 berstrata',
+    detail: 'Pembagian korpus berlabel menjadi data latih dan data uji menggunakan pencuplikan berstrata guna mempertahankan rasio distribusi kelas secara presisi.',
     config: [
-      'train_test_split(test_size=0.20, random_state=42, stratify=y)',
-      'Data Latih (80%): 6.378 ulasan',
-      'Data Uji (20%): 1.595 ulasan (989 negatif, 606 positif)',
+      'Prosedur: train_test_split(test_size=0.20, stratify=y, random_state=42)',
+      'Himpunan latih (80%): n_train = 6.378 ulasan',
+      'Himpunan uji (20%): n_test = 1.595 ulasan (989 negatif, 606 positif)',
     ],
   },
   {
-    icon: Settings2,
-    title: 'TF-IDF & SMOTE',
-    short: 'Vektorisasi fitur',
-    detail: 'Pembobotan fitur kata menggunakan TF-IDF unigram-bigram serta pengujian oversampling SMOTE di dalam imblearn Pipeline.',
+    roman: 'VIII',
+    title: 'Pembobotan TF-IDF & Penyeimbangan SMOTE',
+    short: 'Ekstraksi fitur n-gram',
+    detail: 'Transformasi dokumen ke ruang vektor TF-IDF dan pengujian teknik oversampling sintetis SMOTE di dalam pipeline guna mencegah kebocoran data validasi.',
     config: [
-      'TfidfVectorizer(min_df=2, ngram_range=(1, 2))',
-      'Opsi penyeimbang: passthrough vs SMOTE(random_state=42)',
-      'imblearn.pipeline.Pipeline mencegah data leakage antar fold',
+      'Vektorisasi: TfidfVectorizer(min_df=2, ngram_range∈{(1,1),(1,2)})',
+      'Skenario penyeimbangan kelas: {passthrough, SMOTE(random_state=42)}',
+      'Enkapsulasi: imblearn.pipeline.Pipeline (SMOTE hanya pada fold latih)',
     ],
   },
   {
-    icon: SlidersHorizontal,
-    title: 'Optimasi GridSearchCV',
-    short: '5-Fold Stratified',
-    detail: 'Pencarian kombinasi hyperparameter terbaik untuk kedua algoritma menggunakan validasi silang 5-fold dengan metrik F1-macro.',
+    roman: 'IX',
+    title: 'Pencarian Hyperparameter (GridSearchCV)',
+    short: '5-Fold Stratified CV',
+    detail: 'Seleksi kombinasi parameter optimal menggunakan validasi silang berstrata 5 lipatan berdasarkan rata-rata skor F1-macro.',
     config: [
-      'Naive Bayes: alpha ∈ {0.01, 0.1, 0.5, 1.0} → terbaik α = 0,5 + SMOTE',
-      'KNN: k ∈ {3, 5, 7, 9}, weights ∈ {uniform, distance}',
-      'KNN terbaik: k = 9, weights = distance, cosine, brute (tanpa SMOTE)',
-      'Metrik seleksi: scoring = "f1_macro"',
+      'Ruang parameter MNB: alpha ∈ {0,01; 0,1; 0,5; 1,0} (16 kombinasi)',
+      'Ruang parameter KNN: k ∈ {3, 5, 7, 9}, weights ∈ {uniform, distance} (32 kombinasi)',
+      'Konfigurasi tetap KNN: metric = "cosine", algorithm = "brute"',
+      'Kriteria seleksi objektif: scoring = "f1_macro"',
     ],
   },
   {
-    icon: ClipboardCheck,
-    title: 'Evaluasi & Uji McNemar',
-    short: 'Metrik & Signifikansi',
-    detail: 'Pengukuran performa akhir pada 1.595 data uji, pengujian signifikansi statistik McNemar Exact, dan bedah 195 kesalahan bersama.',
+    roman: 'X',
+    title: 'Evaluasi Akhir & Uji Signifikansi McNemar',
+    short: 'Pengujian hipotesis',
+    detail: 'Pengukuran performa klasifikasi pada himpunan uji independen, pengujian signifikansi perbedaan dua proporsi berpasangan, serta analisis kualitatif galat.',
     config: [
-      'Accuracy, Precision, Recall, F1-Score Macro & Confusion Matrix',
-      'Uji McNemar Exact: binomtest(min(b, c), b + c, 0.5)',
-      'Hasil: b = 177, c = 85, p < 0,001 (α = 0,05 → Signifikan)',
-      'Error Analysis: 195 ulasan salah diprediksi kedua model',
+      'Metrik evaluasi: Accuracy, Precision, Recall, F1-Score (per kelas & macro)',
+      'Uji hipotesis: McNemar Exact Binomial Test (α = 0,05)',
+      'Statistik uji: b = 177, c = 85 → p < 0,001 (signifikan)',
+      'Analisis galat bersama: 195 sampel uji gagal pada kedua model',
     ],
   },
 ]
@@ -140,112 +137,102 @@ export default function Methodology({ summary }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="02 · Metodologi"
-        title="Metodologi & Pipeline Penelitian"
-        desc="Rangkaian 10 tahap eksperimen mulai dari akuisisi ulasan Google Play Store hingga pengujian signifikansi statistik. Klik salah satu tahap untuk meninjau spesifikasi teknisnya."
+        section="Bagian § 2 · Metodologi Penelitian"
+        title="Desain Eksperimen & Tahapan Pemrosesan Data"
+        desc="Rincian protokol pengumpulan korpus, pra-pemrosesan morfologis bahasa Indonesia, skema pelabelan, ekstraksi fitur TF-IDF, hingga pengujian hipotesis statistik."
       />
 
-      {/* 10-Stage Interactive Grid */}
+      {/* Gambar 2.1: Diagram Alur 10 Tahap */}
       <Card
-        title="Diagram Alur 10 Tahap Penelitian"
-        subtitle="Klik kartu tahap untuk menampilkan detail konfigurasi di panel bawah"
-        icon={Workflow}
+        code="Gambar 2.1"
+        title="Arsitektur Alur Penelitian (Tahap I–X)"
+        subtitle="Pilih tahapan pada matriks di bawah untuk melihat rincian prosedur dan parameter eksperimen"
         action={
-          <span className="chip-nb">
-            Tahap Aktif: {active + 1} / {STAGES.length}
+          <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
+            Tahap terpilih: <b>{S.roman}</b> ({active + 1}/10)
           </span>
         }
       >
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
           {STAGES.map((s, i) => {
             const on = i === active
             return (
               <button
                 key={s.title}
                 onClick={() => setActive(i)}
-                className={`group relative flex flex-col justify-between gap-2.5 rounded-2xl border p-3.5 text-left transition-all ${
+                className={`flex flex-col justify-between gap-2 rounded border p-3 text-left transition-colors ${
                   on
-                    ? 'border-indigo-500 bg-indigo-50/80 shadow-sm ring-2 ring-indigo-500/20 dark:border-indigo-400 dark:bg-indigo-500/15'
-                    : 'border-slate-200/90 bg-white hover:border-indigo-300 hover:bg-slate-50/80 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-800/60'
+                    ? 'border-[#1e4d8c] bg-[#1e4d8c]/[0.06] dark:border-blue-400 dark:bg-blue-950/30'
+                    : 'border-slate-200 bg-white hover:border-slate-400 dark:border-slate-800 dark:bg-slate-900/40 dark:hover:border-slate-600'
                 }`}
               >
-                <div className="flex w-full items-center justify-between gap-2">
+                <div className="flex w-full items-center justify-between border-b border-slate-100 pb-1.5 dark:border-slate-800">
                   <span
-                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl transition-colors ${
-                      on
-                        ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
-                        : 'bg-slate-100 text-slate-600 group-hover:bg-indigo-50 group-hover:text-indigo-600 dark:bg-slate-800 dark:text-slate-300'
+                    className={`font-mono text-xs font-bold ${
+                      on ? 'text-[#1e4d8c] dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >
-                    <s.icon size={17} />
+                    Tahap {s.roman}
                   </span>
-                  <span
-                    className={`rounded-md px-2 py-0.5 text-[11px] font-extrabold tabular-nums ${
-                      on
-                        ? 'bg-indigo-600/15 text-indigo-700 dark:bg-indigo-400/20 dark:text-indigo-300'
-                        : 'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500'
-                    }`}
-                  >
+                  <span className="font-mono text-[11px] text-slate-400">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                 </div>
-                <div className="min-w-0">
-                  <p className="text-sm font-bold leading-snug text-slate-900 dark:text-white">
+                <div>
+                  <p className="text-[13px] font-bold leading-snug text-slate-900 dark:text-slate-100">
                     {s.title}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{s.short}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{s.short}</p>
                 </div>
               </button>
             )
           })}
         </div>
 
-        {/* Selected Stage Detail Drawer */}
+        {/* Panel Spesifikasi Tahap */}
         <div
           key={active}
-          className="fade-up mt-5 grid gap-6 rounded-2xl border border-slate-200/80 bg-slate-50/90 p-5 dark:border-slate-800 dark:bg-slate-800/40 lg:grid-cols-12"
+          className="fade-up mt-4 grid gap-6 rounded border border-slate-300/80 bg-slate-50/70 p-5 dark:border-slate-800 dark:bg-slate-900/50 lg:grid-cols-12"
         >
           <div className="flex flex-col justify-between lg:col-span-5">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">
-                Tahap {String(active + 1).padStart(2, '0')} dari {STAGES.length}
-              </span>
-              <h4 className="mt-1.5 flex items-center gap-2.5 text-lg font-extrabold text-slate-900 dark:text-white">
-                <S.icon size={20} className="shrink-0 text-indigo-600 dark:text-indigo-400" />
-                <span>{S.title}</span>
+              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1e4d8c] dark:text-blue-400">
+                Spesifikasi Tahap {S.roman}
+              </p>
+              <h4 className="mt-1 font-serif text-lg font-bold text-slate-900 dark:text-white">
+                {S.title}
               </h4>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+              <p className="mt-2 text-[13px] sm:text-sm leading-relaxed text-slate-700 dark:text-slate-300">
                 {S.detail}
               </p>
             </div>
-
-            <div className="mt-5 flex flex-wrap items-center gap-2 pt-2">
+            <div className="mt-5 flex items-center gap-2 pt-2">
               <button
-                className="btn-ghost !px-3.5 !py-1.5 text-xs"
+                className="btn-ghost !px-3 !py-1.5 text-xs"
                 disabled={active === 0}
                 onClick={() => setActive(active - 1)}
               >
-                <ChevronLeft size={15} /> Sebelumnya
+                <ChevronLeft size={14} /> Tahap Sebelumnya
               </button>
               <button
-                className="btn-primary !px-3.5 !py-1.5 text-xs"
+                className="btn-primary !px-3 !py-1.5 text-xs"
                 disabled={active === STAGES.length - 1}
                 onClick={() => setActive(active + 1)}
               >
-                Berikutnya <ChevronRight size={15} />
+                Tahap Berikutnya <ChevronRight size={14} />
               </button>
             </div>
           </div>
 
           <div className="min-w-0 lg:col-span-7">
-            <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Parameter & Spesifikasi Teknis
+            <p className="mb-2 font-mono text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+              Konfigurasi Teknis &amp; Aturan Formal
             </p>
-            <ul className="space-y-2">
+            <ul className="divide-y divide-slate-200 rounded border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-[#131922]">
               {S.config.map((c) => (
                 <li
                   key={c}
-                  className="break-words rounded-xl border border-slate-200/90 bg-white px-3.5 py-2.5 font-mono text-xs leading-relaxed text-slate-700 [overflow-wrap:anywhere] dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-200"
+                  className="break-words px-3.5 py-2.5 font-mono text-xs leading-relaxed text-slate-800 [overflow-wrap:anywhere] dark:text-slate-200"
                 >
                   {c}
                 </li>
@@ -255,144 +242,52 @@ export default function Methodology({ summary }) {
         </div>
       </Card>
 
-      {/* Funnel & Hyperparameters */}
+      {/* Tabel 2.1 (Funnel Seleksi Data) & Tabel 2.2 (GridSearchCV) */}
       <div className="grid gap-6 xl:grid-cols-12">
-        {/* Clean Stepped Funnel without text clipping */}
         <Card
           className="xl:col-span-7"
-          title="Data Filtering Funnel"
-          subtitle="Penyaringan bertahap dari 20.000 ulasan mentah menjadi 7.973 ulasan bersih"
-          icon={Filter}
+          code="Tabel 2.1"
+          title="Reduksi Korpus pada Tahap Seleksi & Pra-pemrosesan"
+          subtitle="Perubahan ukuran sampel dari hasil penambangan awal hingga himpunan pemodelan"
         >
-          <div className="space-y-4">
-            {funnel.map((f, i) => {
-              const ratio = (f.value / max) * 100
-              const prev = i > 0 ? funnel[i - 1].value : null
-              const diff = prev ? prev - f.value : 0
-              return (
-                <div
-                  key={f.stage}
-                  className="rounded-xl border border-slate-200/70 bg-slate-50/60 p-3.5 dark:border-slate-800 dark:bg-slate-800/30"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-indigo-600/10 text-xs font-extrabold tabular-nums text-indigo-700 dark:bg-indigo-400/15 dark:text-indigo-300">
-                        {i + 1}
-                      </span>
-                      <span className="text-sm font-bold text-slate-800 dark:text-slate-100">
-                        {f.stage}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2 tabular-nums">
-                      {diff > 0 && (
-                        <span className="chip-neg !px-2 !py-0.5 text-[11px]">
-                          −{num(diff)} tereliminasi
-                        </span>
-                      )}
-                      <span className="text-base font-extrabold text-slate-900 dark:text-white">
-                        {num(f.value)}
-                      </span>
-                      <span className="text-xs font-medium text-slate-400">
-                        ({pct(ratio, 1)})
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Proportional Visual Bar */}
-                  <div className="mt-2.5 h-3 w-full overflow-hidden rounded-full bg-slate-200/80 dark:bg-slate-700/60">
-                    <div
-                      className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-blue-500 transition-all duration-500"
-                      style={{ width: `${Math.max(8, ratio)}%` }}
-                    />
-                  </div>
-                  <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">{f.note}</p>
-                </div>
-              )
-            })}
-
-            {/* Stratified 80:20 Split Visual */}
-            <div className="rounded-2xl border border-indigo-200/70 bg-indigo-50/40 p-4 dark:border-indigo-500/20 dark:bg-indigo-500/5">
-              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                  <Layers size={14} /> Pembagian Data Stratified (80 : 20 · random_state = 42)
-                </span>
-                <span className="text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400">
-                  Total: {num(P.split.train + P.split.test)} ulasan
-                </span>
-              </div>
-
-              <div className="mb-3 flex h-3 w-full overflow-hidden rounded-full">
-                <div className="bg-indigo-600" style={{ width: '80%' }} title="Data Latih 80%" />
-                <div className="bg-amber-500" style={{ width: '20%' }} title="Data Uji 20%" />
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-xl border border-indigo-200/80 bg-white p-3.5 dark:border-indigo-500/30 dark:bg-slate-900">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-indigo-600 dark:text-indigo-300">Data Latih (80%)</span>
-                    <span className="chip-nb !px-2 !py-0.5 text-[10px]">Training + 5-Fold CV</span>
-                  </div>
-                  <p className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">
-                    {num(P.split.train)} <span className="text-xs font-medium text-slate-500">ulasan</span>
-                  </p>
-                </div>
-
-                <div className="rounded-xl border border-amber-200/80 bg-white p-3.5 dark:border-amber-500/30 dark:bg-slate-900">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-amber-600 dark:text-amber-300">Data Uji (20%)</span>
-                    <span className="chip-knn !px-2 !py-0.5 text-[10px]">Evaluasi Akhir</span>
-                  </div>
-                  <p className="mt-1 text-2xl font-extrabold tabular-nums text-slate-900 dark:text-white">
-                    {num(P.split.test)} <span className="text-xs font-medium text-slate-500">ulasan</span>
-                  </p>
-                  <p className="mt-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                    <span className="font-semibold text-rose-600 dark:text-rose-400">{num(P.split.test_negatif)} negatif</span>
-                    {' · '}
-                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">{num(P.split.test_positif)} positif</span>
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        {/* GridSearchCV Hyperparameter Table */}
-        <Card
-          className="xl:col-span-5"
-          title="Konfigurasi Terbaik GridSearchCV"
-          subtitle={`Validasi silang ${g.cv} · optimasi ${g.scoring}`}
-          icon={Sigma}
-        >
-          <div className="overflow-x-auto rounded-xl border border-slate-200/80 dark:border-slate-800">
-            <table className="w-full min-w-[360px] text-sm">
-              <thead className="bg-slate-50 dark:bg-slate-800/60">
-                <tr className="border-b border-slate-200 dark:border-slate-800">
-                  <th className="th">Hyperparameter</th>
-                  <th className="th text-indigo-600 dark:text-indigo-400">Naive Bayes</th>
-                  <th className="th text-amber-600 dark:text-amber-400">KNN</th>
+          <p className="tab-caption">
+            <b>Tabel 2.1.</b> Rekapitulasi penyaringan bertahap korpus ulasan aplikasi Genshin Impact.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="table-academic min-w-[520px]">
+              <thead>
+                <tr>
+                  <th className="th">Tahapan Seleksi</th>
+                  <th className="th text-right">Jumlah (N)</th>
+                  <th className="th text-right">Reduksi</th>
+                  <th className="th w-36">Proporsi Retensi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
-                {[
-                  ['N-gram TF-IDF', g.naive_bayes.ngram, g.knn.ngram],
-                  ['Min. DF', '2', '2'],
-                  ['SMOTE', g.naive_bayes.smote, g.knn.smote],
-                  ['Alpha (α)', num(g.naive_bayes.alpha, 1), '—'],
-                  ['Tetangga (K)', '—', g.knn.k],
-                  ['Pembobotan', '—', g.knn.weights],
-                  ['Metrik / Algoritma', '—', `${g.knn.metric} / ${g.knn.algorithm}`],
-                  ['CV F1-Macro', num(g.naive_bayes.cv_f1, 4), num(g.knn.cv_f1, 4)],
-                  ['Std. Deviasi CV', `±${num(g.naive_bayes.cv_std, 4)}`, `±${num(g.knn.cv_std, 4)}`],
-                ].map(([k, a, b]) => {
-                  const highlight = k === 'CV F1-Macro'
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                {funnel.map((f, i) => {
+                  const ratio = (f.value / max) * 100
+                  const prev = i > 0 ? funnel[i - 1].value : null
+                  const diff = prev ? prev - f.value : 0
                   return (
-                    <tr key={k} className={highlight ? 'bg-indigo-50/50 dark:bg-indigo-500/10' : ''}>
-                      <td className="td font-medium text-slate-600 dark:text-slate-400">{k}</td>
-                      <td className={`td font-bold ${highlight ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-800 dark:text-slate-200'}`}>
-                        {a}
+                    <tr key={f.stage}>
+                      <td className="td">
+                        <p className="font-semibold text-slate-900 dark:text-slate-100">{f.stage}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{f.note}</p>
                       </td>
-                      <td className={`td font-bold ${highlight ? 'text-amber-700 dark:text-amber-300' : 'text-slate-800 dark:text-slate-200'}`}>
-                        {b}
+                      <td className="td text-right font-mono font-bold">{num(f.value)}</td>
+                      <td className="td text-right font-mono text-xs text-red-700 dark:text-red-400">
+                        {diff > 0 ? `−${num(diff)}` : '—'}
+                      </td>
+                      <td className="td">
+                        <div className="flex items-center gap-2">
+                          <div className="h-2 flex-1 overflow-hidden rounded-sm bg-slate-200 dark:bg-slate-800">
+                            <div
+                              className="h-full bg-[#1e4d8c] dark:bg-blue-500"
+                              style={{ width: `${ratio}%` }}
+                            />
+                          </div>
+                          <span className="w-11 text-right font-mono text-xs">{num(ratio, 1)}%</span>
+                        </div>
                       </td>
                     </tr>
                   )
@@ -401,20 +296,88 @@ export default function Methodology({ summary }) {
             </table>
           </div>
 
-          <div className="mt-4 space-y-2.5 rounded-xl border border-slate-200/70 bg-slate-50 p-3.5 text-xs leading-relaxed text-slate-600 dark:border-slate-800 dark:bg-slate-800/50 dark:text-slate-300">
-            <div>
-              <span className="font-bold text-indigo-600 dark:text-indigo-400">Ruang Pencarian Naive Bayes (16 kandidat):</span>
-              <p className="mt-0.5 text-slate-500 dark:text-slate-400">
-                ngram_range [{g.naive_bayes.grid.ngram_range.join(', ')}] × SMOTE [off, on] × alpha [{g.naive_bayes.grid.alpha.join(', ')}]
-              </p>
+          {/* Partisi Data 80:20 */}
+          <div className="mt-5 rounded border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/40">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-mono font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                Partisi Korpus Akhir (Stratified Split 80 : 20 · random_state = 42)
+              </span>
+              <span className="font-mono text-slate-500">N = {num(P.split.train + P.split.test)}</span>
             </div>
-            <div className="border-t border-slate-200/70 pt-2 dark:border-slate-700/70">
-              <span className="font-bold text-amber-600 dark:text-amber-400">Ruang Pencarian KNN (32 kandidat):</span>
-              <p className="mt-0.5 text-slate-500 dark:text-slate-400">
-                ngram_range [{g.knn.grid.ngram_range.join(', ')}] × SMOTE [off, on] × k [{g.knn.grid.n_neighbors.join(', ')}] × weights [{g.knn.grid.weights.join(', ')}]
-              </p>
+            <div className="mt-2.5 flex h-2.5 w-full overflow-hidden rounded-sm border border-slate-300 dark:border-slate-700">
+              <div className="bg-[#1e4d8c] dark:bg-blue-500" style={{ width: '80%' }} />
+              <div className="bg-amber-700 dark:bg-amber-500" style={{ width: '20%' }} />
+            </div>
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="rounded border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#131922]">
+                <p className="text-xs font-semibold text-slate-500">Himpunan Latih (80%)</p>
+                <p className="mt-0.5 font-mono text-lg font-bold text-slate-900 dark:text-white">
+                  n = {num(P.split.train)}
+                </p>
+                <p className="text-[11px] text-slate-500">Digunakan untuk pelatihan &amp; validasi silang 5-fold</p>
+              </div>
+              <div className="rounded border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-[#131922]">
+                <p className="text-xs font-semibold text-slate-500">Himpunan Uji Independen (20%)</p>
+                <p className="mt-0.5 font-mono text-lg font-bold text-slate-900 dark:text-white">
+                  n = {num(P.split.test)}
+                </p>
+                <p className="font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                  Negatif: {num(P.split.test_negatif)} (62,0%) · Positif: {num(P.split.test_positif)} (38,0%)
+                </p>
+              </div>
             </div>
           </div>
+        </Card>
+
+        <Card
+          className="xl:col-span-5"
+          code="Tabel 2.2"
+          title="Hasil Optimasi Hyperparameter"
+          subtitle={`Skema seleksi: ${g.cv} (${g.scoring})`}
+        >
+          <p className="tab-caption">
+            <b>Tabel 2.2.</b> Konfigurasi terbaik hasil pencarian <i>GridSearchCV</i> pada data latih.
+          </p>
+          <div className="overflow-x-auto">
+            <table className="table-academic min-w-[340px]">
+              <thead>
+                <tr>
+                  <th className="th">Parameter</th>
+                  <th className="th">MNB</th>
+                  <th className="th">KNN</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                {[
+                  ['Rentang N-gram', g.naive_bayes.ngram, g.knn.ngram],
+                  ['Minimum DF', '2', '2'],
+                  ['Oversampling SMOTE', g.naive_bayes.smote, g.knn.smote],
+                  ['Laplace/Lidstone (α)', num(g.naive_bayes.alpha, 1), '—'],
+                  ['Jumlah Tetangga (K)', '—', String(g.knn.k)],
+                  ['Fungsi Bobot', '—', g.knn.weights],
+                  ['Metrik & Algoritma', '—', `${g.knn.metric} (${g.knn.algorithm})`],
+                  ['Rerata CV F1-Macro', num(g.naive_bayes.cv_f1, 4), num(g.knn.cv_f1, 4)],
+                  ['Simpangan Baku CV', `±${num(g.naive_bayes.cv_std, 4)}`, `±${num(g.knn.cv_std, 4)}`],
+                ].map(([k, a, b]) => {
+                  const bold = k === 'Rerata CV F1-Macro'
+                  return (
+                    <tr key={k} className={bold ? 'bg-slate-50 font-semibold dark:bg-slate-800/50' : ''}>
+                      <td className="td font-sans text-slate-700 dark:text-slate-300">{k}</td>
+                      <td className={`td font-mono ${bold ? 'font-bold text-[#1e4d8c] dark:text-blue-400' : ''}`}>
+                        {a}
+                      </td>
+                      <td className={`td font-mono ${bold ? 'font-bold text-amber-800 dark:text-amber-400' : ''}`}>
+                        {b}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="fig-caption">
+            <b>Keterangan:</b> Ruang pencarian MNB menguji 16 kombinasi parameter (<code>ngram_range</code> × <code>SMOTE</code> × <code>alpha</code>), sedangkan KNN menguji 32 kombinasi (<code>ngram_range</code> × <code>SMOTE</code> × <code>n_neighbors</code> × <code>weights</code>).
+          </p>
         </Card>
       </div>
     </div>

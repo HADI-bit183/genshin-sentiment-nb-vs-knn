@@ -1,53 +1,51 @@
 import { useState } from 'react'
-import {
-  Sparkles, Loader2, Wand2, ArrowDown, Timer, Handshake, GitCompareArrows, FlaskConical, RotateCcw, Info,
-} from 'lucide-react'
+import { Loader2, RotateCcw } from 'lucide-react'
 import { Card, PageHeader, ErrorBox, LabelChip } from '../components/ui'
 import { predict, errMsg } from '../api'
 import { num } from '../lib/format'
 
 const EXAMPLES = [
   {
-    label: 'Contoh Ulasan Positif',
-    badge: 'Positif',
-    badgeCls: 'chip-pos',
+    code: 'Kasus Uji A',
+    label: 'Sentimen Positif Eksplisit',
+    tag: 'Positif',
     text: 'Game nya bagus bgt, grafiknya keren dan open world nya luas banget. Ceritanya seru, musiknya juga enak didengar. Mantap pokoknya buat mihoyo!',
   },
   {
-    label: 'Keluhan Gacha & Skip Dialog',
-    badge: 'Negatif',
-    badgeCls: 'chip-neg',
+    code: 'Kasus Uji B',
+    label: 'Kritik Mekanisme Gacha & Quest',
+    tag: 'Negatif',
     text: 'Tolong tambahin fitur skip dialog, questnya lama banget dan membosankan. Gacha nya juga pelit, rate nya kecil, udah pity tetep rungkad. Kecewa sm developernya',
   },
   {
-    label: 'Kalimat Negasi "tidak bagus"',
-    badge: 'Negasi',
-    badgeCls: 'chip-neg',
+    code: 'Kasus Uji C',
+    label: 'Konstruksi Negasi Leksikal',
+    tag: 'Negasi',
     text: 'Update terbaru ini tidak bagus sama sekali, game jadi gak lancar dan sering ngelag. Grafiknya juga tidak sebagus dulu, tolong diperbaiki',
   },
   {
-    label: 'Ulasan Sentimen Campuran',
-    badge: 'Campuran',
-    badgeCls: 'chip-nb',
+    code: 'Kasus Uji D',
+    label: 'Klausa Opini Campuran',
+    tag: 'Campuran',
     text: 'Grafik dan karakternya sih keren, eksplorasinya juga seru. Tapi storage nya makin besar tiap update, hp ku jadi panas dan lemot, ga nyaman mainnya.',
   },
 ]
 
 const STEPS = [
-  ['input', 'Teks Mentah', 'Teks ulasan asli yang dimasukkan pengguna'],
-  ['case_folding', 'Case Folding', 'Penyeragaman seluruh karakter menjadi huruf kecil'],
-  ['cleaned', 'Regex Cleaning', 'Hapus URL, simbol/angka, dan reduksi karakter berulang'],
-  ['normalized', 'Normalisasi Slang', 'Konversi kata slang/singkatan ke bahasa Indonesia baku'],
-  ['stopword_removed', 'Stopword Removal', 'Hapus stopword Sastrawi dengan tetap mempertahankan kata negasi'],
-  ['stemmed', 'Stemming Sastrawi', 'Pengembalian kata berimbuhan ke kata dasar'],
-  ['teks_model_negasi', 'Penanganan Negasi (teks_model)', 'Penggabungan kata negasi dengan token setelahnya menjadi neg_<kata>'],
+  ['input', '1. Teks Masukan (x)', 'Teks ulasan mentah sebelum normalisasi'],
+  ['case_folding', '2. Case Folding', 'Penyeragaman seluruh karakter alfabet menjadi huruf kecil'],
+  ['cleaned', '3. Pembersihan Ortografis', 'Eliminasi URL, karakter non-huruf, serta reduksi repetisi karakter'],
+  ['normalized', '4. Normalisasi Leksikon Slang', 'Substitusi kata tidak baku berdasarkan kamus padanan baku'],
+  ['stopword_removed', '5. Eliminasi Stopword', 'Penghapusan stopword Sastrawi dengan retensi himpunan kata negasi'],
+  ['stemmed', '6. Morfologi Stemming', 'Reduksi kata berimbuhan ke bentuk dasar menggunakan Sastrawi'],
+  ['teks_model_negasi', '7. Pengikatan Negasi (teks_model)', 'Konstruksi fitur senyawa neg_<kata> sebagai masukan vektorisasi TF-IDF'],
 ]
 
 function Tokens({ text, prev, stepKey }) {
   if (!text) return <span className="italic text-slate-400">(kosong)</span>
   if (stepKey === 'input' || stepKey === 'case_folding') {
     return (
-      <p className="break-words text-sm leading-relaxed text-slate-700 [overflow-wrap:anywhere] dark:text-slate-200">
+      <p className="break-words text-[13px] leading-relaxed text-slate-800 [overflow-wrap:anywhere] dark:text-slate-200">
         {text}
       </p>
     )
@@ -61,12 +59,12 @@ function Tokens({ text, prev, stepKey }) {
         return (
           <span
             key={i}
-            className={`inline-block rounded-lg px-2 py-0.5 font-mono text-xs ${
+            className={`inline-block rounded border px-1.5 py-0.5 font-mono text-xs ${
               neg
-                ? 'bg-rose-600 font-bold text-white shadow-sm shadow-rose-500/25'
+                ? 'border-red-800/40 bg-red-50 font-bold text-red-900 dark:border-red-500/40 dark:bg-red-950/60 dark:text-red-200'
                 : changed
-                  ? 'bg-amber-100 font-semibold text-amber-900 ring-1 ring-inset ring-amber-400/50 dark:bg-amber-500/20 dark:text-amber-200 dark:ring-amber-400/35'
-                  : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                  ? 'border-amber-700/40 bg-amber-50/90 font-semibold text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200'
+                  : 'border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
             }`}
           >
             {w}
@@ -77,74 +75,68 @@ function Tokens({ text, prev, stepKey }) {
   )
 }
 
-function ModelCard({ name, short, r, color, note }) {
+function ModelReadout({ code, name, formula, r, note }) {
   const pos = r.label === 'positif'
   const conf = Math.max(r.prob_positif, r.prob_negatif) * 100
 
   return (
-    <div className="card fade-up relative flex flex-col justify-between overflow-hidden p-5 sm:p-6">
-      <div className="absolute inset-x-0 top-0 h-1.5" style={{ background: color }} />
-
+    <div className="card flex flex-col justify-between p-5">
       <div>
-        <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
           <div>
-            <span className={short === 'NB' ? 'chip-nb' : 'chip-knn'}>
-              {short === 'NB' ? 'Model Utama' : 'Model Pembanding'}
-            </span>
-            <h3 className="mt-2 text-lg font-extrabold text-slate-900 dark:text-white">{name}</h3>
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1e4d8c] dark:text-blue-400">
+              {code} · {formula}
+            </p>
+            <h3 className="mt-0.5 font-serif text-lg font-bold text-slate-900 dark:text-white">{name}</h3>
           </div>
-          <span className="chip bg-slate-100 tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-            <Timer size={13} /> {num(r.inference_ms, 2)} ms
+          <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
+            t = {num(r.inference_ms, 2)} ms
           </span>
         </div>
 
-        <div
-          className={`mt-4 rounded-2xl border p-4 text-center ${
-            pos
-              ? 'border-emerald-200/80 bg-emerald-50/80 dark:border-emerald-500/30 dark:bg-emerald-500/10'
-              : 'border-rose-200/80 bg-rose-50/80 dark:border-rose-500/30 dark:bg-rose-500/10'
-          }`}
-        >
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Hasil Prediksi Sentimen
-          </p>
-          <p
-            className={`mt-1 text-3xl font-extrabold tracking-tight ${
-              pos ? 'text-emerald-600 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-300'
-            }`}
-          >
-            {pos ? 'POSITIF' : 'NEGATIF'}
-          </p>
-          <p className="mt-1 text-xs font-semibold tabular-nums text-slate-600 dark:text-slate-300">
-            Tingkat Keyakinan (Confidence): <b>{num(conf, 2)}%</b>
-          </p>
+        <div className="mt-4 flex items-center justify-between rounded border border-slate-200 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/50">
+          <div>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Keputusan Kelas (ŷ)</p>
+            <p className="mt-0.5 font-mono text-xl font-bold uppercase text-slate-900 dark:text-white">
+              {pos ? 'Positif' : 'Negatif'}
+            </p>
+          </div>
+          <div className="text-right">
+            <LabelChip label={r.label} />
+            <p className="mt-1 font-mono text-xs text-slate-600 dark:text-slate-400">
+              Keyakinan: <b>{num(conf, 2)}%</b>
+            </p>
+          </div>
         </div>
 
-        <div className="mt-5 space-y-3.5">
-          {[
-            ['Probabilitas Positif', r.prob_positif, 'bg-emerald-500'],
-            ['Probabilitas Negatif', r.prob_negatif, 'bg-rose-500'],
-          ].map(([l, v, c]) => (
-            <div key={l}>
-              <div className="flex justify-between text-xs tabular-nums">
-                <span className="font-semibold text-slate-700 dark:text-slate-300">{l}</span>
-                <span className="font-bold text-slate-900 dark:text-white">{num(v * 100, 2)}%</span>
-              </div>
-              <div className="mt-1.5 h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                <div
-                  className={`h-full rounded-full transition-all duration-700 ease-out ${c}`}
-                  style={{ width: `${v * 100}%` }}
-                />
-              </div>
-            </div>
-          ))}
-        </div>
+        <table className="table-academic mt-4">
+          <thead>
+            <tr>
+              <th className="th">Distribusi Kelas</th>
+              <th className="th w-36">Proporsi Visual</th>
+              <th className="th text-right">Nilai Probabilitas</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+            {[
+              ['P(Positif | x)', r.prob_positif, 'bg-teal-700 dark:bg-teal-500'],
+              ['P(Negatif | x)', r.prob_negatif, 'bg-red-800 dark:bg-red-500'],
+            ].map(([l, v, barCls]) => (
+              <tr key={l}>
+                <td className="td font-mono text-xs">{l}</td>
+                <td className="td">
+                  <div className="h-2 w-full overflow-hidden rounded-sm bg-slate-200 dark:bg-slate-800">
+                    <div className={`h-full ${barCls}`} style={{ width: `${v * 100}%` }} />
+                  </div>
+                </td>
+                <td className="td text-right font-mono font-semibold">{num(v, 4)} ({num(v * 100, 2)}%)</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
-      <div className="mt-5 flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-500 dark:bg-slate-800/50 dark:text-slate-400">
-        <Info size={14} className="mt-0.5 shrink-0 text-slate-400" />
-        <span>{note}</span>
-      </div>
+      <p className="fig-caption">{note}</p>
     </div>
   )
 }
@@ -155,13 +147,12 @@ export default function Playground() {
   const [loading, setLoading] = useState(false)
   const [err, setErr] = useState(null)
 
-  const run = async (customText) => {
-    const target = typeof customText === 'string' ? customText : text
-    if (!target.trim()) return
+  const run = async () => {
+    if (!text.trim()) return
     setLoading(true)
     setErr(null)
     try {
-      setRes(await predict(target))
+      setRes(await predict(text))
     } catch (e) {
       setErr(errMsg(e))
       setRes(null)
@@ -176,65 +167,62 @@ export default function Playground() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="06 · Live Playground"
-        title="Uji Coba Model Sentimen Real-Time"
-        desc="Masukkan teks ulasan pemain Genshin Impact untuk melihat tahapan transformasi preprocessing secara transparan serta perbandingan prediksi langsung antara Naive Bayes dan KNN."
+        section="Bagian § 6 · Simulasi Inferensi"
+        title="Pengujian Inferensi Dokumen Tunggal & Jejak Pra-pemrosesan"
+        desc="Antarmuka pengujian langsung terhadap model terlatih Multinomial Naive Bayes dan K-Nearest Neighbors menggunakan replikasi identik prosedur pra-pemrosesan penelitian."
       />
 
       <Card
-        title="Input Ulasan Pemain Genshin Impact"
-        subtitle="Pilih salah satu preset skenario uji atau ketik ulasan Anda sendiri"
-        icon={FlaskConical}
+        code="Input Uji"
+        title="Masukan Teks Ulasan"
+        subtitle="Pilih salah satu kasus uji standar di bawah atau masukkan teks ulasan baru untuk dievaluasi"
       >
-        {/* Preset Cards */}
         <div className="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
           {EXAMPLES.map((e) => {
             const active = text === e.text
             return (
               <button
-                key={e.label}
+                key={e.code}
                 onClick={() => {
                   setText(e.text)
                   setRes(null)
                   setErr(null)
                 }}
-                className={`flex flex-col justify-between gap-2 rounded-xl border p-3 text-left transition-all ${
+                className={`flex flex-col justify-between gap-1.5 rounded border p-3 text-left transition-colors ${
                   active
-                    ? 'border-indigo-500 bg-indigo-50/70 ring-2 ring-indigo-500/20 dark:border-indigo-400 dark:bg-indigo-500/15'
-                    : 'border-slate-200 hover:border-indigo-300 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/50'
+                    ? 'border-[#1e4d8c] bg-[#1e4d8c]/[0.06] dark:border-blue-400 dark:bg-blue-950/30'
+                    : 'border-slate-200 bg-white hover:border-slate-400 dark:border-slate-800 dark:bg-slate-900/40 dark:hover:border-slate-600'
                 }`}
               >
-                <div className="flex w-full items-center justify-between gap-2">
-                  <Wand2 size={14} className="shrink-0 text-indigo-500" />
-                  <span className={`${e.badgeCls} !px-2 !py-0.5 text-[10px]`}>{e.badge}</span>
+                <div className="flex w-full items-center justify-between">
+                  <span className="font-mono text-[11px] font-bold text-[#1e4d8c] dark:text-blue-400">
+                    {e.code}
+                  </span>
+                  <span className="font-mono text-[10px] text-slate-500">[{e.tag}]</span>
                 </div>
-                <div>
-                  <p className="text-xs font-bold text-slate-900 dark:text-white">{e.label}</p>
-                  <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500 dark:text-slate-400">
-                    {e.text}
-                  </p>
-                </div>
+                <p className="text-xs font-bold text-slate-900 dark:text-slate-100">{e.label}</p>
+                <p className="line-clamp-1 text-[11px] text-slate-500 dark:text-slate-400">{e.text}</p>
               </button>
             )
           })}
         </div>
 
         <textarea
-          className="input min-h-[130px] resize-y leading-relaxed"
+          className="input min-h-[120px] resize-y leading-relaxed"
           value={text}
           maxLength={3000}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Tulis ulasan pemain di sini… (contoh: 'Grafiknya bagus tapi gachanya pelit banget dan sering ngelag')"
+          placeholder="Ketik teks ulasan berbahasa Indonesia di sini…"
           onKeyDown={(e) => {
             if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) run()
           }}
         />
 
-        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
-            <b>{wordCount}</b> kata · Pintasan: <kbd className="rounded border border-slate-300 bg-slate-100 px-1.5 py-0.5 text-[10px] dark:border-slate-700 dark:bg-slate-800">Ctrl/⌘ + Enter</kbd>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
+            Panjang masukan: <b>{wordCount}</b> kata · Pintasan eksekusi: Ctrl/⌘ + Enter
           </span>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             <button
               className="btn-ghost"
               onClick={() => {
@@ -243,11 +231,11 @@ export default function Playground() {
                 setErr(null)
               }}
             >
-              <RotateCcw size={15} /> Reset
+              <RotateCcw size={14} /> Kosongkan
             </button>
-            <button className="btn-primary" onClick={() => run()} disabled={loading || !text.trim()}>
-              {loading ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-              Analisis Sentimen
+            <button className="btn-primary" onClick={run} disabled={loading || !text.trim()}>
+              {loading && <Loader2 size={15} className="animate-spin" />}
+              Jalankan Inferensi Model
             </button>
           </div>
         </div>
@@ -261,105 +249,82 @@ export default function Playground() {
 
       {res && (
         <>
-          {/* Agreement Banner */}
-          <div
-            className={`fade-up flex flex-wrap items-center gap-3 rounded-2xl border p-4 ${
-              res.agree
-                ? 'border-emerald-200/90 bg-emerald-50/80 dark:border-emerald-500/30 dark:bg-emerald-500/10'
-                : 'border-amber-200/90 bg-amber-50/80 dark:border-amber-500/30 dark:bg-amber-500/10'
-            }`}
-          >
-            {res.agree ? (
-              <Handshake size={22} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
-            ) : (
-              <GitCompareArrows size={22} className="shrink-0 text-amber-600 dark:text-amber-400" />
-            )}
-            <div className="min-w-[220px] flex-1 text-sm">
+          {/* Status Konkordansi Model */}
+          <div className="card flex flex-wrap items-center justify-between gap-3 border-l-4 border-l-[#1e4d8c] px-5 py-3.5 text-sm dark:border-l-blue-400">
+            <div>
+              <span className="font-mono text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Status Konkordansi:
+              </span>{' '}
               <b className="text-slate-900 dark:text-white">
-                {res.agree ? 'Kedua Algoritma Sepakat' : 'Kedua Algoritma Berbeda Prediksi'}
+                {res.agree ? 'Konkordan (Kedua Model Sepakat)' : 'Diskordan (Keputusan Model Berbeda)'}
               </b>
-              <span className="mx-2 text-slate-400">·</span>
-              <span className="inline-flex flex-wrap items-center gap-1.5">
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-300">Naive Bayes:</span>
-                <LabelChip label={res.naive_bayes.label} />
-                <span className="mx-1 text-slate-400">/</span>
-                <span className="text-xs font-medium text-slate-600 dark:text-slate-300">KNN:</span>
-                <LabelChip label={res.knn.label} />
-              </span>
             </div>
-            {!res.agree && (
-              <span className="text-xs font-medium text-amber-800 dark:text-amber-300">
-                Merujuk uji McNemar (p &lt; 0,001), prediksi Naive Bayes memiliki tingkat keandalan lebih tinggi.
-              </span>
-            )}
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="font-mono text-slate-600 dark:text-slate-400">MNB:</span>
+              <LabelChip label={res.naive_bayes.label} />
+              <span className="text-slate-300 dark:text-slate-700">|</span>
+              <span className="font-mono text-slate-600 dark:text-slate-400">KNN:</span>
+              <LabelChip label={res.knn.label} />
+            </div>
           </div>
 
-          {/* Side-by-Side Model Cards */}
+          {/* Pembacaan Inferensi Dua Model */}
           <div className="grid gap-6 lg:grid-cols-2">
-            <ModelCard
+            <ModelReadout
+              code="Model I"
               name="Multinomial Naive Bayes"
-              short="NB"
+              formula="Posterior Probabilistik"
               r={res.naive_bayes}
-              color="#4f46e5"
-              note="Probabilitas posterior MultinomialNB dengan TF-IDF n-gram (1,2), penyeimbang SMOTE, dan smoothing α = 0,5."
+              note="Dihitung melalui aturan Bayes pada fitur TF-IDF n-gram (1,2) dengan parameter penghalusan α = 0,5 dan distribusi kelas latih hasil penyeimbangan SMOTE."
             />
-            <ModelCard
-              name="K-Nearest Neighbors (KNN)"
-              short="KNN"
+            <ModelReadout
+              code="Model II"
+              name="K-Nearest Neighbors"
+              formula="Cosine Distance (K = 9)"
               r={res.knn}
-              color="#f59e0b"
-              note="Proporsi jarak berbobot (weights = distance) dari K = 9 tetangga terdekat menggunakan metrik cosine distance."
+              note="Dihitung dari proporsi bobot kebalikan jarak kosinus (weights = distance) terhadap 9 vektor dokumen terdekat di dalam himpunan latih."
             />
           </div>
 
-          {/* Step-by-Step Preprocessing Visualizer */}
+          {/* Tabel 6.1 Jejak Pra-pemrosesan */}
           <Card
-            title="Visualisasi Pipeline Preprocessing Real-Time"
-            subtitle="Transformasi teks bertahap sebelum masuk ke vektorisasi TF-IDF"
-            icon={Sparkles}
+            code="Tabel 6.1"
+            title="Jejak Transformasi Pra-pemrosesan Leksikal & Morfologis"
+            subtitle="Perubahan bertahap dari teks masukan mentah hingga representasi fitur masukan model"
             action={
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200">
-                  Token Berubah
+                <span className="chip border-amber-700/40 bg-amber-50 text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-200">
+                  Token Termodifikasi
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-2.5 py-1 font-semibold text-white">
+                <span className="chip border-red-800/40 bg-red-50 font-mono text-red-900 dark:border-red-500/40 dark:bg-red-950/60 dark:text-red-200">
                   neg_&lt;kata&gt;
                 </span>
               </div>
             }
           >
-            <ol className="space-y-1">
-              {STEPS.map(([k, title, desc], i) => (
-                <li key={k} className="fade-up" style={{ animationDelay: `${i * 45}ms` }}>
-                  <div className="grid items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-800/30 lg:grid-cols-[260px_1fr]">
-                    <div className="flex items-start gap-3">
-                      <span
-                        className={`grid h-7 w-7 shrink-0 place-items-center rounded-lg text-xs font-extrabold tabular-nums ${
-                          i === STEPS.length - 1
-                            ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
-                            : 'bg-slate-200/80 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
-                        }`}
-                      >
-                        {i + 1}
-                      </span>
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-slate-900 dark:text-white">{title}</p>
-                        <p className="mt-0.5 text-xs leading-snug text-slate-500 dark:text-slate-400">{desc}</p>
-                      </div>
-                    </div>
-
-                    <div className="min-w-0 rounded-xl border border-slate-200/70 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
-                      <Tokens text={pp[k]} prev={i > 1 ? pp[STEPS[i - 1][0]] : ''} stepKey={k} />
-                    </div>
-                  </div>
-                  {i < STEPS.length - 1 && (
-                    <div className="flex justify-center py-1 text-slate-300 dark:text-slate-700">
-                      <ArrowDown size={15} />
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ol>
+            <div className="overflow-x-auto">
+              <table className="table-academic min-w-[640px]">
+                <thead>
+                  <tr>
+                    <th className="th w-64">Tahapan Prosedur</th>
+                    <th className="th">Keluaran Representasi Teks / Token</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                  {STEPS.map(([k, title, desc], i) => (
+                    <tr key={k}>
+                      <td className="td align-top">
+                        <p className="font-semibold text-slate-900 dark:text-slate-100">{title}</p>
+                        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{desc}</p>
+                      </td>
+                      <td className="td align-top">
+                        <Tokens text={pp[k]} prev={i > 1 ? pp[STEPS[i - 1][0]] : ''} stepKey={k} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </Card>
         </>
       )}
