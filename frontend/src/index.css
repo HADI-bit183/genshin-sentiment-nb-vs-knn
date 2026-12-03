@@ -4,91 +4,57 @@
 
 @layer base {
   html {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-[#f5f6f8] text-[#1f2937] antialiased selection:bg-[#e8f0fe] selection:text-[#1d4ed8] dark:bg-[#0e1218] dark:text-slate-200;
+    @apply bg-surface-bg text-ocean-navy font-sans antialiased selection:bg-brand-light selection:text-brand-deep;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
 @layer components {
-  /* Panel putih bersih dengan garis pembatas halus seperti pada gambar referensi */
-  .panel {
-    @apply rounded-md border border-[#eceef2] bg-white dark:border-slate-800/90 dark:bg-[#141922];
+  .card-coastal {
+    @apply rounded-2xl border border-ocean-outline/30 bg-white shadow-xs transition-all duration-300;
   }
-  .panel-pad {
-    @apply p-6 sm:p-7;
+  .card-coastal-hover {
+    @apply card-coastal hover:border-brand/40 hover:shadow-coastal;
   }
-  .panel-title {
-    @apply text-[15px] font-semibold tracking-tight text-[#111827] dark:text-slate-100;
+  .eyebrow-pill {
+    @apply inline-flex items-center gap-2 rounded-full bg-brand-light px-3.5 py-1 text-xs font-bold text-brand-deep;
   }
-  .metric-lg {
-    @apply text-[34px] sm:text-[38px] font-normal leading-none tracking-tight tabular-nums text-[#111827] dark:text-white;
-  }
-  .metric-md {
-    @apply text-[28px] sm:text-[32px] font-normal leading-none tracking-tight tabular-nums text-[#111827] dark:text-white;
-  }
-  .sub {
-    @apply text-xs leading-relaxed text-[#6b7280] dark:text-slate-400;
-  }
-
-  /* Pill switch ala referensi ("Leads came | Leads Converted | Total deals size") */
-  .pill-tab {
-    @apply rounded-md px-3 py-1.5 text-xs transition-colors;
-  }
-  .pill-tab-active {
-    @apply pill-tab bg-[#e8f0fe] font-medium text-[#1d4ed8] dark:bg-blue-500/20 dark:text-blue-300;
-  }
-  .pill-tab-idle {
-    @apply pill-tab bg-[#f4f5f7] text-[#6b7280] hover:text-[#111827] dark:bg-slate-800/70 dark:text-slate-400 dark:hover:text-slate-200;
-  }
-
-  /* Sub-tab garis bawah ala referensi ("Sales | Leads") */
-  .under-tab {
-    @apply relative pb-2.5 text-[13px] font-medium transition-colors;
-  }
-  .under-tab-active {
-    @apply under-tab text-[#111827] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[#2b50aa] dark:text-white dark:after:bg-blue-400;
-  }
-  .under-tab-idle {
-    @apply under-tab text-[#6b7280] hover:text-[#111827] dark:text-slate-400 dark:hover:text-slate-200;
-  }
-
   .chip {
-    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded px-2 py-0.5 text-[11px] font-medium leading-tight;
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-0.5 text-[11px] font-bold leading-tight;
   }
   .chip-pos {
-    @apply chip bg-[#e7f5f2] text-[#0f6863] dark:bg-teal-500/15 dark:text-teal-300;
+    @apply chip border border-emerald-200 bg-emerald-50 text-emerald-700;
   }
   .chip-neg {
-    @apply chip bg-[#fdeceb] text-[#b91c2c] dark:bg-rose-500/15 dark:text-rose-300;
+    @apply chip border border-rose-200 bg-rose-50 text-rose-700;
   }
   .chip-nb {
-    @apply chip bg-[#e8f0fe] text-[#1d4ed8] dark:bg-blue-500/15 dark:text-blue-300;
+    @apply chip border border-sky-200 bg-brand-light text-brand-deep;
   }
   .chip-knn {
-    @apply chip bg-[#fef6e4] text-[#9a6700] dark:bg-amber-500/15 dark:text-amber-300;
+    @apply chip border border-amber-200 bg-amber-50 text-amber-700;
   }
-
   .btn {
-    @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3.5 py-2 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all disabled:cursor-not-allowed disabled:opacity-50;
   }
-  .btn-primary {
-    @apply btn bg-[#2b50aa] text-white hover:bg-[#213f88] dark:bg-blue-600 dark:hover:bg-blue-500;
+  .btn-brand {
+    @apply btn bg-brand text-white shadow-xs hover:bg-brand-deep;
   }
-  .btn-ghost {
-    @apply btn border border-[#e5e7eb] bg-white text-[#374151] hover:bg-[#f9fafb] hover:text-[#111827] dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-800;
+  .btn-soft {
+    @apply btn border border-ocean-outline/40 bg-surface-low text-ocean-navy hover:border-brand/40 hover:bg-surface-container;
   }
-  .input {
-    @apply w-full rounded-md border border-[#e5e7eb] bg-white px-3 py-2 text-xs sm:text-[13px] text-[#111827] outline-none transition placeholder:text-[#9ca3af] focus:border-[#2b50aa] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-blue-400;
+  .input-coastal {
+    @apply w-full rounded-xl border border-ocean-outline/30 bg-surface-low px-3.5 py-2.5 text-sm font-medium text-ocean-navy outline-none transition placeholder:text-ocean-muted/60 focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/20;
   }
-
-  .th {
-    @apply whitespace-nowrap border-b border-[#eceef2] px-3 py-2.5 text-left text-[11px] font-medium text-[#9ca3af] dark:border-slate-800 dark:text-slate-400;
+  .th-coastal {
+    @apply whitespace-nowrap bg-surface-low px-5 py-3.5 text-left text-[11px] font-extrabold uppercase tracking-wider text-ocean-muted;
   }
-  .td {
-    @apply px-3 py-3 align-middle text-[13px] tabular-nums text-[#374151] dark:text-slate-200;
+  .td-coastal {
+    @apply px-5 py-3.5 align-middle text-sm tabular-nums text-ocean-navy;
   }
 }
 
@@ -96,23 +62,38 @@
   font-variant-numeric: tabular-nums;
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 .scrollbar-thin::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(156, 163, 175, 0.4);
+  background: rgba(191, 199, 210, 0.7);
   border-radius: 9999px;
 }
+
 .recharts-wrapper:focus,
 .recharts-surface:focus {
   outline: none;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 .fade-up {
-  animation: fadeIn 0.2s ease-out both;
+  animation: fadeUp 0.25s ease-out both;
 }

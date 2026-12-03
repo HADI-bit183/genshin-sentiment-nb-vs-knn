@@ -1,267 +1,292 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { SubBar, ColorDot } from '../components/ui'
-import { num, COLORS } from '../lib/format'
+import {
+  Download, Filter, Eraser, Tags, ShieldCheck, Binary, Split,
+  Settings2, SlidersHorizontal, ClipboardCheck, ChevronLeft, ChevronRight, GitBranch,
+} from 'lucide-react'
+import { CenteredHeader, SectionCard } from '../components/ui'
+import { num, pct } from '../lib/format'
 
 const STAGES = [
   {
-    title: 'Scraping Google Play',
-    short: 'Akuisisi data',
-    detail: 'Pengambilan ulasan aplikasi Genshin Impact berbahasa Indonesia menggunakan google-play-scraper.',
-    config: ['App ID: com.miHoYo.GenshinImpact', 'lang = id, country = id', 'sort = Sort.NEWEST (200/batch)', 'Target awal: 20.000 ulasan mentah'],
+    icon: Download,
+    title: 'Scraping Play Store',
+    badge: '20.000 Ulasan',
+    detail: 'Pengambilan ulasan aplikasi Genshin Impact berbahasa Indonesia menggunakan pustaka google-play-scraper.',
+    config: ['App ID: com.miHoYo.GenshinImpact', 'lang = id, country = id', 'sort = Sort.NEWEST (200 / batch)', 'Total mentah: 20.000 ulasan'],
   },
   {
-    title: 'Seleksi & Deduplikasi',
-    short: 'Filter > 10 kata',
-    detail: 'Menghapus ulasan kosong dan duplikat konten identik, lalu menyaring ulasan dengan panjang lebih dari 10 kata.',
-    config: ['dropna(subset=["content"])', 'drop_duplicates(content) → 17.084', 'Filter panjang > 10 kata → 7.976'],
+    icon: Filter,
+    title: 'Seleksi & Dedup',
+    badge: '> 10 Kata',
+    detail: 'Menghapus ulasan kosong dan duplikat konten identik, lalu menyaring hanya ulasan informatif dengan panjang > 10 kata.',
+    config: ['dropna(subset=["content"])', 'drop_duplicates(content) → 17.084 ulasan', 'Filter panjang > 10 kata → 7.976 ulasan'],
   },
   {
-    title: 'Cleaning & Case Folding',
-    short: 'Pembersihan regex',
-    detail: 'Mengubah seluruh huruf menjadi huruf kecil, menghapus tautan URL, simbol/angka, serta mereduksi huruf berulang.',
-    config: ['Case folding: str.lower()', "Hapus URL: http\\S+|www\\S+", "Hapus non-huruf: [^a-z\\s]", "Reduksi huruf berulang: (.)\\1{2,} → \\1"],
+    icon: Eraser,
+    title: 'Regex Cleaning',
+    badge: 'Case Folding',
+    detail: 'Menyeragamkan huruf kecil, menghapus URL, simbol/angka, serta mereduksi pengulangan karakter berlebih.',
+    config: ['Case folding: str.lower()', "Hapus URL: re.sub(r'http\\S+|www\\S+', ' ')", "Hapus non-huruf: re.sub(r'[^a-z\\s]', ' ')", "Reduksi karakter berulang: (.)\\1{2,} → \\1"],
   },
   {
+    icon: Tags,
     title: 'Normalisasi Slang',
-    short: 'Kamus kata baku',
-    detail: 'Mengonversi singkatan dan bahasa pergaulan pemain Indonesia ke bentuk baku sebelum proses stemming.',
-    config: ['ga/gak/nggak/gk/tdk → tidak', 'bgt/bngt/bgtt → banget', 'ngelag/lagging → lag', 'gabisa → tidak bisa · rungkad → rugi'],
+    badge: 'Kamus Baku',
+    detail: 'Memetakan singkatan dan kata slang khas komunitas pemain Indonesia menjadi kata bahasa Indonesia baku.',
+    config: ['ga / gak / nggak / gk / tdk → tidak', 'bgt / bngt / bgtt → banget', 'ngelag / lagging → lag', 'gabisa → tidak bisa • rungkad → rugi'],
   },
   {
-    title: 'Stopword, Stemming & Negasi',
-    short: 'Sastrawi + neg_',
-    detail: 'Menghapus stopword Sastrawi sambil mempertahankan kata negasi, stemming ber-cache, lalu menggabungkan negasi dengan kata berikutnya.',
-    config: ['NEGASI = {tidak, bukan, belum, jangan, tanpa, kurang, tak}', 'STOPWORDS = Sastrawi − NEGASI', 'Penanganan negasi: tidak bagus → neg_bagus', 'Hasil akhir bersih: 7.973 ulasan'],
+    icon: ShieldCheck,
+    title: 'Stemming & Negasi',
+    badge: 'Sastrawi + neg_',
+    detail: 'Stopword removal Sastrawi dengan mempertahankan kata negasi, stemming ber-cache, lalu penggabungan negasi menjadi neg_<kata>.',
+    config: ['NEGASI = {tidak, bukan, belum, jangan, tanpa, kurang, tak}', 'STOPWORDS = Sastrawi − NEGASI', 'Penanganan negasi: tidak bagus → neg_bagus', 'Korpus bersih akhir: 7.973 ulasan'],
   },
   {
-    title: 'Pelabelan IndoRoBERTa',
-    short: 'Label sentimen',
-    detail: 'Pelabelan otomatis menggunakan IndoRoBERTa yang divalidasi terhadap skor rating bintang dan dibandingkan dengan Lexicon InSet.',
-    config: ['w11wo/indonesian-roberta-base-sentiment-classifier', '290 komentar netral dialihkan (p_pos ≥ p_neg)', 'Negatif: 4.945 (62%) · Positif: 3.028 (38%)', "Validasi rating: κ = 0,528 (vs InSet 0,307)"],
+    icon: Binary,
+    title: 'Label IndoRoBERTa',
+    badge: 'κ = 0,528',
+    detail: 'Pelabelan otomatis menggunakan model pretrained IndoRoBERTa dan validasi silang terhadap rating bintang serta Lexicon InSet.',
+    config: ['Model: w11wo/indonesian-roberta-base-sentiment-classifier', '290 komentar netral dialihkan (p_pos ≥ p_neg)', 'Negatif: 4.945 (62,0%) • Positif: 3.028 (38,0%)', 'Kesepakatan rating: 75,874% (κ = 0,528)'],
   },
   {
-    title: 'Split Data Stratified',
-    short: 'Rasio 80 : 20',
-    detail: 'Pembagian korpus menjadi data latih dan data uji secara berstrata untuk menjaga proporsi kelas.',
-    config: ['train_test_split(test_size=0.2, random_state=42, stratify=y)', 'Data latih: 6.378 ulasan', 'Data uji: 1.595 ulasan (989 neg, 606 pos)'],
+    icon: Split,
+    title: 'Split Data 80:20',
+    badge: 'Stratified',
+    detail: 'Pembagian korpus menjadi data latih dan data uji secara berstrata agar rasio kelas terjaga konsisten.',
+    config: ['train_test_split(test_size=0.2, random_state=42, stratify=y)', 'Data Latih (80%): 6.378 ulasan', 'Data Uji (20%): 1.595 ulasan (989 neg, 606 pos)'],
   },
   {
+    icon: Settings2,
     title: 'TF-IDF & SMOTE',
-    short: 'Vektorisasi fitur',
-    detail: 'Representasi teks unigram-bigram dengan TF-IDF serta pengujian oversampling SMOTE di dalam pipeline.',
+    badge: 'N-gram (1,2)',
+    detail: 'Pembobotan fitur kata TF-IDF unigram-bigram serta pengujian oversampling SMOTE di dalam imblearn Pipeline.',
     config: ['TfidfVectorizer(min_df=2, ngram_range=(1, 2))', 'Opsi SMOTE(random_state=42) hanya pada fold latih', 'imblearn.pipeline.Pipeline mencegah data leakage'],
   },
   {
-    title: 'Tuning GridSearchCV',
-    short: '5-Fold Stratified',
-    detail: 'Pencarian kombinasi hyperparameter terbaik untuk Naive Bayes dan KNN menggunakan metrik F1-macro.',
-    config: ['NB: alpha ∈ {0.01, 0.1, 0.5, 1.0} → α = 0,5 + SMOTE', 'KNN: k ∈ {3, 5, 7, 9}, weights ∈ {uniform, distance}', 'KNN terbaik: k = 9, distance, cosine, brute'],
+    icon: SlidersHorizontal,
+    title: 'GridSearchCV',
+    badge: '5-Fold CV',
+    detail: 'Optimasi hyperparameter kedua algoritma menggunakan Stratified 5-Fold Cross Validation dengan skor F1-macro.',
+    config: ['MNB: alpha ∈ {0.01, 0.1, 0.5, 1.0} → α = 0,5 + SMOTE', 'KNN: k ∈ {3, 5, 7, 9}, weights ∈ {uniform, distance}', 'KNN terbaik: k = 9, distance, cosine, brute (tanpa SMOTE)'],
   },
   {
-    title: 'Evaluasi & Uji McNemar',
-    short: 'Signifikansi statistik',
-    detail: 'Pengukuran performa pada 1.595 data uji, uji signifikansi McNemar Exact, dan analisis 195 kesalahan bersama.',
-    config: ['Accuracy, Precision, Recall, F1 Macro & Confusion Matrix', 'McNemar Exact: b = 177 vs c = 85 (p < 0,001)', 'Error analysis: 195 ulasan gagal di kedua model'],
+    icon: ClipboardCheck,
+    title: 'Evaluasi & McNemar',
+    badge: 'p < 0,001',
+    detail: 'Evaluasi akhir pada 1.595 data uji, uji signifikansi McNemar Exact, dan analisis 195 kesalahan bersama.',
+    config: ['Accuracy, Precision, Recall, F1 Macro & Confusion Matrix', 'McNemar Exact: b = 177 vs c = 85 → p < 0,001', 'Error Analysis: 195 ulasan salah di kedua model'],
   },
 ]
 
 export default function Methodology({ summary }) {
   const P = summary.paper
-  const [tab, setTab] = useState('pipeline')
   const [active, setActive] = useState(0)
   const S = STAGES[active]
   const g = P.gridsearch
-
-  const funnelColors = [COLORS.neg, COLORS.knn, COLORS.navy, COLORS.pos]
+  const maxFunnel = P.funnel[0].value
 
   return (
-    <div className="space-y-5">
-      <SubBar
-        tabs={[
-          ['pipeline', 'Alur 10 Tahap'],
-          ['funnel', 'Funnel & Hyperparameter'],
-        ]}
-        active={tab}
-        onChange={setTab}
-        right="Stratified 80:20 · 5-Fold Cross Validation"
+    <div className="space-y-8">
+      <CenteredHeader
+        pillIcon={GitBranch}
+        pillText="Protokol Eksperimen & Replikasi Pipeline (Tahap 1–10)"
+        title="Metodologi & Pipeline Penelitian"
+        desc="Alur sistematis pengolahan 20.000 ulasan Google Play Store hingga pengujian signifikansi statistik antara Multinomial Naive Bayes dan K-Nearest Neighbors."
       />
 
-      {tab === 'pipeline' && (
-        <div className="panel panel-pad fade-up">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="panel-title">Alur tahapan penelitian</h3>
-            <span className="text-xs text-[#9ca3af]">Klik tahap 1–10 untuk melihat parameter</span>
-          </div>
+      {/* Interactive 10-Stage Selector Card (BeachFinder Persona Card Style) */}
+      <div className="fade-up rounded-3xl border border-ocean-outline/30 bg-white p-6 shadow-xs sm:p-8">
+        <p className="mb-4 text-xs font-extrabold uppercase tracking-wider text-ocean-navy">
+          1. PILIH TAHAPAN EKSPERIMEN UNTUK MELIHAT KONFIGURASI TEKNIS:
+        </p>
 
-          <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-            {STAGES.map((s, i) => {
-              const on = i === active
-              return (
-                <button
-                  key={s.title}
-                  onClick={() => setActive(i)}
-                  className={`rounded-md border p-3 text-left transition-colors ${
-                    on
-                      ? 'border-[#2b50aa] bg-[#f4f7fe] dark:border-blue-400 dark:bg-blue-500/10'
-                      : 'border-[#eceef2] bg-white hover:bg-[#fafbfc] dark:border-slate-800 dark:bg-transparent dark:hover:bg-slate-800/40'
-                  }`}
-                >
-                  <span className={`text-[11px] font-medium tabular-nums ${on ? 'text-[#2b50aa] dark:text-blue-400' : 'text-[#9ca3af]'}`}>
-                    Tahap {i + 1}
-                  </span>
-                  <p className="mt-1 text-xs font-semibold leading-snug text-[#111827] dark:text-white">
-                    {s.title}
-                  </p>
-                  <p className="mt-0.5 text-[11px] text-[#6b7280] dark:text-slate-400">{s.short}</p>
-                </button>
-              )
-            })}
-          </div>
-
-          <div className="mt-6 grid gap-6 border-t border-[#eceef2] pt-6 lg:grid-cols-2 dark:border-slate-800">
-            <div className="flex flex-col justify-between">
-              <div>
-                <p className="text-xs font-medium text-[#2b50aa] dark:text-blue-400">
-                  Tahap {active + 1} dari {STAGES.length}
-                </p>
-                <h4 className="mt-1 text-lg font-semibold text-[#111827] dark:text-white">
-                  {S.title}
-                </h4>
-                <p className="mt-2 text-[13px] leading-relaxed text-[#4b5563] dark:text-slate-300">
-                  {S.detail}
-                </p>
-              </div>
-              <div className="mt-5 flex items-center gap-2">
-                <button className="btn-ghost !py-1.5" disabled={active === 0} onClick={() => setActive(active - 1)}>
-                  <ChevronLeft size={14} /> Sebelumnya
-                </button>
-                <button className="btn-primary !py-1.5" disabled={active === STAGES.length - 1} onClick={() => setActive(active + 1)}>
-                  Berikutnya <ChevronRight size={14} />
-                </button>
-              </div>
-            </div>
-
-            <div>
-              <p className="mb-2.5 text-xs font-medium text-[#6b7280] dark:text-slate-400">
-                Spesifikasi &amp; konfigurasi teknis
-              </p>
-              <div className="divide-y divide-[#eceef2] rounded-md border border-[#eceef2] dark:divide-slate-800 dark:border-slate-800">
-                {S.config.map((c) => (
-                  <div
-                    key={c}
-                    className="break-words px-3.5 py-2.5 font-mono text-xs text-[#374151] [overflow-wrap:anywhere] dark:text-slate-300"
-                  >
-                    {c}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+          {STAGES.map((s, idx) => {
+            const selected = idx === active
+            return (
+              <button
+                key={s.title}
+                onClick={() => setActive(idx)}
+                className={`flex flex-col justify-between rounded-2xl p-4 text-left transition-all ${
+                  selected
+                    ? 'border-2 border-brand bg-white shadow-coastal'
+                    : 'border border-ocean-outline/30 bg-surface-low hover:border-brand/40 hover:bg-surface-container'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div
+                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+                        selected ? 'bg-brand text-white' : 'bg-white text-ocean-navy shadow-xs'
+                      }`}
+                    >
+                      <s.icon size={18} />
+                    </div>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                        selected ? 'bg-brand text-white' : 'bg-white/80 text-ocean-muted'
+                      }`}
+                    >
+                      {s.badge}
+                    </span>
                   </div>
-                ))}
-              </div>
+                  <p className="mt-3 text-sm font-extrabold text-ocean-navy">
+                    {idx + 1}. {s.title}
+                  </p>
+                </div>
+
+                <div className="mt-3 border-t border-ocean-outline/25 pt-2 text-[11px] font-bold">
+                  {selected ? (
+                    <span className="text-brand">✓ Tahap Terpilih</span>
+                  ) : (
+                    <span className="text-brand-deep">Lihat Parameter</span>
+                  )}
+                </div>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Selected Stage Detail Panel */}
+        <div className="mt-7 grid gap-6 border-t border-ocean-outline/30 pt-6 lg:grid-cols-12">
+          <div className="flex flex-col justify-between lg:col-span-5">
+            <div>
+              <span className="eyebrow-pill">
+                Tahap {active + 1} dari {STAGES.length} • {S.badge}
+              </span>
+              <h3 className="mt-3 text-xl font-extrabold text-ocean-navy">{S.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ocean-muted">{S.detail}</p>
+            </div>
+            <div className="mt-5 flex items-center gap-2.5">
+              <button
+                className="btn-soft !py-2 !px-3.5 text-xs"
+                disabled={active === 0}
+                onClick={() => setActive(active - 1)}
+              >
+                <ChevronLeft size={15} /> Sebelumnya
+              </button>
+              <button
+                className="btn-brand !py-2 !px-4 text-xs"
+                disabled={active === STAGES.length - 1}
+                onClick={() => setActive(active + 1)}
+              >
+                Tahap Berikutnya <ChevronRight size={15} />
+              </button>
+            </div>
+          </div>
+
+          <div className="min-w-0 lg:col-span-7">
+            <p className="mb-2.5 text-xs font-extrabold uppercase tracking-wider text-ocean-muted">
+              Spesifikasi Parameter &amp; Aturan Pemrosesan:
+            </p>
+            <div className="space-y-2">
+              {S.config.map((c) => (
+                <div
+                  key={c}
+                  className="break-words rounded-xl border border-ocean-outline/30 bg-surface-low px-4 py-2.5 font-mono text-xs font-semibold text-ocean-navy [overflow-wrap:anywhere]"
+                >
+                  {c}
+                </div>
+              ))}
             </div>
           </div>
         </div>
-      )}
+      </div>
 
-      {/* Funnel & GridSearchCV Unified 2-Column Panel */}
-      <div className="panel fade-up grid divide-y divide-[#eceef2] lg:grid-cols-2 lg:divide-x lg:divide-y-0 dark:divide-slate-800">
-        {/* Left: Data Filtering Funnel */}
-        <div className="p-6 sm:p-7">
-          <h3 className="panel-title">Funnel penyaringan data</h3>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="metric-lg">{num(P.funnel[3].value)}</span>
-            <span className="text-xs text-[#6b7280] dark:text-slate-400">dari 20.000 ulasan mentah (39,9%)</span>
-          </div>
-
-          <div className="mt-4 flex h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-            <div style={{ width: '40%', backgroundColor: COLORS.neg }} />
-            <div style={{ width: '28%', backgroundColor: COLORS.knn }} />
-            <div style={{ width: '16%', backgroundColor: COLORS.navy }} />
-            <div style={{ width: '16%', backgroundColor: COLORS.pos }} />
-          </div>
-
-          <div className="mt-5 space-y-3.5">
+      {/* Funnel & GridSearchCV */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <SectionCard
+          className="lg:col-span-6"
+          title="Data Filtering Funnel (20.000 → 7.973)"
+          subtitle="Penyaringan bertahap ulasan pemain Genshin Impact"
+        >
+          <div className="space-y-4">
             {P.funnel.map((f, i) => {
+              const ratio = (f.value / maxFunnel) * 100
               const prev = i > 0 ? P.funnel[i - 1].value : null
               return (
-                <div key={f.stage} className="space-y-0.5">
-                  <div className="grid grid-cols-[1fr_72px_72px] items-center gap-2 text-[13px]">
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <ColorDot color={funnelColors[i]} />
-                      <span className="truncate text-[#374151] dark:text-slate-200">{f.stage}</span>
+                <div key={f.stage} className="rounded-xl border border-ocean-outline/30 bg-surface-low/60 p-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-ocean-navy">
+                      {i + 1}. {f.stage}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {prev && (
+                        <span className="chip-neg">−{num(prev - f.value)}</span>
+                      )}
+                      <span className="font-mono text-sm font-extrabold text-brand-deep">
+                        {num(f.value)}
+                      </span>
                     </div>
-                    <span className="text-right tabular-nums font-medium text-[#111827] dark:text-white">
-                      {num(f.value)}
-                    </span>
-                    <span className="text-right text-xs tabular-nums text-[#9ca3af]">
-                      {prev ? `−${num(prev - f.value)}` : '100%'}
-                    </span>
                   </div>
-                  <p className="pl-5 text-[11px] text-[#9ca3af]">{f.note}</p>
+                  <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white">
+                    <div
+                      className="h-full rounded-full bg-brand transition-all duration-500"
+                      style={{ width: `${Math.max(10, ratio)}%` }}
+                    />
+                  </div>
+                  <p className="mt-1.5 text-xs text-ocean-muted">{f.note} ({pct(ratio, 1)} dari data awal)</p>
                 </div>
               )
             })}
-          </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-6 border-t border-[#eceef2] pt-5 dark:border-slate-800">
-            <div>
-              <p className="metric-md">{num(P.split.train)}</p>
-              <p className="mt-1 text-xs text-[#6b7280] dark:text-slate-400">Data latih (80% stratified)</p>
-            </div>
-            <div>
-              <p className="metric-md">{num(P.split.test)}</p>
-              <p className="mt-1 text-xs text-[#6b7280] dark:text-slate-400">
-                Data uji (989 neg · 606 pos)
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Right: GridSearchCV Hyperparameters */}
-        <div className="p-6 sm:p-7">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="panel-title">Optimasi GridSearchCV</h3>
-            <span className="text-xs text-[#9ca3af]">{g.cv} · {g.scoring}</span>
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-baseline gap-7">
-            <div className="flex items-baseline gap-1.5">
-              <span className="metric-lg">{num(g.naive_bayes.cv_f1, 4)}</span>
-              <span className="text-xs text-[#6b7280]">CV F1 Naive Bayes</span>
-            </div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="metric-lg">{num(g.knn.cv_f1, 4)}</span>
-              <span className="text-xs text-[#6b7280]">CV F1 KNN</span>
+            <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
+              <div className="rounded-2xl border-2 border-sky-300 bg-white p-4">
+                <span className="text-xs font-extrabold text-brand-deep">Data Latih (80% Stratified)</span>
+                <p className="mt-1 text-2xl font-extrabold text-ocean-navy">{num(P.split.train)}</p>
+                <p className="text-xs text-ocean-muted">Pelatihan &amp; 5-Fold Cross Validation</p>
+              </div>
+              <div className="rounded-2xl border-2 border-amber-300 bg-white p-4">
+                <span className="text-xs font-extrabold text-amber-700">Data Uji (20% Stratified)</span>
+                <p className="mt-1 text-2xl font-extrabold text-ocean-navy">{num(P.split.test)}</p>
+                <p className="text-xs text-ocean-muted">989 negatif • 606 positif (seed 42)</p>
+              </div>
             </div>
           </div>
+        </SectionCard>
 
-          <div className="mt-5 overflow-x-auto">
-            <table className="w-full min-w-[320px]">
-              <thead>
-                <tr>
-                  <th className="th">Parameter</th>
-                  <th className="th">Naive Bayes</th>
-                  <th className="th">KNN</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#eceef2] dark:divide-slate-800">
-                {[
-                  ['N-gram TF-IDF', g.naive_bayes.ngram, g.knn.ngram],
-                  ['SMOTE', g.naive_bayes.smote, g.knn.smote],
-                  ['Alpha (α)', num(g.naive_bayes.alpha, 1), '—'],
-                  ['Tetangga (K)', '—', String(g.knn.k)],
-                  ['Weights', '—', g.knn.weights],
-                  ['Metric / Algoritma', '—', `${g.knn.metric} / ${g.knn.algorithm}`],
-                  ['Std. deviasi CV', `±${num(g.naive_bayes.cv_std, 4)}`, `±${num(g.knn.cv_std, 4)}`],
-                ].map(([k, a, b]) => (
-                  <tr key={k}>
-                    <td className="td text-[#6b7280] dark:text-slate-400">{k}</td>
-                    <td className="td font-medium text-[#111827] dark:text-white">{a}</td>
-                    <td className="td font-medium text-[#111827] dark:text-white">{b}</td>
+        <SectionCard
+          className="lg:col-span-6"
+          title="Konfigurasi Optimal GridSearchCV"
+          subtitle={`Validasi silang ${g.cv} • Skor objektif ${g.scoring}`}
+        >
+          <div className="overflow-hidden rounded-2xl border border-ocean-outline/30">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[400px]">
+                <thead>
+                  <tr>
+                    <th className="th-coastal">Hyperparameter</th>
+                    <th className="th-coastal">Naive Bayes</th>
+                    <th className="th-coastal">KNN</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-ocean-outline/20">
+                  {[
+                    ['N-gram TF-IDF', g.naive_bayes.ngram, g.knn.ngram],
+                    ['Minimum DF', '2', '2'],
+                    ['Penyeimbang SMOTE', g.naive_bayes.smote, g.knn.smote],
+                    ['Smoothing Alpha (α)', num(g.naive_bayes.alpha, 1), '—'],
+                    ['Jumlah Tetangga (K)', '—', String(g.knn.k)],
+                    ['Fungsi Bobot', '—', g.knn.weights],
+                    ['Metrik / Algoritma', '—', `${g.knn.metric} (${g.knn.algorithm})`],
+                    ['Skor CV F1-Macro', num(g.naive_bayes.cv_f1, 4), num(g.knn.cv_f1, 4)],
+                    ['Simpangan Baku CV', `±${num(g.naive_bayes.cv_std, 4)}`, `±${num(g.knn.cv_std, 4)}`],
+                  ].map(([k, a, b]) => {
+                    const hl = k === 'Skor CV F1-Macro'
+                    return (
+                      <tr key={k} className="hover:bg-surface-low/60">
+                        <td className="td-coastal font-semibold text-ocean-muted">{k}</td>
+                        <td className={`td-coastal font-mono font-bold ${hl ? 'text-brand-deep' : ''}`}>{a}</td>
+                        <td className={`td-coastal font-mono font-bold ${hl ? 'text-amber-700' : ''}`}>{b}</td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+        </SectionCard>
       </div>
     </div>
   )

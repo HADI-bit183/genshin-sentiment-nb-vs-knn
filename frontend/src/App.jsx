@@ -1,10 +1,11 @@
 import { useEffect, useState, useCallback } from 'react'
 import {
-  LayoutGrid, GitBranch, PieChart, BarChart2, Database, MessageSquare,
-  Menu, X, Moon, Sun, HelpCircle, Info, ChevronDown,
+  Compass, GitBranch, BarChart3, Scale, Database, Sparkles,
+  GraduationCap, ShieldCheck, X, Users, Building2, CheckCircle2,
 } from 'lucide-react'
 import { ThemeCtx, Loading, ErrorBox } from './components/ui'
 import { getSummary, errMsg } from './api'
+import { num } from './lib/format'
 import Overview from './pages/Overview'
 import Methodology from './pages/Methodology'
 import EDA from './pages/EDA'
@@ -12,40 +13,130 @@ import Comparison from './pages/Comparison'
 import Explorer from './pages/Explorer'
 import Playground from './pages/Playground'
 
-const GROUPS = [
-  [
-    { id: 'overview', label: 'Dashboard', title: 'Dashboard', icon: LayoutGrid, el: Overview },
-    { id: 'method', label: 'Metodologi', title: 'Metodologi & Pipeline', icon: GitBranch, el: Methodology },
-    { id: 'eda', label: 'EDA & Validasi', title: 'Eksplorasi Data & Validasi', icon: PieChart, el: EDA },
-  ],
-  [
-    { id: 'compare', label: 'Komparasi Model', title: 'Komparasi Model & Statistik', icon: BarChart2, el: Comparison },
-    { id: 'explorer', label: 'Korpus & Galat', title: 'Eksplorasi Korpus & Error Analysis', icon: Database, el: Explorer },
-    { id: 'playground', label: 'Uji Sentimen', title: 'Live Sentiment Playground', icon: MessageSquare, el: Playground },
-  ],
+const TABS = [
+  { id: 'overview', label: 'Ringkasan Riset', icon: Compass, el: Overview, fullBleedHero: true },
+  { id: 'method', label: 'Metodologi & Pipeline', icon: GitBranch, el: Methodology },
+  { id: 'eda', label: 'EDA & Validasi', icon: BarChart3, el: EDA },
+  { id: 'compare', label: 'Komparasi & Statistik', icon: Scale, el: Comparison },
+  { id: 'explorer', label: 'Korpus & 195 Galat', icon: Database, el: Explorer },
+  { id: 'playground', label: 'Uji Sentimen Pintar', icon: Sparkles, el: Playground },
 ]
 
-const ALL_NAV = GROUPS.flat()
+function BrandEmblem({ size = 34 }) {
+  return (
+    <div
+      style={{ width: size, height: size }}
+      className="grid shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#0284C7] via-[#0369A1] to-[#0B1C30] text-white shadow-xs ring-1 ring-white/20"
+    >
+      <Sparkles size={Math.round(size * 0.52)} strokeWidth={2.2} className="text-cyan-200" />
+    </div>
+  )
+}
+
+function ResearchModal({ open, onClose, summary }) {
+  useEffect(() => {
+    const k = (e) => e.key === 'Escape' && onClose()
+    if (open) window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [open, onClose])
+
+  if (!open || !summary) return null
+  const P = summary.paper
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ocean-navy/60 p-4 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <div
+        className="fade-up max-h-[90vh] w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="relative bg-gradient-to-r from-[#0B1C30] via-[#063966] to-[#0284C7] p-6 text-white sm:p-7">
+          <button
+            onClick={onClose}
+            className="absolute right-5 top-5 grid h-8 w-8 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25"
+            aria-label="Tutup"
+          >
+            <X size={16} />
+          </button>
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-400/20 px-3 py-1 text-[11px] font-extrabold text-amber-200 ring-1 ring-amber-300/30">
+            <GraduationCap size={13} /> Publikasi Penelitian Akademik
+          </div>
+          <h3 className="mt-3 pr-8 text-lg font-extrabold leading-snug sm:text-xl">
+            {P.meta.title}
+          </h3>
+          <p className="mt-2 flex items-center gap-2 text-xs text-cyan-200">
+            <Building2 size={14} className="shrink-0" /> {P.meta.institution}
+          </p>
+        </div>
+
+        <div className="max-h-[60vh] space-y-5 overflow-y-auto p-6 scrollbar-thin sm:p-7">
+          <div>
+            <p className="mb-2.5 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-ocean-muted">
+              <Users size={14} className="text-brand" /> Tim Peneliti
+            </p>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {P.meta.authors.map((a, idx) => (
+                <div
+                  key={a}
+                  className="flex items-center gap-3 rounded-xl border border-ocean-outline/30 bg-surface-low p-3"
+                >
+                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand text-xs font-extrabold text-white">
+                    {a.split(' ').map((w) => w[0]).slice(0, 2).join('')}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-extrabold text-ocean-navy">{a}</p>
+                    <p className="text-[11px] text-ocean-muted">Penulis {idx + 1} · S1 Informatika</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-ocean-outline/30 bg-surface-low p-4 text-xs leading-relaxed text-ocean-muted">
+            <p className="mb-1.5 font-extrabold text-ocean-navy">Spesifikasi Replikasi &amp; Validitas Data</p>
+            <ul className="space-y-1">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 size={13} className="shrink-0 text-emerald-600" />
+                <span>Korpus bersih: <b>{num(summary.dataset.rows)} ulasan</b> (Latih 6.378 · Uji 1.595)</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 size={13} className="shrink-0 text-emerald-600" />
+                <span>Model terbaik: <b>Multinomial Naive Bayes (82,45%)</b> vs KNN (76,68%)</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 size={13} className="shrink-0 text-emerald-600" />
+                <span>Signifikansi statistik: <b>Uji McNemar Exact p &lt; 0,001</b> (177 vs 85)</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-ocean-outline/30 px-6 py-4">
+          <span className="text-xs font-bold text-brand-deep">
+            Universitas Teknokrat Indonesia
+          </span>
+          <button onClick={onClose} className="btn-brand !py-2 !px-5 text-xs">
+            Tutup Dialog
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
 
 export default function App() {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
   const [page, setPage] = useState(() => location.hash.slice(1) || 'overview')
-  const [open, setOpen] = useState(false)
-  const [collapsed, setCollapsed] = useState(false)
   const [summary, setSummary] = useState(null)
   const [error, setError] = useState(null)
-  const [showAuthorInfo, setShowAuthorInfo] = useState(false)
+  const [modalOpen, setModalOpen] = useState(false)
 
   const load = useCallback(() => {
     setError(null)
     getSummary().then(setSummary).catch((e) => setError(errMsg(e)))
   }, [])
   useEffect(load, [load])
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark)
-    localStorage.setItem('theme', dark ? 'dark' : 'light')
-  }, [dark])
 
   useEffect(() => {
     const onHash = () => setPage(location.hash.slice(1) || 'overview')
@@ -56,203 +147,176 @@ export default function App() {
   const go = (id) => {
     location.hash = id
     setPage(id)
-    setOpen(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const current = ALL_NAV.find((n) => n.id === page) || ALL_NAV[0]
+  const current = TABS.find((t) => t.id === page) || TABS[0]
   const Page = current.el
 
   return (
-    <ThemeCtx.Provider value={{ dark }}>
-      <div className="min-h-screen lg:flex">
-        {open && (
-          <div
-            className="fixed inset-0 z-40 bg-black/25 lg:hidden"
-            onClick={() => setOpen(false)}
-          />
-        )}
-
-        {/* Minimalist Left Sidebar (exact reference style) */}
-        <aside
-          className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[#eceef2] bg-[#fafbfc] transition-all duration-200 dark:border-slate-800 dark:bg-[#11151d] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
-            collapsed ? 'lg:w-16' : 'lg:w-56'
-          } w-60 ${open ? 'translate-x-0 shadow-xl' : '-translate-x-full'}`}
-        >
-          {/* Top Hamburger + Black Circle Monogram */}
-          <div className={`flex h-16 items-center px-5 ${collapsed ? 'lg:justify-center lg:px-2' : 'gap-3.5'}`}>
-            <button
-              onClick={() => setCollapsed((c) => !c)}
-              className="hidden text-[#6b7280] hover:text-[#111827] dark:text-slate-400 dark:hover:text-white lg:inline-flex"
-              aria-label="Ciutkan menu"
-            >
-              <Menu size={17} strokeWidth={1.75} />
-            </button>
+    <ThemeCtx.Provider value={{ dark: false }}>
+      <div className="flex min-h-screen flex-col bg-surface-bg text-ocean-navy">
+        {/* Sticky Frosted-Glass Top Navbar (Exact BeachFinder Architecture) */}
+        <header className="sticky top-0 z-40 border-b border-ocean-outline/30 bg-white/90 shadow-xs backdrop-blur-md transition-all">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+            {/* Left: Brand Identity */}
             <button
               onClick={() => go('overview')}
-              className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#111827] text-[11px] font-bold tracking-tighter text-white dark:bg-white dark:text-[#111827]"
-              title="Sentimen Genshin Impact — Universitas Teknokrat Indonesia"
+              className="flex shrink-0 items-center gap-2.5 text-left"
             >
-              GI
-            </button>
-            <span className={`truncate text-xs font-semibold text-[#111827] dark:text-white ${collapsed ? 'lg:hidden' : ''}`}>
-              Riset Sentimen
-            </span>
-            <button
-              className="ml-auto text-[#6b7280] lg:hidden"
-              onClick={() => setOpen(false)}
-              aria-label="Tutup menu"
-            >
-              <X size={17} />
-            </button>
-          </div>
-
-          {/* Menu Groups */}
-          <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-3 scrollbar-thin">
-            {GROUPS.map((grp, gi) => (
-              <div key={gi} className="space-y-1">
-                {grp.map((n) => {
-                  const active = n.id === current.id
-                  return (
-                    <button
-                      key={n.id}
-                      onClick={() => go(n.id)}
-                      title={collapsed ? n.label : undefined}
-                      className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-[13px] transition-colors ${
-                        collapsed ? 'lg:justify-center lg:px-0' : ''
-                      } ${
-                        active
-                          ? 'bg-[#e6eefc] font-medium text-[#2554c7] dark:bg-blue-500/20 dark:text-blue-300'
-                          : 'font-normal text-[#4b5563] hover:bg-slate-200/50 hover:text-[#111827] dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200'
-                      }`}
-                    >
-                      <n.icon
-                        size={16}
-                        strokeWidth={1.7}
-                        className={`shrink-0 ${active ? 'text-[#2554c7] dark:text-blue-300' : 'text-[#6b7280] dark:text-slate-400'}`}
-                      />
-                      <span className={`truncate ${collapsed ? 'lg:hidden' : ''}`}>{n.label}</span>
-                    </button>
-                  )
-                })}
-              </div>
-            ))}
-          </nav>
-
-          {/* Bottom Utility Links (like Help / Settings in reference) */}
-          <div className="space-y-1 px-3 pb-5 pt-2">
-            <button
-              onClick={() => setDark((d) => !d)}
-              title={collapsed ? 'Ubah tema' : undefined}
-              className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-[13px] text-[#4b5563] hover:bg-slate-200/50 hover:text-[#111827] dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200 ${
-                collapsed ? 'lg:justify-center lg:px-0' : ''
-              }`}
-            >
-              {dark ? <Sun size={16} strokeWidth={1.7} className="text-[#6b7280]" /> : <Moon size={16} strokeWidth={1.7} className="text-[#6b7280]" />}
-              <span className={collapsed ? 'lg:hidden' : ''}>{dark ? 'Mode Terang' : 'Mode Gelap'}</span>
-            </button>
-
-            <button
-              onClick={() => setShowAuthorInfo((s) => !s)}
-              title={collapsed ? 'Tim Peneliti' : undefined}
-              className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-[13px] text-[#4b5563] hover:bg-slate-200/50 hover:text-[#111827] dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200 ${
-                collapsed ? 'lg:justify-center lg:px-0' : ''
-              }`}
-            >
-              <HelpCircle size={16} strokeWidth={1.7} className="text-[#6b7280]" />
-              <span className={collapsed ? 'lg:hidden' : ''}>Info Penelitian</span>
-            </button>
-
-            <div
-              className={`flex items-center gap-2.5 px-3 pt-2 text-[11px] text-[#9ca3af] ${
-                collapsed ? 'lg:justify-center lg:px-0' : ''
-              }`}
-            >
-              <span
-                className={`h-2 w-2 shrink-0 rounded-full ${
-                  summary ? 'bg-[#127488]' : error ? 'bg-[#eb5e55]' : 'bg-[#f5b841]'
-                }`}
-              />
-              <span className={`truncate ${collapsed ? 'lg:hidden' : ''}`}>
-                {summary ? `${summary.dataset.rows.toLocaleString('id-ID')} ulasan aktif` : 'Memuat…'}
+              <BrandEmblem size={34} />
+              <span className="text-lg font-extrabold tracking-tight text-ocean-navy">
+                GenshinSense
               </span>
-            </div>
+              <span className="rounded-md bg-brand-light px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-brand-deep">
+                ID
+              </span>
+            </button>
+
+            {/* Center: Horizontal SPA Pill Tabs */}
+            <nav className="no-scrollbar flex items-center gap-1 overflow-x-auto py-0.5">
+              {TABS.map((t) => {
+                const active = t.id === current.id
+                return (
+                  <button
+                    key={t.id}
+                    onClick={() => go(t.id)}
+                    className={`relative flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-xs transition-all xl:px-3.5 xl:text-sm ${
+                      active
+                        ? 'bg-brand-light/80 font-bold text-brand-deep ring-1 ring-brand/30'
+                        : 'font-semibold text-ocean-muted hover:bg-surface-low hover:text-ocean-navy'
+                    }`}
+                  >
+                    <t.icon size={15} strokeWidth={active ? 2.3 : 1.9} className="shrink-0" />
+                    <span>{t.label}</span>
+                  </button>
+                )
+              })}
+            </nav>
+
+            {/* Right: Institutional / Author Portal Button */}
+            <button
+              onClick={() => setModalOpen(true)}
+              className="hidden shrink-0 items-center gap-2 rounded-xl border border-ocean-outline/40 bg-surface-low px-3.5 py-2 text-xs font-bold text-ocean-navy transition-all hover:border-brand/40 hover:bg-surface-container md:flex xl:text-sm"
+            >
+              <GraduationCap size={16} className="text-brand-deep" />
+              <span>Tim Peneliti</span>
+            </button>
           </div>
-        </aside>
+        </header>
 
-        {/* Main Workspace */}
-        <div className="flex min-w-0 flex-1 flex-col">
-          {/* Clean White Top Header (exact reference style) */}
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[#eceef2] bg-white px-5 dark:border-slate-800 dark:bg-[#141922] sm:px-8">
-            <div className="flex min-w-0 items-center gap-3">
-              <button
-                className="text-[#6b7280] hover:text-[#111827] lg:hidden"
-                onClick={() => setOpen(true)}
-                aria-label="Buka menu"
-              >
-                <Menu size={19} />
-              </button>
-              <h1 className="truncate text-xl font-semibold tracking-tight text-[#111827] dark:text-white sm:text-[22px]">
-                {current.title}
-              </h1>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-2.5">
-              <button
-                onClick={() => go(page === 'playground' ? 'compare' : 'playground')}
-                className="btn-primary"
-              >
-                <span>{page === 'playground' ? 'Lihat Komparasi' : 'Uji Sentimen'}</span>
-                <ChevronDown size={13} className="-rotate-90 opacity-80" />
-              </button>
-            </div>
-          </header>
-
-          {/* Optional Collapsible Research Info Banner */}
-          {showAuthorInfo && summary && (
-            <div className="border-b border-[#eceef2] bg-white px-5 py-4 text-xs dark:border-slate-800 dark:bg-[#141922] sm:px-8">
-              <div className="mx-auto flex max-w-6xl items-start justify-between gap-4">
-                <div className="space-y-1">
-                  <p className="font-semibold text-[#111827] dark:text-white">
-                    {summary.paper.meta.title}
-                  </p>
-                  <p className="text-[#4b5563] dark:text-slate-300">
-                    Penulis: {summary.paper.meta.authors.join(', ')}
-                  </p>
-                  <p className="text-[#6b7280] dark:text-slate-400">
-                    {summary.paper.meta.institution}
-                  </p>
-                </div>
-                <button
-                  onClick={() => setShowAuthorInfo(false)}
-                  className="text-[#9ca3af] hover:text-[#111827] dark:hover:text-white"
-                >
-                  <X size={15} />
-                </button>
-              </div>
+        {/* Main Content Area */}
+        <main className="flex-1">
+          {error && (
+            <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+              <ErrorBox msg={error} onRetry={load} />
             </div>
           )}
+          {!summary && !error && <Loading />}
+          {summary && (
+            current.fullBleedHero ? (
+              <Page key={current.id} summary={summary} go={go} onOpenAuthors={() => setModalOpen(true)} />
+            ) : (
+              <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+                <Page key={current.id} summary={summary} go={go} onOpenAuthors={() => setModalOpen(true)} />
+              </div>
+            )
+          )}
+        </main>
 
-          {/* Content Container */}
-          <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-7">
-            <div className="mx-auto max-w-6xl">
-              {error && (
-                <div className="mb-5">
-                  <ErrorBox msg={error} onRetry={load} />
+        {/* Full-Width Dark Navy Institutional Footer (Exact BeachFinder Style) */}
+        <footer className="mt-16 bg-ocean-navy pb-8 pt-12 text-xs text-white/80">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+              {/* Col 1: Brand */}
+              <div>
+                <div className="flex items-center gap-3">
+                  <BrandEmblem size={38} />
+                  <div>
+                    <p className="text-base font-extrabold text-white">GenshinSense</p>
+                    <p className="text-[10px] font-extrabold uppercase tracking-widest text-cyan-400">
+                      INDONESIA
+                    </p>
+                  </div>
                 </div>
-              )}
-              {!summary && !error && <Loading />}
-              {summary && <Page key={current.id} summary={summary} go={go} />}
+                <p className="mt-3.5 leading-relaxed text-white/70">
+                  Platform dashboard interaktif hasil penelitian komparasi algoritma Multinomial Naive Bayes dan K-Nearest Neighbors pada sentimen pemain gim Genshin Impact.
+                </p>
+                <p className="mt-3 text-[11px] text-white/50">
+                  Official Research Dashboard • {summary ? `${num(summary.dataset.rows)} Ulasan Google Play` : 'Google Play Store'}
+                </p>
+              </div>
 
-              <footer className="mt-10 flex flex-col justify-between gap-2 border-t border-[#e5e7eb] pt-4 text-[11px] text-[#9ca3af] sm:flex-row dark:border-slate-800">
-                <span>
-                  Hadi Priono, Muhammad Ba&apos;asith Zaurdhan, Ukhvi Khilwa Salma, Noni Fifit Wardani
-                </span>
-                <span>Program Studi Informatika · Universitas Teknokrat Indonesia</span>
-              </footer>
+              {/* Col 2: Eksplorasi */}
+              <div>
+                <p className="mb-3.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                  EKSPLORASI RISET
+                </p>
+                <ul className="space-y-2.5 text-white/70">
+                  <li><button onClick={() => go('overview')} className="hover:text-white">Ringkasan Eksekutif &amp; KPI</button></li>
+                  <li><button onClick={() => go('method')} className="hover:text-white">10 Tahap Metodologi &amp; Funnel</button></li>
+                  <li><button onClick={() => go('eda')} className="hover:text-white">Eksplorasi Data &amp; Validasi Label</button></li>
+                  <li><button onClick={() => go('explorer')} className="hover:text-white">Katalog 7.973 Ulasan Bersih</button></li>
+                </ul>
+              </div>
+
+              {/* Col 3: Transparansi & Evaluasi */}
+              <div>
+                <p className="mb-3.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                  EVALUASI &amp; VALIDASI
+                </p>
+                <ul className="space-y-2.5 text-white/70">
+                  <li><button onClick={() => go('compare')} className="hover:text-white">Komparasi Metrik &amp; Confusion Matrix</button></li>
+                  <li><button onClick={() => go('compare')} className="hover:text-white">Uji Signifikansi McNemar (p &lt; 0,001)</button></li>
+                  <li><button onClick={() => go('playground')} className="hover:text-white">Mesin Inferensi Sentimen Live</button></li>
+                  <li>
+                    <button onClick={() => setModalOpen(true)} className="font-bold text-amber-400 hover:text-amber-300">
+                      Profil Tim Peneliti &amp; Afiliasi
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Col 4: Pernyataan Resmi */}
+              <div>
+                <p className="mb-3.5 flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                  <ShieldCheck size={14} className="text-cyan-400" /> PERNYATAAN AKADEMIK
+                </p>
+                <p className="leading-relaxed text-white/70">
+                  Seluruh angka statistik pada dashboard ini disinkronkan 100% dengan naskah penelitian oleh Hadi Priono, Muhammad Ba&apos;asith Zaurdhan, Ukhvi Khilwa Salma, dan Noni Fifit Wardani.
+                </p>
+              </div>
             </div>
-          </main>
-        </div>
+
+            {/* Institutional Showcase Strip (Universitas Teknokrat Indonesia + AI Center) */}
+            <div className="mt-10 border-t border-white/10 pt-6">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-white/50">
+                    DIDUKUNG &amp; DIKEMBANGKAN DI LINGKUNGAN:
+                  </span>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-bold text-white">
+                    <span className="grid h-5 w-5 place-items-center rounded-full bg-rose-600 text-[9px] font-extrabold text-white">
+                      UTI
+                    </span>
+                    Universitas Teknokrat Indonesia
+                  </span>
+                  <span className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-1.5 text-xs font-extrabold text-ocean-navy">
+                    <span className="text-blue-700">AI</span>
+                    <span className="h-3.5 w-0.5 bg-amber-500" />
+                    <span>Prodi S1 Informatika · FTIK</span>
+                  </span>
+                </div>
+
+                <span className="text-[11px] text-white/45">
+                  Coastal Discovery Design System • Plus Jakarta Sans • React + FastAPI
+                </span>
+              </div>
+            </div>
+          </div>
+        </footer>
+
+        <ResearchModal open={modalOpen} onClose={() => setModalOpen(false)} summary={summary} />
       </div>
     </ThemeCtx.Provider>
   )

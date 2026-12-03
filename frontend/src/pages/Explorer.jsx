@@ -1,8 +1,8 @@
 import { useEffect, useState, useCallback } from 'react'
-import { Search, X } from 'lucide-react'
-import { SubBar, ColorDot, LabelChip, Loading, ErrorBox, Stars, Pager } from '../components/ui'
+import { Search, RotateCcw, LayoutGrid, List, X, ShieldCheck, AlertTriangle, ArrowRight } from 'lucide-react'
+import { LabelChip, Loading, ErrorBox, Stars, Pager, SemanticKpi } from '../components/ui'
 import { getReviews, getErrors, errMsg } from '../api'
-import { num, fmtDate, COLORS } from '../lib/format'
+import { num, fmtDate } from '../lib/format'
 
 function useDebounced(v, ms = 350) {
   const [d, setD] = useState(v)
@@ -22,7 +22,7 @@ const Highlight = ({ text }) => (
         w.startsWith('neg_') ? (
           <mark
             key={i}
-            className="mr-1 inline-block rounded bg-[#fdeceb] px-1.5 py-0.5 font-mono text-xs font-medium text-[#b91c2c] dark:bg-rose-500/20 dark:text-rose-300"
+            className="mr-1 inline-block rounded-md border border-rose-200 bg-rose-50 px-1.5 py-0.5 font-mono text-xs font-bold text-rose-700"
           >
             {w}
           </mark>
@@ -33,15 +33,10 @@ const Highlight = ({ text }) => (
   </span>
 )
 
-const PATTERN_META = [
-  ['Sentimen campuran', 'Memuat pujian sekaligus keluhan', COLORS.neg],
-  ['Negasi', 'Pergeseran cakupan kata negasi', COLORS.knn],
-  ['Slang/singkatan', 'Istilah komunitas di luar kamus baku', COLORS.pos],
-  ['Sarkasme/rating kontradiktif', 'Ironi atau kontradiksi skor rating', COLORS.navy],
-  ['Lainnya', 'Ambiguitas konteks / label noise', COLORS.plum],
-]
+/* Multi-Tab Detail Modal (Exact BeachFinder "Detail & Tarif" Modal Style) */
+function DetailModal({ row, onClose }) {
+  const [mTab, setMTab] = useState('raw')
 
-function CompareModal({ row, onClose }) {
   useEffect(() => {
     const k = (e) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', k)
@@ -50,77 +45,167 @@ function CompareModal({ row, onClose }) {
 
   if (!row) return null
 
-  const blocks = [
-    ['Ulasan asli (content)', row.content, false],
-    ['Teks bersih (cleaning, normalisasi, stemming)', row.teks_bersih, false],
-    ['Teks model (+ penggabungan negasi)', row.teks_model, true],
-  ]
+  const rawWords = String(row.content || '').split(/\s+/).filter(Boolean).length
+  const modelWords = String(row.teks_model || '').split(/\s+/).filter(Boolean).length
+  const sentLabel = row.label || row.actual_label
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/35 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ocean-navy/60 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="fade-up flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-md border border-[#e5e7eb] bg-white shadow-xl dark:border-slate-800 dark:bg-[#141922]"
+        className="fade-up flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-[#eceef2] px-6 py-4 dark:border-slate-800">
-          <div className="min-w-0">
-            <h3 className="truncate text-[15px] font-semibold text-[#111827] dark:text-white">
-              {row.userName}
-            </h3>
-            <div className="mt-1 flex flex-wrap items-center gap-2.5 text-xs text-[#6b7280]">
-              <span>{fmtDate(row.at)}</span>
-              <span>·</span>
-              <Stars n={row.score} />
-              <span>·</span>
-              <LabelChip label={row.label || row.actual_label} />
-            </div>
+        {/* Scenic Modal Header Banner */}
+        <div className="relative bg-gradient-to-br from-[#0B1C30] via-[#073B6B] to-[#0284C7] p-6 text-white sm:p-7">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-extrabold text-ocean-navy">
+              Google Play Review
+            </span>
+            <button
+              onClick={onClose}
+              className="grid h-8 w-8 place-items-center rounded-full bg-white/20 text-white hover:bg-white/30"
+              aria-label="Tutup"
+            >
+              <X size={16} />
+            </button>
           </div>
-          <button className="text-[#9ca3af] hover:text-[#111827] dark:hover:text-white" onClick={onClose}>
-            <X size={17} />
-          </button>
+
+          <div className="mt-5 flex flex-wrap gap-2">
+            <span className="rounded-md bg-amber-400 px-2.5 py-0.5 text-[11px] font-extrabold text-ocean-navy">
+              ★ Rating {row.score}.0
+            </span>
+            <span className="rounded-md bg-brand px-2.5 py-0.5 text-[11px] font-extrabold text-white">
+              Label: {sentLabel === 'positif' ? 'Positif' : 'Negatif'}
+            </span>
+          </div>
+
+          <h3 className="mt-2 truncate text-2xl font-extrabold text-white">{row.userName}</h3>
+          <p className="mt-1 font-mono text-xs text-white/80">
+            Tanggal Ulasan: {fmtDate(row.at)} • ID: {String(row.reviewId).slice(0, 18)}…
+          </p>
         </div>
 
+        {/* Underline Modal Sub-Tabs */}
+        <div className="flex gap-6 overflow-x-auto border-b border-ocean-outline/30 px-6 pt-3 no-scrollbar">
+          {[
+            ['raw', 'Ulasan Asli & Ringkasan'],
+            ['clean', 'Perbandingan Teks Bersih'],
+            ['model', 'Fitur Vektor (teks_model)'],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              onClick={() => setMTab(id)}
+              className={`whitespace-nowrap pb-3 text-xs sm:text-sm font-bold transition ${
+                mTab === id
+                  ? 'border-b-2 border-brand text-brand-deep'
+                  : 'text-ocean-muted hover:text-ocean-navy'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* Modal Body */}
         <div className="space-y-4 overflow-y-auto p-6 scrollbar-thin">
-          {blocks
-            .filter((b) => b[1] !== undefined && b[1] !== null)
-            .map(([title, val, hl]) => (
-              <div key={title} className="rounded-md border border-[#eceef2] p-4 dark:border-slate-800">
-                <div className="mb-1.5 flex items-center justify-between text-xs text-[#9ca3af]">
-                  <span className="font-medium text-[#6b7280] dark:text-slate-400">{title}</span>
-                  <span>{String(val).split(/\s+/).filter(Boolean).length} token</span>
-                </div>
-                <p className="break-words text-[13px] leading-relaxed text-[#1f2937] [overflow-wrap:anywhere] dark:text-slate-200">
-                  {hl ? <Highlight text={val} /> : val}
-                </p>
+          {/* 4 Structured Stat Boxes */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-xl bg-surface-low p-3.5">
+              <p className="text-[11px] font-bold text-ocean-muted">Rating Pemain</p>
+              <p className="mt-1 text-lg font-extrabold text-brand-deep">★ {row.score}.0 / 5</p>
+            </div>
+            <div className="rounded-xl bg-surface-low p-3.5">
+              <p className="text-[11px] font-bold text-ocean-muted">Kata Mentah</p>
+              <p className="mt-1 text-lg font-extrabold text-ocean-navy">{rawWords} kata</p>
+            </div>
+            <div className="rounded-xl bg-surface-low p-3.5">
+              <p className="text-[11px] font-bold text-ocean-muted">Token Model</p>
+              <p className="mt-1 text-lg font-extrabold text-ocean-navy">{modelWords} token</p>
+            </div>
+            <div className="rounded-xl bg-surface-low p-3.5">
+              <p className="text-[11px] font-bold text-ocean-muted">Sentimen</p>
+              <div className="mt-1"><LabelChip label={sentLabel} /></div>
+            </div>
+          </div>
+
+          {mTab === 'raw' && (
+            <div className="rounded-2xl border border-ocean-outline/30 bg-surface-low/50 p-4">
+              <p className="mb-1.5 text-xs font-extrabold uppercase tracking-wider text-ocean-muted">
+                Teks Ulasan Asli (content):
+              </p>
+              <p className="break-words text-sm leading-relaxed text-ocean-navy [overflow-wrap:anywhere]">
+                {row.content}
+              </p>
+            </div>
+          )}
+
+          {mTab === 'clean' && (
+            <div className="space-y-3">
+              <div className="rounded-2xl border border-ocean-outline/30 bg-surface-low/50 p-4">
+                <p className="mb-1 text-xs font-extrabold uppercase text-ocean-muted">Ulasan Asli:</p>
+                <p className="break-words text-sm leading-relaxed text-ocean-navy [overflow-wrap:anywhere]">{row.content}</p>
               </div>
-            ))}
+              {row.teks_bersih !== undefined && (
+                <div className="rounded-2xl border border-sky-200 bg-brand-light/40 p-4">
+                  <p className="mb-1 text-xs font-extrabold uppercase text-brand-deep">
+                    Teks Bersih (Cleaning + Normalisasi Slang + Stopword + Stemming):
+                  </p>
+                  <p className="break-words font-mono text-xs leading-relaxed text-ocean-navy [overflow-wrap:anywhere]">
+                    {row.teks_bersih}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {mTab === 'model' && (
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-4">
+              <p className="mb-1.5 text-xs font-extrabold uppercase text-emerald-800">
+                Representasi Masukan TF-IDF (teks_model + neg_&lt;kata&gt;):
+              </p>
+              <p className="break-words text-sm leading-relaxed text-ocean-navy [overflow-wrap:anywhere]">
+                <Highlight text={row.teks_model} />
+              </p>
+            </div>
+          )}
 
           {row.pred_nb && (
-            <div className="grid grid-cols-3 gap-3 border-t border-[#eceef2] pt-4 text-xs dark:border-slate-800">
+            <div className="grid grid-cols-3 gap-3 rounded-2xl border border-rose-200 bg-rose-50/60 p-4 text-center text-xs">
               <div>
-                <p className="text-[#9ca3af]">Label aktual</p>
+                <p className="font-bold text-ocean-muted">Aktual (IndoRoBERTa)</p>
                 <div className="mt-1"><LabelChip label={row.actual_label} /></div>
               </div>
               <div>
-                <p className="text-[#9ca3af]">Prediksi NB</p>
+                <p className="font-bold text-ocean-muted">Prediksi MNB</p>
                 <div className="mt-1"><LabelChip label={row.pred_nb} /></div>
               </div>
               <div>
-                <p className="text-[#9ca3af]">Prediksi KNN</p>
+                <p className="font-bold text-ocean-muted">Prediksi KNN</p>
                 <div className="mt-1"><LabelChip label={row.pred_knn} /></div>
               </div>
             </div>
           )}
+        </div>
+
+        <div className="flex items-center justify-between border-t border-ocean-outline/30 px-6 py-4">
+          <span className="text-xs font-bold text-ocean-muted">
+            Sumber: Korpus Bersih Genshin Impact
+          </span>
+          <button onClick={onClose} className="btn-brand !py-2 !px-5 text-xs">
+            Tutup Detail
+          </button>
         </div>
       </div>
     </div>
   )
 }
 
-function DatasetTab() {
+export default function Explorer({ summary }) {
+  const [mode, setMode] = useState('data') // 'data' | 'errors'
+  const [viewType, setViewType] = useState('cards') // 'cards' | 'table'
   const [q, setQ] = useState('')
   const [label, setLabel] = useState('')
   const [score, setScore] = useState('')
@@ -134,53 +219,155 @@ function DatasetTab() {
   const load = useCallback(() => {
     setLoading(true)
     setErr(null)
-    getReviews({ page, limit: 15, search: dq, label, score })
-      .then(setData)
-      .catch((e) => setErr(errMsg(e)))
-      .finally(() => setLoading(false))
-  }, [page, dq, label, score])
+    if (mode === 'data') {
+      getReviews({ page, limit: 12, search: dq, label, score })
+        .then(setData)
+        .catch((e) => setErr(errMsg(e)))
+        .finally(() => setLoading(false))
+    } else {
+      getErrors({ page, limit: 12, search: dq })
+        .then(setData)
+        .catch((e) => setErr(errMsg(e)))
+        .finally(() => setLoading(false))
+    }
+  }, [mode, page, dq, label, score])
 
   useEffect(load, [load])
-  useEffect(() => setPage(1), [dq, label, score])
+  useEffect(() => setPage(1), [mode, dq, label, score])
+
+  const resetAll = () => {
+    setQ('')
+    setLabel('')
+    setScore('')
+    setMode('data')
+    setPage(1)
+  }
 
   return (
-    <div className="panel panel-pad fade-up">
-      <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="relative min-w-0 flex-1">
-          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#9ca3af]" />
-          <input
-            className="input pl-9"
-            placeholder="Cari ulasan, nama pengguna, atau teks bersih…"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
+    <div>
+      {/* Search & Category Filter Card (Exact BeachFinder Tab 1 Filter Panel) */}
+      <div className="card-coastal mb-8 p-4 sm:p-5">
+        <div className="grid grid-cols-1 items-center gap-3 md:grid-cols-12">
+          <div className="relative md:col-span-6">
+            <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ocean-muted" />
+            <input
+              className="input-coastal pl-10"
+              placeholder={
+                mode === 'data'
+                  ? 'Cari teks ulasan, nama pemain, atau token bersih…'
+                  : 'Cari di dalam 195 ulasan yang salah diprediksi kedua model…'
+              }
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+            />
+          </div>
+
+          <div className="md:col-span-4">
+            <select
+              className="input-coastal"
+              value={score}
+              disabled={mode === 'errors'}
+              onChange={(e) => setScore(e.target.value)}
+            >
+              <option value="">Semua Skor Bintang (1–5)</option>
+              {[5, 4, 3, 2, 1].map((s) => (
+                <option key={s} value={s}>★ Rating {s} Bintang</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="md:col-span-2">
+            <button onClick={resetAll} className="btn-soft w-full">
+              <RotateCcw size={14} /> Reset Filter
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        {/* Filter Chips Row */}
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-ocean-outline/20 pt-3.5">
+          <span className="mr-1 text-[11px] font-extrabold uppercase tracking-wider text-ocean-muted">
+            FILTER KATEGORI:
+          </span>
           {[
-            ['', 'Semua'],
-            ['positif', 'Positif'],
-            ['negatif', 'Negatif'],
-          ].map(([v, l]) => (
+            { id: 'all', text: `Semua Korpus (${num(summary.dataset.rows)})`, active: mode === 'data' && label === '' && !q, fn: () => { setMode('data'); setLabel(''); setQ('') } },
+            { id: 'pos', text: '✅ Sentimen Positif (3.028)', active: mode === 'data' && label === 'positif', fn: () => { setMode('data'); setLabel('positif') } },
+            { id: 'neg', text: '⚠️ Sentimen Negatif (4.945)', active: mode === 'data' && label === 'negatif', fn: () => { setMode('data'); setLabel('negatif') } },
+            { id: 'skip', text: '💬 Keluhan "skip"', active: mode === 'data' && q === 'skip', fn: () => { setMode('data'); setQ('skip') } },
+            { id: 'errors', text: `🚨 195 Galat Kedua Model`, active: mode === 'errors', fn: () => { setMode('errors'); setQ('') } },
+          ].map((c) => (
             <button
-              key={l}
-              onClick={() => setLabel(v)}
-              className={label === v ? 'pill-tab-active' : 'pill-tab-idle'}
+              key={c.id}
+              onClick={c.fn}
+              className={`rounded-full px-3.5 py-1.5 text-xs transition ${
+                c.active
+                  ? 'bg-brand font-bold text-white shadow-xs'
+                  : 'border border-ocean-outline/30 bg-surface-low font-semibold text-ocean-navy hover:bg-surface-container'
+              }`}
             >
-              {l}
+              {c.text}
             </button>
           ))}
+        </div>
+      </div>
 
-          <select
-            className="input ml-1 !w-auto min-w-[135px] !py-1.5 text-xs"
-            value={score}
-            onChange={(e) => setScore(e.target.value)}
+      {/* Error Analysis KPI Summary when in 195 Errors mode */}
+      {mode === 'errors' && data?.pattern_counts && (
+        <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <SemanticKpi
+            tone="rose"
+            label="Total Galat Bersama"
+            value={data.total_all}
+            sub="12,2% dari 1.595 sampel uji gagal di kedua model"
+          />
+          <SemanticKpi
+            tone="amber"
+            label="Sentimen Campuran"
+            value={data.pattern_counts['Sentimen campuran'] || 0}
+            sub="Memuji sekaligus mengeluh dalam satu ulasan"
+          />
+          <SemanticKpi
+            tone="orange"
+            label="Cakupan Negasi"
+            value={data.pattern_counts.Negasi || 0}
+            sub="Pergeseran makna negasi kompleks"
+          />
+          <SemanticKpi
+            tone="sky"
+            label="Sarkasme / Kontradiktif"
+            value={data.pattern_counts['Sarkasme/rating kontradiktif'] || 0}
+            sub="Teks bertolak belakang dengan rating bintang"
+          />
+        </div>
+      )}
+
+      {/* Catalog Toolbar */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-extrabold text-ocean-navy">
+            {mode === 'data' ? 'Katalog Ulasan Bersih Pemain Genshin Impact' : 'Daftar 195 Ulasan yang Gagal Diprediksi Kedua Model'}
+          </h2>
+          <p className="text-xs font-medium text-ocean-muted">
+            Menampilkan {data ? num(data.items.length) : 0} dari total {data ? num(data.total) : 0} ulasan terdaftar
+          </p>
+        </div>
+
+        <div className="inline-flex rounded-xl border border-ocean-outline/30 bg-white p-1">
+          <button
+            onClick={() => setViewType('cards')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold ${
+              viewType === 'cards' ? 'bg-brand text-white' : 'text-ocean-muted hover:text-ocean-navy'
+            }`}
           >
-            <option value="">Semua rating</option>
-            {[5, 4, 3, 2, 1].map((s) => (
-              <option key={s} value={s}>Rating {s}.0 ★</option>
-            ))}
-          </select>
+            <LayoutGrid size={14} /> Kartu
+          </button>
+          <button
+            onClick={() => setViewType('table')}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold ${
+              viewType === 'table' ? 'bg-brand text-white' : 'text-ocean-muted hover:text-ocean-navy'
+            }`}
+          >
+            <List size={14} /> Tabel
+          </button>
         </div>
       </div>
 
@@ -188,233 +375,170 @@ function DatasetTab() {
       {!data && loading && <Loading />}
 
       {data && (
-        <div className={`transition-opacity ${loading ? 'opacity-50' : ''}`}>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px]">
-              <thead>
-                <tr>
-                  <th className="th w-36">Pengguna</th>
-                  <th className="th w-28">Tanggal</th>
-                  <th className="th">Ulasan</th>
-                  <th className="th w-20">Rating</th>
-                  <th className="th w-24">Sentimen</th>
-                  <th className="th w-24 text-right">Detail</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#eceef2] dark:divide-slate-800">
-                {data.items.map((r) => (
-                  <tr key={r.reviewId} className="hover:bg-[#fafbfc] dark:hover:bg-slate-800/30">
-                    <td className="td max-w-[150px] truncate font-medium text-[#111827] dark:text-white" title={r.userName}>
-                      {r.userName}
-                    </td>
-                    <td className="td whitespace-nowrap text-xs text-[#9ca3af]">{fmtDate(r.at)}</td>
-                    <td className="td align-top">
-                      <p className="line-clamp-2 break-words text-[13px] leading-relaxed text-[#4b5563] [overflow-wrap:anywhere] dark:text-slate-300">
-                        {r.content}
-                      </p>
-                    </td>
-                    <td className="td whitespace-nowrap"><Stars n={r.score} /></td>
-                    <td className="td whitespace-nowrap"><LabelChip label={r.label} /></td>
-                    <td className="td whitespace-nowrap text-right">
-                      <button className="btn-ghost !px-2.5 !py-1 text-xs" onClick={() => setSel(r)}>
-                        Bandingkan
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-                {!data.items.length && (
-                  <tr>
-                    <td colSpan={6} className="td py-12 text-center text-xs text-[#9ca3af]">
-                      Tidak ada ulasan yang cocok dengan filter.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-          <Pager page={data.page} totalPages={data.total_pages} total={data.total} onPage={setPage} />
-        </div>
-      )}
-      <CompareModal row={sel} onClose={() => setSel(null)} />
-    </div>
-  )
-}
-
-function ErrorsTab() {
-  const [q, setQ] = useState('')
-  const [page, setPage] = useState(1)
-  const [data, setData] = useState(null)
-  const [err, setErr] = useState(null)
-  const [loading, setLoading] = useState(false)
-  const [sel, setSel] = useState(null)
-  const dq = useDebounced(q)
-
-  const load = useCallback(() => {
-    setLoading(true)
-    setErr(null)
-    getErrors({ page, limit: 10, search: dq })
-      .then(setData)
-      .catch((e) => setErr(errMsg(e)))
-      .finally(() => setLoading(false))
-  }, [page, dq])
-
-  useEffect(load, [load])
-  useEffect(() => setPage(1), [dq])
-
-  const pc = data?.pattern_counts || {}
-
-  return (
-    <div className="space-y-5 fade-up">
-      {data && (
-        /* Summary in exact reference "Funnel count" + "Reasons of leads lost" 2-column style */
-        <div className="panel grid divide-y divide-[#eceef2] lg:grid-cols-2 lg:divide-x lg:divide-y-0 dark:divide-slate-800">
-          <div className="p-6 sm:p-7">
-            <h3 className="panel-title">Sebaran pola galat bersama</h3>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="metric-lg">{data.total_all}</span>
-              <span className="text-xs text-[#6b7280]">ulasan salah di kedua model (12,2% dari data uji)</span>
-            </div>
-
-            <div className="mt-4 flex h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-              {PATTERN_META.map(([k, , col]) => {
-                const v = pc[k] || 0
-                return <div key={k} style={{ width: `${Math.max(6, (v / data.total_all) * 100)}%`, backgroundColor: col }} />
-              })}
-            </div>
-
-            <div className="mt-5 space-y-3">
-              {PATTERN_META.map(([k, desc, col]) => {
-                const v = pc[k] || 0
+        <div className={loading ? 'opacity-55 transition' : ''}>
+          {viewType === 'cards' ? (
+            /* 4-Column Card Grid (Exact BeachFinder Card Anatomy) */
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {data.items.map((r) => {
+                const lab = r.label || r.actual_label
+                const isPos = lab === 'positif'
+                const tokCount = String(r.teks_model || '').split(/\s+/).filter(Boolean).length
                 return (
-                  <div key={k} className="grid grid-cols-[1fr_52px_48px] items-center gap-2 text-[13px]" title={desc}>
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <ColorDot color={col} />
-                      <span className="truncate text-[#374151] dark:text-slate-200">{k}</span>
-                    </div>
-                    <span className="text-right tabular-nums text-[#374151] dark:text-slate-200">{v}</span>
-                    <span className="text-right tabular-nums text-[#9ca3af]">
-                      {num((v / data.total_all) * 100, 0)}%
-                    </span>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
+                  <article
+                    key={r.reviewId}
+                    className="card-coastal-hover group flex flex-col justify-between overflow-hidden"
+                  >
+                    <div>
+                      {/* Card Top Banner */}
+                      <div
+                        className={`relative flex h-24 flex-col justify-between p-3.5 text-white ${
+                          mode === 'errors'
+                            ? 'bg-gradient-to-br from-[#3B122B] via-[#6D1B3B] to-[#BE123C]'
+                            : isPos
+                              ? 'bg-gradient-to-br from-[#0B1C30] via-[#064E5B] to-[#0D9488]'
+                              : 'bg-gradient-to-br from-[#0B1C30] via-[#1E3A5F] to-[#0284C7]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate rounded-full bg-black/35 px-2.5 py-0.5 text-[11px] font-bold backdrop-blur-sm">
+                            {fmtDate(r.at)}
+                          </span>
+                          <span className="rounded-full bg-white/95 px-2 py-0.5 text-[11px] font-extrabold text-ocean-navy">
+                            ★ {r.score}.0
+                          </span>
+                        </div>
+                        <p className="truncate text-sm font-extrabold drop-shadow">
+                          {r.userName}
+                        </p>
+                      </div>
 
-          <div className="p-6 sm:p-7">
-            <h3 className="panel-title">Faktor penyebab kegagalan model</h3>
-            <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-7">
-              {PATTERN_META.slice(0, 4).map(([k, desc]) => {
-                const v = pc[k] || 0
-                return (
-                  <div key={k}>
-                    <p className="metric-md">{num((v / data.total_all) * 100, 0)}%</p>
-                    <p className="mt-1.5 text-xs leading-snug text-[#6b7280] dark:text-slate-400">
-                      {desc}
-                    </p>
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-        </div>
-      )}
+                      {/* Card Body */}
+                      <div className="p-4">
+                        <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+                          <LabelChip label={lab} />
+                          {mode === 'errors' && (
+                            <span className="chip border border-amber-200 bg-amber-50 text-amber-700">
+                              <AlertTriangle size={11} /> Salah di NB &amp; KNN
+                            </span>
+                          )}
+                        </div>
 
-      <div className="panel panel-pad">
-        <div className="relative mb-5">
-          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#9ca3af]" />
-          <input
-            className="input pl-9"
-            placeholder="Cari di dalam 195 ulasan yang salah diprediksi kedua model…"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-        </div>
-
-        {err && <ErrorBox msg={err} onRetry={load} />}
-        {!data && loading && <Loading />}
-
-        {data && (
-          <div className={`transition-opacity ${loading ? 'opacity-50' : ''}`}>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[900px]">
-                <thead>
-                  <tr>
-                    <th className="th w-36">Pengguna</th>
-                    <th className="th">Ulasan</th>
-                    <th className="th w-20">Rating</th>
-                    <th className="th w-24">Aktual</th>
-                    <th className="th w-24">NB</th>
-                    <th className="th w-24">KNN</th>
-                    <th className="th w-48">Pola</th>
-                    <th className="th w-20 text-right">Detail</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#eceef2] dark:divide-slate-800">
-                  {data.items.map((r) => (
-                    <tr key={r.reviewId} className="hover:bg-[#fafbfc] dark:hover:bg-slate-800/30">
-                      <td className="td max-w-[140px] truncate font-medium text-[#111827] dark:text-white" title={r.userName}>
-                        {r.userName}
-                      </td>
-                      <td className="td align-top">
-                        <p className="line-clamp-2 break-words text-[13px] leading-relaxed text-[#4b5563] [overflow-wrap:anywhere] dark:text-slate-300">
+                        <p className="line-clamp-3 min-h-[60px] break-words text-xs leading-relaxed text-ocean-navy [overflow-wrap:anywhere]">
                           {r.content}
                         </p>
-                      </td>
-                      <td className="td whitespace-nowrap"><Stars n={r.score} /></td>
-                      <td className="td whitespace-nowrap"><LabelChip label={r.actual_label} /></td>
-                      <td className="td whitespace-nowrap opacity-80"><LabelChip label={r.pred_nb} /></td>
-                      <td className="td whitespace-nowrap opacity-80"><LabelChip label={r.pred_knn} /></td>
-                      <td className="td">
-                        <div className="flex flex-wrap gap-1">
-                          {r.patterns.map((p) => (
-                            <span key={p} className="chip bg-[#f4f5f7] text-[#4b5563] dark:bg-slate-800 dark:text-slate-300">
-                              {p === 'Sarkasme/rating kontradiktif' ? 'Sarkasme' : p}
-                            </span>
-                          ))}
+
+                        {/* Structured Gray-Blue Info Box */}
+                        <div className="mt-3 space-y-1 rounded-xl bg-surface-low/80 p-2.5 text-[11px]">
+                          <div className="flex justify-between">
+                            <span className="text-ocean-muted">Token Model:</span>
+                            <b className="font-mono text-brand-deep">{tokCount} token</b>
+                          </div>
+                          {mode === 'errors' ? (
+                            <div className="flex justify-between">
+                              <span className="text-ocean-muted">Prediksi NB / KNN:</span>
+                              <b className="text-rose-700">{r.pred_nb} / {r.pred_knn}</b>
+                            </div>
+                          ) : (
+                            <div className="flex justify-between">
+                              <span className="text-ocean-muted">Negasi (neg_):</span>
+                              <b className="text-ocean-navy">
+                                {String(r.teks_model).includes('neg_') ? 'Terdeteksi' : 'Tidak ada'}
+                              </b>
+                            </div>
+                          )}
                         </div>
-                      </td>
-                      <td className="td whitespace-nowrap text-right">
-                        <button className="btn-ghost !px-2.5 !py-1 text-xs" onClick={() => setSel(r)}>
-                          Lihat
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                  {!data.items.length && (
-                    <tr>
-                      <td colSpan={8} className="td py-12 text-center text-xs text-[#9ca3af]">
-                        Tidak ada ulasan yang cocok.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
+
+                        {r.patterns && (
+                          <div className="mt-2.5 flex flex-wrap gap-1">
+                            {r.patterns.map((pt) => (
+                              <span key={pt} className="rounded-md bg-surface-low px-2 py-0.5 text-[10px] font-bold text-ocean-muted">
+                                {pt}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Card Footer */}
+                    <div className="flex items-center justify-between border-t border-ocean-outline/20 px-4 py-3">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-ocean-muted">
+                        <ShieldCheck size={13} className="text-brand" /> IndoRoBERTa
+                      </span>
+                      <button
+                        onClick={() => setSel(r)}
+                        className="inline-flex items-center gap-1 rounded-xl bg-brand px-3 py-1.5 text-xs font-bold text-white transition hover:bg-brand-deep"
+                      >
+                        Detail &amp; Teks <ArrowRight size={12} />
+                      </button>
+                    </div>
+                  </article>
+                )
+              })}
             </div>
-            <Pager page={data.page} totalPages={data.total_pages} total={data.total} onPage={setPage} />
-          </div>
-        )}
-        <CompareModal row={sel} onClose={() => setSel(null)} />
-      </div>
-    </div>
-  )
-}
+          ) : (
+            /* Table View (BeachFinder BMKG Table Style) */
+            <div className="overflow-hidden rounded-2xl border border-ocean-outline/30 bg-white shadow-xs">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[840px]">
+                  <thead>
+                    <tr>
+                      <th className="th-coastal">Nama Pemain</th>
+                      <th className="th-coastal">Ulasan Asli</th>
+                      <th className="th-coastal">Rating</th>
+                      <th className="th-coastal">Label</th>
+                      {mode === 'errors' && <th className="th-coastal">Prediksi NB / KNN</th>}
+                      <th className="th-coastal text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-ocean-outline/15">
+                    {data.items.map((r) => (
+                      <tr key={r.reviewId} className="hover:bg-surface-low/60">
+                        <td className="td-coastal max-w-[160px]">
+                          <p className="truncate font-bold text-ocean-navy">{r.userName}</p>
+                          <p className="text-[11px] text-ocean-muted">{fmtDate(r.at)}</p>
+                        </td>
+                        <td className="td-coastal max-w-md">
+                          <p className="line-clamp-2 break-words text-xs leading-relaxed text-ocean-muted [overflow-wrap:anywhere]">
+                            {r.content}
+                          </p>
+                        </td>
+                        <td className="td-coastal whitespace-nowrap"><Stars n={r.score} /></td>
+                        <td className="td-coastal whitespace-nowrap">
+                          <LabelChip label={r.label || r.actual_label} />
+                        </td>
+                        {mode === 'errors' && (
+                          <td className="td-coastal whitespace-nowrap text-xs font-bold text-rose-700">
+                            {r.pred_nb} / {r.pred_knn}
+                          </td>
+                        )}
+                        <td className="td-coastal whitespace-nowrap text-right">
+                          <button
+                            onClick={() => setSel(r)}
+                            className="inline-flex items-center gap-1 rounded-lg bg-surface-low px-3 py-1.5 text-xs font-bold text-brand-deep transition hover:bg-brand hover:text-white"
+                          >
+                            Cek Teks &amp; Detail →
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
 
-export default function Explorer({ summary }) {
-  const [tab, setTab] = useState('data')
+          <Pager
+            page={data.page}
+            totalPages={data.total_pages}
+            total={data.total}
+            unit="ulasan"
+            onPage={setPage}
+          />
+        </div>
+      )}
 
-  return (
-    <div className="space-y-5">
-      <SubBar
-        tabs={[
-          ['data', `Dataset Explorer (${num(summary.dataset.rows)})`],
-          ['errors', `Analisis ${summary.paper.error_analysis.both_wrong} Kesalahan`],
-        ]}
-        active={tab}
-        onChange={setTab}
-        right="Klik baris untuk membandingkan teks asli vs teks_model"
-      />
-      {tab === 'data' ? <DatasetTab /> : <ErrorsTab />}
+      <DetailModal row={sel} onClose={() => setSel(null)} />
     </div>
   )
 }
