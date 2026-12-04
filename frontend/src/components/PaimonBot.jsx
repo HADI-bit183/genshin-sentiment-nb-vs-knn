@@ -13,6 +13,22 @@ const QUICK_PROMPTS = [
   'Siapa tim penelitinya?',
 ]
 
+function hasWord(q, word) {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(^|[^a-z0-9_])${escaped}([^a-z0-9_]|$)`, 'i').test(q)
+}
+
+function scoreIntent(q, phrases = [], words = []) {
+  let score = 0
+  for (const p of phrases) {
+    if (q.includes(p)) score += 5
+  }
+  for (const w of words) {
+    if (hasWord(q, w)) score += 2
+  }
+  return score
+}
+
 function buildReply(rawText, summary) {
   const q = rawText.toLowerCase().trim()
   const P = summary.paper
@@ -23,108 +39,200 @@ function buildReply(rawText, summary) {
   const M = P.mcnemar
   const g = P.gridsearch
 
-  // 1. Greeting
+  if (/^(terima kasih|makasih|thanks|thank you|oke|ok|mantap|bagus|sip)\b/.test(q) && q.length < 30) {
+    return {
+      text: 'Sama-sama, Traveler! ✦ Kalau dosen atau kamu mau tanya detail lain (metodologi, McNemar, atau tes sentimen langsung), tinggal ketik di sini ya!',
+    }
+  }
+
   if (/^(halo|hai|hi|hello|pagi|siang|sore|malam|permisi|paimon)\b/.test(q) && q.length < 30) {
     return {
-      text: 'Halo Traveler! ✦ Aku Paimon, asisten riset analisis sentimen Genshin Impact. Kamu bisa tanya apa saja tentang hasil Naive Bayes vs KNN, Uji McNemar, dataset, preprocessing, atau ketik "uji: <ulasan>" untuk langsung tes sentimen!',
+      text: 'Halo Traveler! ✦ Aku Paimon, asisten riset analisis sentimen Genshin Impact. Kamu bisa tanya hasil akhir penelitian, perbandingan Naive Bayes vs KNN, Uji McNemar, dataset, atau ketik "uji: <ulasan>" untuk tes sentimen langsung!',
       action: { label: 'Buka Uji Sentimen Live', page: 'playground' },
     }
   }
 
-  // 2. Peneliti / Authors
-  if (/(peneliti|penulis|author|siapa|kelompok|tim|kampus|universitas|teknokrat|afiliasi)/.test(q)) {
-    return {
-      text: `Penelitian "${P.meta.title}" disusun oleh:\n• ${P.meta.authors.join('\n• ')}\n\nAfiliasi: ${P.meta.institution}.`,
-    }
+  const intents = [
+    {
+      id: 'conclusion',
+      score: scoreIntent(
+        q,
+        [
+          'hasil akhir', 'hasil penelitian', 'hasilnya apa', 'model mana', 'algoritma mana',
+          'lebih baik', 'lebih bagus', 'lebih unggul', 'siapa yang menang', 'mana yang menang',
+          'naive bayes vs knn', 'nb vs knn', 'perbandingan model', 'performa model',
+        ],
+        [
+          'hasil', 'hasilnya', 'akhir', 'akhirnya', 'kesimpulan', 'kesimpulannya', 'ringkasan',
+          'unggul', 'menang', 'pemenang', 'terbaik', 'komparasi', 'perbandingan', 'bandingkan',
+          'akurasi', 'accuracy', 'f1', 'precision', 'recall', 'performa',
+        ]
+      ),
+      reply: () => ({
+        text: `Hasil akhir penelitian ini menunjukkan Multinomial Naive Bayes unggul signifikan atas KNN pada 1.595 data uji:\n• Accuracy: NB ${pct(NB.accuracy)} vs KNN ${pct(KNN.accuracy)} (+5,77 pp)\n• F1-Macro: NB ${pct(NB.f1_macro)} vs KNN ${pct(KNN.f1_macro)} (+7,12 pp)\n• Recall Positif: NB 0,78 vs KNN 0,61 (SMOTE menekan FN dari 235 → 132)\n• Kecepatan Prediksi: NB ~7,55× lebih cepat (0,0705 dtk vs 0,5324 dtk)\n• Uji McNemar Exact: p < 0,001 (177 vs 85) → perbedaan signifikan secara statistik.`,
+        action: { label: 'Buka Halaman Komparasi', page: 'compare' },
+      }),
+    },
+    {
+      id: 'purpose',
+      score: scoreIntent(
+        q,
+        ['tujuan penelitian', 'latar belakang', 'tentang apa', 'bahas apa', 'judul penelitian', 'kenapa meneliti'],
+        ['tujuan', 'judul', 'topik', 'fokus', 'masalah', 'rumusan']
+      ),
+      reply: () => ({
+        text: `Judul: "${P.meta.title}".\n\nTujuan utamanya adalah membandingkan performa klasifikasi sentimen pemain Genshin Impact Indonesia (7.973 ulasan Google Play Store) antara Multinomial Naive Bayes dan K-Nearest Neighbors (KNN) menggunakan pelabelan IndoRoBERTa, TF-IDF (1,2), SMOTE, serta validasi statistik Uji McNemar Exact.`,
+        action: { label: 'Lihat Alur Metodologi', page: 'method' },
+      }),
+    },
+    {
+      id: 'authors',
+      score: scoreIntent(
+        q,
+        ['tim peneliti', 'siapa peneliti', 'siapa penulis', 'nama penulis', 'nama peneliti', 'dibuat oleh', 'dari kampus'],
+        ['peneliti', 'penelitinya', 'penulis', 'penulisnya', 'author', 'siapa', 'kelompok', 'tim', 'anggota', 'kampus', 'universitas', 'teknokrat', 'afiliasi']
+      ),
+      reply: () => ({
+        text: `Penelitian "${P.meta.title}" disusun oleh:\n• ${P.meta.authors.join('\n• ')}\n\nAfiliasi: ${P.meta.institution}.`,
+      }),
+    },
+    {
+      id: 'mcnemar',
+      score: scoreIntent(
+        q,
+        ['uji mcnemar', 'uji signifikansi', 'p-value', 'tolak h0', 'signifikan secara statistik'],
+        ['mcnemar', 'signifikan', 'signifikansi', 'hipotesis', 'pvalue', 'statistik', 'discordant', '177', '85']
+      ),
+      reply: () => ({
+        text: `Hasil Uji McNemar Exact (α = 0,05) pada ${num(ev.n_test)} data uji:\n• NB Benar & KNN Salah (b): ${M.nb_right_knn_wrong} ulasan\n• NB Salah & KNN Benar (c): ${M.nb_wrong_knn_right} ulasan\n• p-value: ${M.p_value_text} (${M.p_value_rounded})\n\nKesimpulan: H₀ ditolak — keunggulan Multinomial Naive Bayes atas KNN terbukti signifikan secara statistik!`,
+        action: { label: 'Lihat Grafik McNemar', page: 'compare' },
+      }),
+    },
+    {
+      id: 'confusion',
+      score: scoreIntent(
+        q,
+        ['confusion matrix', 'matriks kebingungan', 'false negative', 'false positive', 'true positive', 'true negative'],
+        ['confusion', 'matriks', 'matrix', 'tn', 'fp', 'fn', 'tp']
+      ),
+      reply: () => {
+        const cnb = NB.confusion_matrix
+        const cknn = KNN.confusion_matrix
+        return {
+          text: `Confusion Matrix (n = ${num(ev.n_test)}):\n• Naive Bayes: TN=${cnb.tn}, FP=${cnb.fp}, FN=${cnb.fn}, TP=${cnb.tp} (Benar: ${cnb.tn + cnb.tp})\n• KNN (K=9): TN=${cknn.tn}, FP=${cknn.fp}, FN=${cknn.fn}, TP=${cknn.tp} (Benar: ${cknn.tn + cknn.tp})\n\nNB + SMOTE berhasil menekan False Negative dari 235 (KNN) menjadi 132 sehingga Recall kelas positif naik dari 0,61 ke 0,78.`,
+          action: { label: 'Buka Confusion Matrix', page: 'compare' },
+        }
+      },
+    },
+    {
+      id: 'speed',
+      score: scoreIntent(
+        q,
+        ['waktu komputasi', 'waktu prediksi', 'waktu training', 'lebih cepat', 'berapa detik'],
+        ['waktu', 'cepat', 'kecepatan', 'durasi', 'detik', 'komputasi', 'inferensi', 'efisien', 'efisiensi']
+      ),
+      reply: () => ({
+        text: `Perbandingan efisiensi komputasi:\n• Training: NB ${num(NB.train_sec, 4)} dtk vs KNN ${num(KNN.train_sec, 4)} dtk\n• Prediksi (1.595 uji): NB ${num(NB.predict_sec, 4)} dtk vs KNN ${num(KNN.predict_sec, 4)} dtk\n\nNaive Bayes ~7,55× lebih cepat saat prediksi karena hanya menghitung probabilitas posterior, sedangkan KNN menghitung jarak kosinus ke seluruh 6.378 vektor latih.`,
+        action: { label: 'Lihat Efisiensi di Komparasi', page: 'compare' },
+      }),
+    },
+    {
+      id: 'errors',
+      score: scoreIntent(
+        q,
+        ['error analysis', 'analisis galat', 'galat bersama', 'salah prediksi', '195 galat', 'sentimen campuran'],
+        ['galat', 'error', 'salah', '195', 'sarkas', 'sarkasme', 'campuran', 'keterbatasan', 'kekurangan', 'kelemahan']
+      ),
+      reply: () => ({
+        text: `Terdapat ${P.error_analysis.both_wrong} ulasan uji (12,2%) yang salah diprediksi oleh kedua model (NB & KNN). Penyebab utamanya:\n1. Sentimen campuran (memuji grafik/musik sekaligus mengeluhkan gacha/storage)\n2. Sarkasme & kontradiksi antara teks dengan skor bintang\n3. Cakupan negasi kompleks di luar bigram TF-IDF.`,
+        action: { label: 'Inspeksi 195 Galat', page: 'explorer' },
+      }),
+    },
+    {
+      id: 'labeling',
+      score: scoreIntent(
+        q,
+        ['pelabelan otomatis', 'validasi pelabelan', 'cohen kappa', 'lexicon inset', 'komentar netral'],
+        ['roberta', 'indoroberta', 'label', 'pelabelan', 'kappa', 'validasi', 'lexicon', 'inset', 'netral', '290', 'anotasi']
+      ),
+      reply: () => {
+        const v0 = P.validation.methods[0]
+        const v1 = P.validation.methods[1]
+        return {
+          text: `Pelabelan otomatis menggunakan ${P.labeling.model} menghasilkan:\n• Negatif: ${num(P.labeling.negatif)} (62,0%)\n• Positif: ${num(P.labeling.positif)} (38,0%)\n• Netral dialihkan: ${P.labeling.neutral_redirected} ulasan (${P.labeling.rule})\n\nValidasi terhadap 7.324 ulasan rating ekstrem:\n• IndoRoBERTa: ${pct(v0.agreement, 3)} (κ = ${num(v0.kappa, 3)} — moderat)\n• Lexicon InSet: ${pct(v1.agreement, 3)} (κ = ${num(v1.kappa, 3)})`,
+          action: { label: 'Buka Validasi di EDA', page: 'eda' },
+        }
+      },
+    },
+    {
+      id: 'dataset',
+      score: scoreIntent(
+        q,
+        ['jumlah dataset', 'jumlah data', 'berapa data', 'berapa ulasan', 'pembagian data', 'split data', 'play store'],
+        ['dataset', 'data', 'jumlah', 'ulasan', 'scraping', 'split', 'latih', 'funnel', '7973', '7.973', '20000', '20.000', 'distribusi', 'proporsi']
+      ),
+      reply: () => ({
+        text: `Alur penyusutan dataset ulasan Genshin Impact (Google Play Store):\n1. Scraping mentah: 20.000 ulasan\n2. Deduplikasi: 17.084 ulasan\n3. Filter > 10 kata: 7.976 ulasan\n4. Korpus bersih final: ${num(D.rows)} ulasan\n\nPembagian Stratified 80:20:\n• Data Latih: ${num(P.split.train)} ulasan\n• Data Uji: ${num(P.split.test)} ulasan (989 negatif, 606 positif).`,
+        action: { label: 'Jelajahi Korpus 7.973 Ulasan', page: 'explorer' },
+      }),
+    },
+    {
+      id: 'preprocessing',
+      score: scoreIntent(
+        q,
+        ['tahap preprocessing', 'penanganan negasi', 'stopword informal', 'kamus slang', '10 tahap'],
+        ['preprocessing', 'preprocess', 'negasi', 'neg_', 'sastrawi', 'stemming', 'stopword', 'slang', 'token', 'regex', 'tahap', 'metodologi', 'pipeline', 'alur']
+      ),
+      reply: () => ({
+        text: `Pipeline preprocessing terdiri dari 10 tahap riset, termasuk:\n• Case folding & regex cleaning\n• Normalisasi kamus slang gamer Indonesia (bgt → banget, ngelag → lag, rungkad → rugi)\n• Stopword removal Sastrawi dengan retensi kata negasi\n• Stemming Sastrawi & pengikatan negasi (tidak bagus → neg_bagus)\n\nCatatan EDA: kata informal seperti "nya", "aja", "kalau" masih lolos dari stopword baku Sastrawi.`,
+        action: { label: 'Lihat 10 Tahap Metodologi', page: 'method' },
+      }),
+    },
+    {
+      id: 'hyperparameter',
+      score: scoreIntent(
+        q,
+        ['hyperparameter terbaik', 'gridsearchcv', '5-fold', 'tf-idf', 'cosine distance'],
+        ['hyperparameter', 'gridsearch', 'smote', 'alpha', 'cosine', 'tfidf', 'ngram', 'parameter', 'tuning']
+      ),
+      reply: () => ({
+        text: `Hyperparameter terbaik hasil GridSearchCV 5-Fold (scoring F1-Macro):\n• Naive Bayes: TF-IDF ngram ${g.naive_bayes.ngram}, SMOTE=${g.naive_bayes.smote}, α=${num(g.naive_bayes.alpha, 1)} (CV F1=${num(g.naive_bayes.cv_f1, 4)})\n• KNN: TF-IDF ngram ${g.knn.ngram}, SMOTE=${g.knn.smote}, K=${g.knn.k}, weights=${g.knn.weights}, metric=${g.knn.metric} (CV F1=${num(g.knn.cv_f1, 4)}).`,
+        action: { label: 'Lihat Tabel GridSearchCV', page: 'method' },
+      }),
+    },
+    {
+      id: 'top_words',
+      score: scoreIntent(
+        q,
+        ['top 15', 'kata populer', 'sering muncul', 'skip dialog', 'keluhan pemain'],
+        ['kata', 'populer', 'skip', 'gacha', 'keluhan', 'pujian', 'grafik', 'storage', 'lag']
+      ),
+      reply: () => ({
+        text: `Temuan Top 15 kata di korpus ulasan:\n• Ulasan Positif didominasi pujian pada "bagus", "seru", "grafik", "cerita", dan "karakter".\n• Ulasan Negatif banyak menyoroti "skip" (fitur skip dialog), "gacha", "update", "lag", dan ukuran memori.\nKamu bisa menyembunyikan stopword informal secara interaktif di halaman EDA!`,
+        action: { label: 'Buka Grafik Top 15 Kata', page: 'eda' },
+      }),
+    },
+    {
+      id: 'recommendations',
+      score: scoreIntent(
+        q,
+        ['penelitian lanjutan', 'saran penelitian', 'pengembangan selanjutnya', 'ke depan'],
+        ['saran', 'rekomendasi', 'lanjutan', 'pengembangan', 'absa', 'indobert']
+      ),
+      reply: () => ({
+        text: `Saran pengembangan untuk penelitian lanjutan:\n1. Penyusunan sampel gold-standard beranotasi manual manusia\n2. Perluasan kamus slang & stopword informal komunitas gamer Indonesia\n3. Fine-tuning IndoBERT secara end-to-end\n4. Aspect-Based Sentiment Analysis (ABSA) untuk memisahkan aspek grafik, cerita, gacha, dan performa.`,
+        action: { label: 'Lihat Catatan di Beranda', page: 'overview' },
+      }),
+    },
+  ]
+
+  intents.sort((a, b) => b.score - a.score)
+  if (intents[0].score > 0) {
+    return intents[0].reply()
   }
 
-  // 3. Uji McNemar / Signifikansi
-  if (/(mcnemar|signifikan|hipotesis|p-value|pvalue|statistik)/.test(q)) {
-    return {
-      text: `Hasil Uji McNemar Exact (α = 0,05) pada ${num(ev.n_test)} data uji:\n• NB Benar & KNN Salah (b): ${M.nb_right_knn_wrong} ulasan\n• NB Salah & KNN Benar (c): ${M.nb_wrong_knn_right} ulasan\n• p-value: ${M.p_value_text} (${M.p_value_rounded})\n\nKesimpulan: H₀ ditolak — keunggulan Multinomial Naive Bayes atas KNN terbukti signifikan secara statistik!`,
-      action: { label: 'Lihat Grafik McNemar', page: 'compare' },
-    }
-  }
-
-  // 4. Confusion Matrix
-  if (/(confusion|matriks|matrix|tn|fp|fn|tp|false negative|false positive)/.test(q)) {
-    const cnb = NB.confusion_matrix
-    const cknn = KNN.confusion_matrix
-    return {
-      text: `Confusion Matrix (n = ${num(ev.n_test)}):\n• Naive Bayes: TN=${cnb.tn}, FP=${cnb.fp}, FN=${cnb.fn}, TP=${cnb.tp} (Benar: ${cnb.tn + cnb.tp})\n• KNN (K=9): TN=${cknn.tn}, FP=${cknn.fp}, FN=${cknn.fn}, TP=${cknn.tp} (Benar: ${cknn.tn + cknn.tp})\n\nNB + SMOTE berhasil menekan False Negative dari 235 (KNN) menjadi 132 sehingga Recall kelas positif naik dari 0,61 ke 0,78.`,
-      action: { label: 'Buka Confusion Matrix', page: 'compare' },
-    }
-  }
-
-  // 5. Waktu / Kecepatan / Efisiensi
-  if (/(waktu|cepat|kecepatan|durasi|detik|komputasi|inferensi|efisien)/.test(q)) {
-    return {
-      text: `Perbandingan efisiensi komputasi:\n• Training: NB ${num(NB.train_sec, 4)} dtk vs KNN ${num(KNN.train_sec, 4)} dtk\n• Prediksi (1.595 uji): NB ${num(NB.predict_sec, 4)} dtk vs KNN ${num(KNN.predict_sec, 4)} dtk\n\nNaive Bayes ~7,55× lebih cepat saat prediksi karena hanya menghitung probabilitas posterior, sedangkan KNN menghitung jarak kosinus ke seluruh 6.378 vektor latih.`,
-      action: { label: 'Lihat Efisiensi di Komparasi', page: 'compare' },
-    }
-  }
-
-  // 6. Error Analysis / 195 galat
-  if (/(galat|error|salah|195|sarkas|campuran)/.test(q)) {
-    return {
-      text: `Terdapat ${P.error_analysis.both_wrong} ulasan uji (12,2%) yang salah diprediksi oleh kedua model (NB & KNN). Penyebab utamanya:\n1. Sentimen campuran (memuji grafik/musik sekaligus mengeluhkan gacha/storage)\n2. Sarkasme & kontradiksi antara teks dengan skor bintang\n3. Cakupan negasi kompleks di luar bigram TF-IDF.`,
-      action: { label: 'Inspeksi 195 Galat', page: 'explorer' },
-    }
-  }
-
-  // 7. IndoRoBERTa / Pelabelan / Validasi / Kappa / Lexicon
-  if (/(roberta|indoroberta|label|pelabelan|kappa|validasi|lexicon|inset|netral|290)/.test(q)) {
-    const v0 = P.validation.methods[0]
-    const v1 = P.validation.methods[1]
-    return {
-      text: `Pelabelan otomatis menggunakan ${P.labeling.model} menghasilkan:\n• Negatif: ${num(P.labeling.negatif)} (62,0%)\n• Positif: ${num(P.labeling.positif)} (38,0%)\n• Netral dialihkan: ${P.labeling.neutral_redirected} ulasan (${P.labeling.rule})\n\nValidasi terhadap 7.324 ulasan rating ekstrem:\n• IndoRoBERTa: ${pct(v0.agreement, 3)} (κ = ${num(v0.kappa, 3)} — moderat)\n• Lexicon InSet: ${pct(v1.agreement, 3)} (κ = ${num(v1.kappa, 3)})`,
-      action: { label: 'Buka Validasi di EDA', page: 'eda' },
-    }
-  }
-
-  // 8. Dataset / Jumlah data / Split / Scraping
-  if (/(dataset|data|jumlah|ulasan|scrap|split|latih|uji|funnel|7973|7\.973|20000|20\.000)/.test(q)) {
-    return {
-      text: `Alur penyusutan dataset ulasan Genshin Impact (Google Play Store):\n1. Scraping mentah: 20.000 ulasan\n2. Deduplikasi: 17.084 ulasan\n3. Filter > 10 kata: 7.976 ulasan\n4. Korpus bersih final: ${num(D.rows)} ulasan\n\nPembagian Stratified 80:20:\n• Data Latih: ${num(P.split.train)} ulasan\n• Data Uji: ${num(P.split.test)} ulasan (989 negatif, 606 positif).`,
-      action: { label: 'Jelajahi Korpus 7.973 Ulasan', page: 'explorer' },
-    }
-  }
-
-  // 9. Preprocessing / Negasi / Stopword / Sastrawi / Slang
-  if (/(preprocess|negasi|neg_|sastrawi|stem|stopword|slang|token|nya|aja|kalau)/.test(q)) {
-    return {
-      text: `Pipeline preprocessing terdiri dari 10 tahap riset, termasuk:\n• Case folding & regex cleaning\n• Normalisasi kamus slang gamer Indonesia (bgt → banget, ngelag → lag, rungkad → rugi)\n• Stopword removal Sastrawi dengan retensi kata negasi\n• Stemming Sastrawi & pengikatan negasi (tidak bagus → neg_bagus)\n\nCatatan EDA: kata informal seperti "nya", "aja", "kalau" masih lolos dari stopword baku Sastrawi.`,
-      action: { label: 'Lihat 10 Tahap Metodologi', page: 'method' },
-    }
-  }
-
-  // 10. Hyperparameter / GridSearch / SMOTE / TF-IDF
-  if (/(hyperparameter|gridsearch|smote|alpha|k=9|k = 9|cosine|tfidf|tf-idf|ngram|n-gram|parameter)/.test(q)) {
-    return {
-      text: `Hyperparameter terbaik hasil GridSearchCV 5-Fold (scoring F1-Macro):\n• Naive Bayes: TF-IDF ngram ${g.naive_bayes.ngram}, SMOTE=${g.naive_bayes.smote}, α=${num(g.naive_bayes.alpha, 1)} (CV F1=${num(g.naive_bayes.cv_f1, 4)})\n• KNN: TF-IDF ngram ${g.knn.ngram}, SMOTE=${g.knn.smote}, K=${g.knn.k}, weights=${g.knn.weights}, metric=${g.knn.metric} (CV F1=${num(g.knn.cv_f1, 4)}).`,
-      action: { label: 'Lihat Tabel GridSearchCV', page: 'method' },
-    }
-  }
-
-  // 11. Model mana yang lebih baik / Komparasi / Akurasi / F1
-  if (/(baik|unggul|menang|banding|komparasi|akurasi|accuracy|f1|recall|precision|naive bayes|knn|hasil|kesimpulan)/.test(q)) {
-    return {
-      text: `Multinomial Naive Bayes unggul signifikan atas KNN pada seluruh metrik utama (n = ${num(ev.n_test)}):\n• Accuracy: NB ${pct(NB.accuracy)} vs KNN ${pct(KNN.accuracy)} (+5,77 pp)\n• F1-Macro: NB ${pct(NB.f1_macro)} vs KNN ${pct(KNN.f1_macro)} (+7,12 pp)\n• Recall Positif: NB 0,78 vs KNN 0,61\n• Prediksi ~7,55× lebih cepat & signifikan (McNemar p < 0,001).`,
-      action: { label: 'Buka Halaman Komparasi', page: 'compare' },
-    }
-  }
-
-  // 12. Top words / Kata sering muncul / Skip dialog / Gacha
-  if (/(kata|word|populer|sering|skip|gacha|keluhan|top 15)/.test(q)) {
-    return {
-      text: `Temuan Top 15 kata di korpus ulasan:\n• Ulasan Positif didominasi pujian pada "bagus", "seru", "grafik", "cerita", dan "karakter".\n• Ulasan Negatif banyak menyoroti "skip" (fitur skip dialog), "gacha", "update", "lag", dan ukuran memori.\nKamu bisa menyembunyikan stopword informal secara interaktif di halaman EDA!`,
-      action: { label: 'Buka Grafik Top 15 Kata', page: 'eda' },
-    }
-  }
-
-  // Fallback
   return {
-    text: 'Hmm, Paimon bisa menjawab pertanyaan tentang:\n• Perbandingan Naive Bayes vs KNN & Akurasi\n• Uji McNemar, Confusion Matrix, & Efisiensi Waktu\n• Dataset (7.973 ulasan), IndoRoBERTa, & 195 Galat\n• Preprocessing, SMOTE, & GridSearchCV\n\nAtau ketik "uji: <teks ulasan>" untuk langsung menganalisis sentimen ulasan secara live!',
+    text: 'Hmm, Paimon bisa menjawab pertanyaan tentang:\n• Hasil akhir & perbandingan Naive Bayes vs KNN\n• Uji McNemar, Confusion Matrix, & Efisiensi Waktu\n• Dataset (7.973 ulasan), IndoRoBERTa, & 195 Galat\n• Preprocessing, SMOTE, GridSearchCV, & Saran Riset\n\nAtau ketik "uji: <teks ulasan>" untuk langsung menganalisis sentimen ulasan secara live!',
     action: { label: 'Coba Uji Sentimen Live', page: 'playground' },
   }
 }
