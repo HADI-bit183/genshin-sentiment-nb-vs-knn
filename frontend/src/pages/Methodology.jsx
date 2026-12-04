@@ -76,13 +76,13 @@ export default function Methodology({ summary }) {
   return (
     <div className="space-y-8">
       <PageHero
-        badge="Adventurer's Handbook · Metodologi Riset"
+        badge="Papan Petualangan · Metodologi Riset"
         title="10 Tahap Pipeline & Optimasi Model"
         desc="Klik setiap tahap penelitian untuk melihat detail preprocessing, penyusutan korpus data, dan hasil pencarian hyperparameter GridSearchCV 5-Fold."
         character={{
           img: 'images/char-guide.jpg',
-          name: 'Celestial Guide',
-          element: 'CELESTIA · PIPELINE',
+          name: 'Paimon · Guide',
+          element: 'SKY · PIPELINE',
           role: 'Pemandu 10 Tahap Riset',
         }}
       />
@@ -99,28 +99,28 @@ export default function Methodology({ summary }) {
               <button
                 key={s.title}
                 onClick={() => setActive(i)}
-                className={`rounded-2xl border p-4 text-left transition-all ${
+                className={`rounded-2xl border-2 p-4 text-left transition-all ${
                   on
-                    ? 'mint-card-glow border-[#D3BC8E]'
-                    : 'border-[#D3BC8E]/15 bg-[#182136]/80 hover:border-[#D3BC8E]/45'
+                    ? 'mint-card-glow border-[#26A68A]'
+                    : 'border-[#E8D2B5] bg-[#FFF8EB] hover:border-[#C79F79]'
                 }`}
               >
-                <span className="font-mono text-[11px] font-bold text-[#D3BC8E]">
+                <span className="font-mono text-[11px] font-bold text-[#C86D2D]">
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <p className="mt-1.5 text-xs font-bold text-[#F5EFE6]">{s.title}</p>
-                <p className="mt-0.5 text-[11px] text-[#9AA6C0]">{s.short}</p>
+                <p className="mt-1.5 text-xs font-bold text-[#4A3423]">{s.title}</p>
+                <p className="mt-0.5 text-[11px] text-[#7B614C]">{s.short}</p>
               </button>
             )
           })}
         </div>
 
-        <div className="mt-6 grid gap-6 rounded-3xl border border-[#D3BC8E]/20 bg-[#0F1627] p-6 lg:grid-cols-12">
+        <div className="mt-6 grid gap-6 rounded-3xl border-2 border-[#E5CEB0] bg-[#FFF8EB] p-6 lg:grid-cols-12">
           <div className="flex flex-col justify-between lg:col-span-5">
             <div>
               <span className="chip-pos">Tahap {active + 1} dari 10</span>
-              <h4 className="font-genshin mt-3 text-lg font-bold text-[#F5EFE6]">{S.title}</h4>
-              <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#B6C0D6]">{S.detail}</p>
+              <h4 className="font-genshin mt-3 text-xl font-bold text-[#C86D2D]">{S.title}</h4>
+              <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#6E533E]">{S.detail}</p>
             </div>
             <div className="mt-5 flex gap-2">
               <button className="btn-white !py-2 !px-3.5 text-xs" disabled={active === 0} onClick={() => setActive(active - 1)}>
@@ -133,14 +133,14 @@ export default function Methodology({ summary }) {
           </div>
 
           <div className="min-w-0 lg:col-span-7">
-            <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[#D3BC8E]">
+            <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-[#8C562B]">
               Parameter &amp; Konfigurasi Teknis
             </p>
             <div className="space-y-2">
               {S.config.map((c) => (
                 <div
                   key={c}
-                  className="break-words rounded-2xl border border-[#D3BC8E]/15 bg-[#182136] px-4 py-3 font-mono text-xs text-[#F5EFE6] [overflow-wrap:anywhere]"
+                  className="break-words rounded-2xl border-2 border-[#EAD6BB] bg-white px-4 py-3 font-mono text-xs text-[#4A3423] [overflow-wrap:anywhere]"
                 >
                   {c}
                 </div>
@@ -157,38 +157,38 @@ export default function Methodology({ summary }) {
               const ratio = (f.value / maxVal) * 100
               const prev = i > 0 ? P.funnel[i - 1].value : null
               return (
-                <div key={f.stage} className="rounded-2xl border border-[#D3BC8E]/15 bg-[#0F1627] p-4">
+                <div key={f.stage} className="rounded-2xl border-2 border-[#EAD6BB] bg-[#FFF8EB] p-4">
                   <div className="flex items-baseline justify-between gap-2 text-xs sm:text-sm">
-                    <span className="font-bold text-[#F5EFE6]">{i + 1}. {f.stage}</span>
+                    <span className="font-bold text-[#4A3423]">{i + 1}. {f.stage}</span>
                     <div className="flex items-center gap-2 font-mono">
                       {prev && <span className="chip-neg">−{num(prev - f.value)}</span>}
-                      <b className="text-[#F0DCAC]">{num(f.value)}</b>
+                      <b className="text-[#C86D2D]">{num(f.value)}</b>
                     </div>
                   </div>
-                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#1B243B]">
-                    <div className="h-full rounded-full bg-gradient-to-r from-[#4CC9B0] to-[#D3BC8E]" style={{ width: `${Math.max(8, ratio)}%` }} />
+                  <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white ring-1 ring-[#E6CEAE]">
+                    <div className="h-full rounded-full bg-gradient-to-r from-[#26A68A] to-[#ECC44E]" style={{ width: `${Math.max(8, ratio)}%` }} />
                   </div>
-                  <p className="mt-1.5 text-[11px] text-[#9AA6C0]">{f.note} ({pct(ratio, 1)})</p>
+                  <p className="mt-1.5 text-[11px] text-[#7B614C]">{f.note} ({pct(ratio, 1)})</p>
                 </div>
               )
             })}
 
             <div className="grid grid-cols-2 gap-3 pt-1">
               <div className="mint-card-glow rounded-2xl p-4">
-                <p className="text-xs font-semibold text-[#7AE6D0]">Data Latih (80%)</p>
-                <p className="mt-1 font-mono text-2xl font-bold text-[#F5EFE6]">{num(P.split.train)}</p>
+                <p className="text-xs font-bold text-[#117A63]">Data Latih (80%)</p>
+                <p className="mt-1 font-mono text-2xl font-bold text-[#4A3423]">{num(P.split.train)}</p>
               </div>
-              <div className="rounded-2xl border border-[#D3BC8E]/20 bg-[#0F1627] p-4">
-                <p className="text-xs font-semibold text-[#D3BC8E]">Data Uji (20%)</p>
-                <p className="mt-1 font-mono text-2xl font-bold text-[#F5EFE6]">{num(P.split.test)}</p>
-                <p className="text-[11px] text-[#9AA6C0]">989 neg · 606 pos</p>
+              <div className="rounded-2xl border-2 border-[#E5CEB0] bg-[#FFF8EB] p-4">
+                <p className="text-xs font-bold text-[#C86D2D]">Data Uji (20%)</p>
+                <p className="mt-1 font-mono text-2xl font-bold text-[#4A3423]">{num(P.split.test)}</p>
+                <p className="text-[11px] text-[#7B614C]">989 neg · 606 pos</p>
               </div>
             </div>
           </div>
         </Card>
 
         <Card className="lg:col-span-6" title="Hyperparameter Terbaik GridSearchCV" subtitle={`${g.cv} · scoring ${g.scoring}`}>
-          <div className="overflow-hidden rounded-2xl border border-[#D3BC8E]/20">
+          <div className="overflow-hidden rounded-2xl border-2 border-[#E5CEB0]">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[360px]">
                 <thead>
@@ -198,7 +198,7 @@ export default function Methodology({ summary }) {
                     <th className="th-clean">KNN</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#D3BC8E]/10">
+                <tbody className="divide-y divide-[#EFE0CA] bg-white">
                   {[
                     ['N-gram TF-IDF', g.naive_bayes.ngram, g.knn.ngram],
                     ['SMOTE', g.naive_bayes.smote, g.knn.smote],
@@ -209,10 +209,10 @@ export default function Methodology({ summary }) {
                     ['CV F1-Macro', num(g.naive_bayes.cv_f1, 4), num(g.knn.cv_f1, 4)],
                     ['Std. Deviasi CV', `±${num(g.naive_bayes.cv_std, 4)}`, `±${num(g.knn.cv_std, 4)}`],
                   ].map(([k, a, b]) => (
-                    <tr key={k} className="hover:bg-[#1B243B]/60">
-                      <td className="td-clean text-[#9AA6C0]">{k}</td>
-                      <td className={`td-clean font-mono font-semibold ${k === 'CV F1-Macro' ? 'text-[#7AE6D0]' : 'text-[#F5EFE6]'}`}>{a}</td>
-                      <td className={`td-clean font-mono font-semibold ${k === 'CV F1-Macro' ? 'text-[#DDD6FE]' : 'text-[#F5EFE6]'}`}>{b}</td>
+                    <tr key={k} className="hover:bg-[#FFF8EB]">
+                      <td className="td-clean text-[#7B614C]">{k}</td>
+                      <td className={`td-clean font-mono font-bold ${k === 'CV F1-Macro' ? 'text-[#117A63]' : 'text-[#4A3423]'}`}>{a}</td>
+                      <td className={`td-clean font-mono font-bold ${k === 'CV F1-Macro' ? 'text-[#5B47C7]' : 'text-[#4A3423]'}`}>{b}</td>
                     </tr>
                   ))}
                 </tbody>

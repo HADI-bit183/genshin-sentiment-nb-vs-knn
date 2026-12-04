@@ -22,7 +22,7 @@ const Highlight = ({ text }) => (
         w.startsWith('neg_') ? (
           <mark
             key={i}
-            className="mr-1 inline-block rounded-full bg-[#F87171]/25 px-2 py-0.5 font-mono text-xs font-bold text-[#FCA5A5] ring-1 ring-[#F87171]/40"
+            className="mr-1 inline-block rounded-full bg-[#FFE4E4] px-2 py-0.5 font-mono text-xs font-bold text-[#B93838] ring-1 ring-[#F5A3A3]"
           >
             {w}
           </mark>
@@ -50,17 +50,17 @@ function DetailModal({ row, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A3423]/45 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="fade-up flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] border border-[#D3BC8E]/35 bg-[#12192B] shadow-2xl"
+        className="fade-up flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] border-[3px] border-[#B58863] bg-[#FFFDF8] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="hero-aurora flex items-start justify-between gap-3 border-b border-[#D3BC8E]/25 px-7 py-5">
+        <div className="flex items-start justify-between gap-3 border-b-2 border-[#E6CEAE] bg-gradient-to-r from-[#E4F8FD] via-[#FFF8E4] to-[#E8FBE8] px-7 py-5">
           <div className="min-w-0">
-            <h3 className="truncate font-genshin text-lg font-bold text-[#F5EFE6]">{row.userName}</h3>
-            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-[#B6C0D6]">
+            <h3 className="truncate font-genshin text-lg font-bold text-[#C86D2D]">{row.userName}</h3>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-[#6E533E]">
               <span className="font-mono">{fmtDate(row.at)}</span>
               <span>·</span>
               <Stars n={row.score} />
@@ -70,13 +70,13 @@ function DetailModal({ row, onClose }) {
           </div>
           <button
             onClick={onClose}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#D3BC8E]/30 bg-[#0B101D]/80 text-[#F5EFE6] hover:border-[#D3BC8E]"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-[#D4B08A] bg-white text-[#6B4426] hover:bg-[#FFF5E0]"
           >
             <X size={15} />
           </button>
         </div>
 
-        <div className="flex gap-5 overflow-x-auto border-b border-[#D3BC8E]/15 px-7 pt-3">
+        <div className="flex gap-5 overflow-x-auto border-b-2 border-[#EFE0CA] px-7 pt-3">
           {[
             ['raw', 'Ulasan Asli'],
             ['clean', 'Teks Bersih'],
@@ -86,7 +86,7 @@ function DetailModal({ row, onClose }) {
               key={id}
               onClick={() => setMTab(id)}
               className={`whitespace-nowrap pb-3 text-xs font-bold transition-colors ${
-                mTab === id ? 'border-b-2 border-[#D3BC8E] text-[#F0DCAC]' : 'text-[#9AA6C0] hover:text-[#F5EFE6]'
+                mTab === id ? 'border-b-2 border-[#C86D2D] text-[#C86D2D]' : 'text-[#8C6E54] hover:text-[#4A3423]'
               }`}
             >
               {label}
@@ -96,50 +96,50 @@ function DetailModal({ row, onClose }) {
 
         <div className="space-y-4 overflow-y-auto p-7">
           <div className="grid grid-cols-3 gap-3 text-xs">
-            <div className="rounded-2xl border border-[#D3BC8E]/15 bg-[#0F1627] p-3.5">
-              <p className="text-[#9AA6C0]">Kata Asli</p>
-              <p className="mt-0.5 font-mono text-base font-bold text-[#F5EFE6]">{rawWords}</p>
+            <div className="rounded-2xl border-2 border-[#EAD6BB] bg-[#FFF8EB] p-3.5">
+              <p className="text-[#7B614C]">Kata Asli</p>
+              <p className="mt-0.5 font-mono text-base font-bold text-[#4A3423]">{rawWords}</p>
             </div>
-            <div className="rounded-2xl border border-[#D3BC8E]/15 bg-[#0F1627] p-3.5">
-              <p className="text-[#9AA6C0]">Token Model</p>
-              <p className="mt-0.5 font-mono text-base font-bold text-[#F5EFE6]">{modelWords}</p>
+            <div className="rounded-2xl border-2 border-[#EAD6BB] bg-[#FFF8EB] p-3.5">
+              <p className="text-[#7B614C]">Token Model</p>
+              <p className="mt-0.5 font-mono text-base font-bold text-[#4A3423]">{modelWords}</p>
             </div>
-            <div className="rounded-2xl border border-[#D3BC8E]/15 bg-[#0F1627] p-3.5">
-              <p className="text-[#9AA6C0]">Token Negasi</p>
-              <p className="mt-0.5 font-mono text-base font-bold text-[#F0DCAC]">
+            <div className="rounded-2xl border-2 border-[#EAD6BB] bg-[#FFF8EB] p-3.5">
+              <p className="text-[#7B614C]">Token Negasi</p>
+              <p className="mt-0.5 font-mono text-base font-bold text-[#C86D2D]">
                 {String(row.teks_model).includes('neg_') ? 'Ada' : 'Tidak'}
               </p>
             </div>
           </div>
 
           {mTab === 'raw' && (
-            <div className="rounded-2xl border border-[#D3BC8E]/15 bg-[#0F1627] p-4 text-sm leading-relaxed text-[#F5EFE6] break-words [overflow-wrap:anywhere]">
+            <div className="rounded-2xl border-2 border-[#EAD6BB] bg-white p-4 text-sm leading-relaxed text-[#4A3423] break-words [overflow-wrap:anywhere]">
               {row.content}
             </div>
           )}
           {mTab === 'clean' && (
-            <div className="rounded-2xl border border-[#D3BC8E]/15 bg-[#0F1627] p-4 font-mono text-xs leading-relaxed text-[#D8DFEE] break-words [overflow-wrap:anywhere]">
+            <div className="rounded-2xl border-2 border-[#EAD6BB] bg-white p-4 font-mono text-xs leading-relaxed text-[#4A3423] break-words [overflow-wrap:anywhere]">
               {row.teks_bersih || '(Tidak tersedia pada baris error)'}
             </div>
           )}
           {mTab === 'model' && (
-            <div className="rounded-2xl border border-[#4CC9B0]/30 bg-[#10262B] p-4 font-mono text-xs leading-relaxed text-[#F5EFE6] break-words [overflow-wrap:anywhere]">
+            <div className="rounded-2xl border-2 border-[#7AD6BA] bg-[#EFFCF7] p-4 font-mono text-xs leading-relaxed text-[#4A3423] break-words [overflow-wrap:anywhere]">
               <Highlight text={row.teks_model} />
             </div>
           )}
 
           {row.pred_nb && (
-            <div className="grid grid-cols-3 gap-3 border-t border-[#D3BC8E]/15 pt-4 text-xs">
+            <div className="grid grid-cols-3 gap-3 border-t-2 border-[#EFE0CA] pt-4 text-xs">
               <div>
-                <p className="text-[#9AA6C0]">Aktual</p>
+                <p className="text-[#7B614C]">Aktual</p>
                 <div className="mt-1"><LabelChip label={row.actual_label} /></div>
               </div>
               <div>
-                <p className="text-[#9AA6C0]">Prediksi NB</p>
+                <p className="text-[#7B614C]">Prediksi NB</p>
                 <div className="mt-1"><LabelChip label={row.pred_nb} /></div>
               </div>
               <div>
-                <p className="text-[#9AA6C0]">Prediksi KNN</p>
+                <p className="text-[#7B614C]">Prediksi KNN</p>
                 <div className="mt-1"><LabelChip label={row.pred_knn} /></div>
               </div>
             </div>
@@ -212,7 +212,7 @@ export default function Explorer({ summary }) {
   return (
     <div className="space-y-8">
       <PageHero
-        badge="Arsip Traveler & Error Analysis"
+        badge="Korpus Bersih & Error Analysis"
         title="Eksplorasi 7.973 Ulasan & 195 Galat Bersama"
         desc="Cari ulasan, saring berdasarkan sentimen atau skor bintang, beralih antara mode kartu dan tabel, serta bandingkan teks mentah terhadap representasi model."
         right={
@@ -220,19 +220,19 @@ export default function Explorer({ summary }) {
             <button onClick={exportCsv} disabled={!data?.items?.length} className="btn-white !py-1.5 !px-3.5 text-xs">
               <Download size={13} /> Ekspor CSV
             </button>
-            <div className="inline-flex rounded-full border border-[#D3BC8E]/30 bg-[#0B101D]/80 p-1">
+            <div className="inline-flex rounded-full border-2 border-[#D4B08A] bg-white p-1">
               <button
                 onClick={() => setViewType('cards')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-                  viewType === 'cards' ? 'bg-[#D3BC8E] text-[#141923]' : 'text-[#9AA6C0]'
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold ${
+                  viewType === 'cards' ? 'bg-[#ECC44E] text-[#5B381B]' : 'text-[#7B614C]'
                 }`}
               >
                 <LayoutGrid size={13} /> Kartu
               </button>
               <button
                 onClick={() => setViewType('table')}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-                  viewType === 'table' ? 'bg-[#D3BC8E] text-[#141923]' : 'text-[#9AA6C0]'
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold ${
+                  viewType === 'table' ? 'bg-[#ECC44E] text-[#5B381B]' : 'text-[#7B614C]'
                 }`}
               >
                 <List size={13} /> Tabel
@@ -242,7 +242,7 @@ export default function Explorer({ summary }) {
         }
         character={{
           img: 'images/char-pyro.jpg',
-          name: 'Pyro Archivist',
+          name: 'Archivist Chibi',
           element: 'PYRO · KORPUS',
           role: 'Inspektor 195 Galat Model',
         }}
@@ -252,7 +252,7 @@ export default function Explorer({ summary }) {
       <div className="white-card !p-5">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
           <div className="relative md:col-span-6">
-            <Search size={15} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#D3BC8E]" />
+            <Search size={15} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#C86D2D]" />
             <input
               className="input-soft pl-10"
               placeholder={mode === 'data' ? 'Cari ulasan, nama pemain, atau token bersih…' : 'Cari dalam 195 ulasan galat…'}
@@ -280,7 +280,7 @@ export default function Explorer({ summary }) {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#D3BC8E]/15 pt-4">
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t-2 border-dashed border-[#EFE0CA] pt-4">
           {[
             { id: 'all', text: `Semua (${num(summary.dataset.rows)})`, on: mode === 'data' && !label && !q, fn: () => { setMode('data'); setLabel(''); setQ('') } },
             { id: 'pos', text: 'Positif (3.028)', on: mode === 'data' && label === 'positif', fn: () => { setMode('data'); setLabel('positif') } },
@@ -302,24 +302,24 @@ export default function Explorer({ summary }) {
       {mode === 'errors' && data?.pattern_counts && (
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <div className="mint-card-glow rounded-3xl p-5">
-            <p className="text-xs text-[#7AE6D0]">Total Galat Bersama</p>
-            <p className="mt-1 font-mono text-3xl font-bold text-[#F5EFE6]">{data.total_all}</p>
-            <p className="mt-1 text-xs text-[#B6C0D6]">12,2% dari 1.595 uji</p>
+            <p className="text-xs font-bold text-[#117A63]">Total Galat Bersama</p>
+            <p className="mt-1 font-mono text-3xl font-bold text-[#4A3423]">{data.total_all}</p>
+            <p className="mt-1 text-xs text-[#117A63]">12,2% dari 1.595 uji</p>
           </div>
           <div className="soft-card !p-5">
-            <p className="text-xs text-[#D3BC8E]">Sentimen Campuran</p>
-            <p className="mt-1 font-mono text-3xl font-bold text-[#F5EFE6]">{data.pattern_counts['Sentimen campuran'] || 0}</p>
-            <p className="mt-1 text-xs text-[#9AA6C0]">Pujian &amp; keluhan sekaligus</p>
+            <p className="text-xs font-bold text-[#C86D2D]">Sentimen Campuran</p>
+            <p className="mt-1 font-mono text-3xl font-bold text-[#4A3423]">{data.pattern_counts['Sentimen campuran'] || 0}</p>
+            <p className="mt-1 text-xs text-[#7B614C]">Pujian &amp; keluhan sekaligus</p>
           </div>
           <div className="soft-card !p-5">
-            <p className="text-xs text-[#D3BC8E]">Cakupan Negasi</p>
-            <p className="mt-1 font-mono text-3xl font-bold text-[#F5EFE6]">{data.pattern_counts.Negasi || 0}</p>
-            <p className="mt-1 text-xs text-[#9AA6C0]">Pergeseran makna negasi</p>
+            <p className="text-xs font-bold text-[#C86D2D]">Cakupan Negasi</p>
+            <p className="mt-1 font-mono text-3xl font-bold text-[#4A3423]">{data.pattern_counts.Negasi || 0}</p>
+            <p className="mt-1 text-xs text-[#7B614C]">Pergeseran makna negasi</p>
           </div>
           <div className="soft-card !p-5">
-            <p className="text-xs text-[#D3BC8E]">Sarkasme / Kontradiksi</p>
-            <p className="mt-1 font-mono text-3xl font-bold text-[#F5EFE6]">{data.pattern_counts['Sarkasme/rating kontradiktif'] || 0}</p>
-            <p className="mt-1 text-xs text-[#9AA6C0]">Teks vs skor berlawanan</p>
+            <p className="text-xs font-bold text-[#C86D2D]">Sarkasme / Kontradiksi</p>
+            <p className="mt-1 font-mono text-3xl font-bold text-[#4A3423]">{data.pattern_counts['Sarkasme/rating kontradiktif'] || 0}</p>
+            <p className="mt-1 text-xs text-[#7B614C]">Teks vs skor berlawanan</p>
           </div>
         </div>
       )}
@@ -337,13 +337,13 @@ export default function Explorer({ summary }) {
                 return (
                   <article
                     key={r.reviewId}
-                    className="soft-card flex flex-col justify-between !p-5 hover:border-[#D3BC8E]/55 hover:bg-[#1B253E]"
+                    className="soft-card flex flex-col justify-between !p-5 hover:border-[#C86D2D] hover:bg-white"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-bold text-[#F5EFE6]">{r.userName}</p>
-                          <p className="font-mono text-[11px] text-[#9AA6C0]">{fmtDate(r.at)}</p>
+                          <p className="truncate text-sm font-bold text-[#4A3423]">{r.userName}</p>
+                          <p className="font-mono text-[11px] text-[#8C6E54]">{fmtDate(r.at)}</p>
                         </div>
                         <Stars n={r.score} />
                       </div>
@@ -355,16 +355,16 @@ export default function Explorer({ summary }) {
                         )}
                       </div>
 
-                      <p className="mt-3 line-clamp-3 break-words text-xs leading-relaxed text-[#B6C0D6] [overflow-wrap:anywhere]">
+                      <p className="mt-3 line-clamp-3 break-words text-xs leading-relaxed text-[#6E533E] [overflow-wrap:anywhere]">
                         {r.content}
                       </p>
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-[#D3BC8E]/15 pt-3.5 text-xs">
-                      <span className="font-mono text-[11px] text-[#9AA6C0]">{tokCount} token</span>
+                    <div className="mt-5 flex items-center justify-between border-t-2 border-dashed border-[#EAD6BB] pt-3.5 text-xs">
+                      <span className="font-mono text-[11px] text-[#8C6E54]">{tokCount} token</span>
                       <button
                         onClick={() => setSel(r)}
-                        className="font-bold text-[#F0DCAC] hover:text-[#7AE6D0]"
+                        className="font-bold text-[#C86D2D] hover:text-[#117A63]"
                       >
                         Bandingkan Teks →
                       </button>
@@ -374,7 +374,7 @@ export default function Explorer({ summary }) {
               })}
             </div>
           ) : (
-            <div className="overflow-hidden rounded-3xl border border-[#D3BC8E]/25 bg-[#141B2D]/90">
+            <div className="overflow-hidden rounded-3xl border-[2.5px] border-[#C79F79] bg-white">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[820px]">
                   <thead>
@@ -387,20 +387,20 @@ export default function Explorer({ summary }) {
                       <th className="th-clean text-right">Detail</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#D3BC8E]/10">
+                  <tbody className="divide-y divide-[#EFE0CA]">
                     {data.items.map((r) => (
-                      <tr key={r.reviewId} className="hover:bg-[#1B243B]/60">
+                      <tr key={r.reviewId} className="hover:bg-[#FFF8EB]">
                         <td className="td-clean max-w-[150px]">
-                          <p className="truncate font-semibold text-[#F5EFE6]">{r.userName}</p>
-                          <p className="font-mono text-[10px] text-[#9AA6C0]">{fmtDate(r.at)}</p>
+                          <p className="truncate font-bold text-[#4A3423]">{r.userName}</p>
+                          <p className="font-mono text-[10px] text-[#8C6E54]">{fmtDate(r.at)}</p>
                         </td>
                         <td className="td-clean max-w-md">
-                          <p className="line-clamp-2 break-words text-xs text-[#B6C0D6] [overflow-wrap:anywhere]">{r.content}</p>
+                          <p className="line-clamp-2 break-words text-xs text-[#6E533E] [overflow-wrap:anywhere]">{r.content}</p>
                         </td>
                         <td className="td-clean whitespace-nowrap"><Stars n={r.score} /></td>
                         <td className="td-clean whitespace-nowrap"><LabelChip label={r.label || r.actual_label} /></td>
                         {mode === 'errors' && (
-                          <td className="td-clean whitespace-nowrap font-mono text-xs text-[#FCA5A5]">
+                          <td className="td-clean whitespace-nowrap font-mono text-xs font-bold text-[#B93838]">
                             {r.pred_nb} / {r.pred_knn}
                           </td>
                         )}

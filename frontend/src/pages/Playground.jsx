@@ -46,9 +46,9 @@ const STEPS = [
 ]
 
 function Tokens({ text, prev, stepKey }) {
-  if (!text) return <span className="italic text-[#7E8AA6]">(kosong)</span>
+  if (!text) return <span className="italic text-[#A68B73]">(kosong)</span>
   if (stepKey === 'input' || stepKey === 'case_folding') {
-    return <p className="break-words text-xs sm:text-sm leading-relaxed text-[#D8DFEE] [overflow-wrap:anywhere]">{text}</p>
+    return <p className="break-words text-xs sm:text-sm leading-relaxed text-[#4A3423] [overflow-wrap:anywhere]">{text}</p>
   }
   const prevSet = new Set((prev || '').split(/\s+/))
   return (
@@ -61,10 +61,10 @@ function Tokens({ text, prev, stepKey }) {
             key={i}
             className={`inline-block rounded-full px-2.5 py-0.5 font-mono text-xs ${
               neg
-                ? 'bg-[#F87171]/25 font-bold text-[#FCA5A5] ring-1 ring-[#F87171]/45'
+                ? 'bg-[#FFE4E4] font-bold text-[#B93838] ring-1 ring-[#F5A3A3]'
                 : changed
-                  ? 'bg-[#D3BC8E]/20 font-semibold text-[#F0DCAC] ring-1 ring-[#D3BC8E]/35'
-                  : 'bg-[#182136] text-[#B6C0D6]'
+                  ? 'bg-[#FFF3C2] font-bold text-[#8C562B] ring-1 ring-[#E3BE5B]'
+                  : 'bg-[#FFF8EB] text-[#5A402C]'
             }`}
           >
             {w}
@@ -85,45 +85,45 @@ function ResultCard({ title, tag, r, note, mint, avatar }) {
             <img
               src={assetUrl(avatar)}
               alt={title}
-              className="h-12 w-12 shrink-0 rounded-2xl border border-[#D3BC8E]/45 object-cover shadow-md"
+              className="h-12 w-12 shrink-0 rounded-2xl border-2 border-[#E3BE5B] bg-white object-cover shadow-xs"
             />
           )}
           <div>
             <span className={tag === 'NB' ? 'chip-pos' : 'chip-amber'}>
-              {tag === 'NB' ? 'ANEMO · Model Utama (MNB)' : 'ELECTRO · Pembanding (KNN)'}
+              {tag === 'NB' ? 'AETHER · Model Utama (MNB)' : 'LUMINE · Pembanding (KNN)'}
             </span>
-            <h3 className="font-genshin mt-1.5 text-base font-bold text-[#F5EFE6] sm:text-lg">{title}</h3>
+            <h3 className="font-genshin mt-1.5 text-lg font-bold text-[#4A3423]">{title}</h3>
           </div>
         </div>
-        <span className="font-mono text-xs text-[#9AA6C0]">{num(r.inference_ms, 2)} ms</span>
+        <span className="font-mono text-xs text-[#7B614C]">{num(r.inference_ms, 2)} ms</span>
       </div>
 
-      <div className="mt-5 flex items-baseline justify-between rounded-2xl border border-[#D3BC8E]/20 bg-[#0E1526]/90 px-5 py-4">
+      <div className="mt-5 flex items-baseline justify-between rounded-2xl border-2 border-[#E8D2B5] bg-white px-5 py-4">
         <div>
-          <p className="text-[11px] text-[#9AA6C0]">Tingkat Keyakinan</p>
-          <p className="mt-0.5 font-mono text-3xl font-bold text-[#F5EFE6]">{num(conf, 1)}%</p>
+          <p className="text-[11px] font-bold text-[#8C6E54]">Tingkat Keyakinan</p>
+          <p className="mt-0.5 font-mono text-3xl font-bold text-[#4A3423]">{num(conf, 1)}%</p>
         </div>
         <LabelChip label={r.label} />
       </div>
 
       <div className="mt-4 space-y-3 text-xs">
         {[
-          ['Probabilitas Positif', r.prob_positif, 'bg-[#4CC9B0]'],
-          ['Probabilitas Negatif', r.prob_negatif, 'bg-[#F87171]'],
+          ['Probabilitas Positif', r.prob_positif, 'bg-[#26A68A]'],
+          ['Probabilitas Negatif', r.prob_negatif, 'bg-[#E05D5D]'],
         ].map(([lab, val, bar]) => (
           <div key={lab}>
-            <div className="flex justify-between font-semibold">
-              <span className="text-[#B6C0D6]">{lab}</span>
-              <span className="font-mono text-[#F5EFE6]">{num(val * 100, 2)}%</span>
+            <div className="flex justify-between font-bold">
+              <span className="text-[#5A402C]">{lab}</span>
+              <span className="font-mono text-[#4A3423]">{num(val * 100, 2)}%</span>
             </div>
-            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#0B101D]">
+            <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-white ring-1 ring-[#E6CEAE]">
               <div className={`h-full rounded-full ${bar}`} style={{ width: `${val * 100}%` }} />
             </div>
           </div>
         ))}
       </div>
 
-      <p className="mt-4 text-xs leading-relaxed text-[#9AA6C0]">{note}</p>
+      <p className="mt-4 text-xs leading-relaxed text-[#6E533E]">{note}</p>
     </div>
   )
 }
@@ -173,13 +173,13 @@ export default function Playground() {
   return (
     <div className="space-y-8">
       <PageHero
-        badge="Celestia Domain · Live Sentiment Playground"
+        badge="HoYoFEST Live Playground"
         title="Uji Coba Model Secara Langsung"
         desc="Pilih skenario contoh atau ketik ulasan pemain Genshin Impact untuk mengamati tahapan preprocessing real-time dan membandingkan prediksi Naive Bayes vs KNN."
         character={{
           img: 'images/char-guide.jpg',
-          name: 'Celestial Guide',
-          element: 'CELESTIA · LIVE AI',
+          name: 'Paimon · Guide',
+          element: 'SKY · LIVE AI',
           role: 'Inferensi 100% di Browser',
         }}
       />
@@ -197,18 +197,18 @@ export default function Playground() {
                   setRes(null)
                   setErr(null)
                 }}
-                className={`rounded-2xl border p-4 text-left transition-all ${
+                className={`rounded-2xl border-2 p-4 text-left transition-all ${
                   on
-                    ? 'mint-card-glow border-[#D3BC8E]'
-                    : 'border-[#D3BC8E]/15 bg-[#0F1627] hover:border-[#D3BC8E]/45'
+                    ? 'mint-card-glow border-[#26A68A]'
+                    : 'border-[#E8D2B5] bg-[#FFF8EB] hover:border-[#C79F79]'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-bold uppercase text-[#7AE6D0]">{s.tag}</span>
-                  {on && <span className="font-mono text-[10px] font-bold text-[#F0DCAC]">✓ Aktif</span>}
+                  <span className="font-mono text-[10px] font-bold uppercase text-[#117A63]">{s.tag}</span>
+                  {on && <span className="font-mono text-[10px] font-bold text-[#C86D2D]">✓ Aktif</span>}
                 </div>
-                <p className="mt-1.5 text-xs font-bold text-[#F5EFE6]">{s.title}</p>
-                <p className="mt-1 text-[11px] leading-snug text-[#9AA6C0]">{s.desc}</p>
+                <p className="mt-1.5 text-xs font-bold text-[#4A3423]">{s.title}</p>
+                <p className="mt-1 text-[11px] leading-snug text-[#7B614C]">{s.desc}</p>
               </button>
             )
           })}
@@ -226,7 +226,7 @@ export default function Playground() {
         />
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <span className="font-mono text-xs text-[#9AA6C0]">
+          <span className="font-mono text-xs text-[#8C6E54]">
             {wordCount} kata · Ctrl/⌘ + Enter
           </span>
           <div className="flex flex-wrap gap-2">
@@ -261,7 +261,7 @@ export default function Playground() {
 
       {batchRes && (
         <Card title="Hasil Uji Serentak 4 Skenario (In-Browser)" subtitle="Perbandingan keputusan langsung Naive Bayes vs KNN pada seluruh skenario contoh">
-          <div className="overflow-hidden rounded-2xl border border-[#D3BC8E]/20">
+          <div className="overflow-hidden rounded-2xl border-2 border-[#E5CEB0]">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px]">
                 <thead>
@@ -273,7 +273,7 @@ export default function Playground() {
                     <th className="th-clean text-right">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#D3BC8E]/10">
+                <tbody className="divide-y divide-[#EFE0CA] bg-white">
                   {batchRes.map((b) => {
                     const nb = b.result.naive_bayes
                     const knn = b.result.knn
@@ -281,15 +281,15 @@ export default function Playground() {
                       .split(/\s+/)
                       .filter((w) => w.startsWith('neg_'))
                     return (
-                      <tr key={b.id} className="hover:bg-[#1B243B]/60">
+                      <tr key={b.id} className="hover:bg-[#FFF8EB]">
                         <td className="td-clean">
-                          <p className="font-bold text-[#F5EFE6]">{b.title}</p>
-                          <p className="line-clamp-1 max-w-xs text-[11px] text-[#9AA6C0]">{b.text}</p>
+                          <p className="font-bold text-[#4A3423]">{b.title}</p>
+                          <p className="line-clamp-1 max-w-xs text-[11px] text-[#7B614C]">{b.text}</p>
                         </td>
                         <td className="td-clean">
                           <div className="flex items-center gap-2">
                             <LabelChip label={nb.label} />
-                            <span className="font-mono text-xs text-[#9AA6C0]">
+                            <span className="font-mono text-xs text-[#7B614C]">
                               {num(Math.max(nb.prob_positif, nb.prob_negatif) * 100, 1)}%
                             </span>
                           </div>
@@ -297,12 +297,12 @@ export default function Playground() {
                         <td className="td-clean">
                           <div className="flex items-center gap-2">
                             <LabelChip label={knn.label} />
-                            <span className="font-mono text-xs text-[#9AA6C0]">
+                            <span className="font-mono text-xs text-[#7B614C]">
                               {num(Math.max(knn.prob_positif, knn.prob_negatif) * 100, 1)}%
                             </span>
                           </div>
                         </td>
-                        <td className="td-clean font-mono text-xs text-[#FCA5A5]">
+                        <td className="td-clean font-mono text-xs font-bold text-[#B93838]">
                           {negs.length ? negs.join(', ') : '—'}
                         </td>
                         <td className="td-clean text-right">
@@ -322,13 +322,13 @@ export default function Playground() {
 
       {res && (
         <div className="space-y-8 fade-up">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D3BC8E]/25 bg-[#141B2D] px-6 py-4 text-xs">
-            <span className="font-bold text-[#F5EFE6]">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#E3BE5B] bg-[#FFF4C8] px-6 py-4 text-xs">
+            <span className="font-bold text-[#5B381B]">
               {res.agree ? '✦ Kedua model sepakat memberikan prediksi yang sama.' : '✦ Kedua model berbeda pendapat — merujuk uji McNemar (p < 0,001), prediksi Naive Bayes lebih andal.'}
             </span>
             <div className="flex items-center gap-2">
-              <span className="text-[#9AA6C0]">NB:</span> <LabelChip label={res.naive_bayes.label} />
-              <span className="text-[#9AA6C0]">KNN:</span> <LabelChip label={res.knn.label} />
+              <span className="text-[#7A4B1B]">NB:</span> <LabelChip label={res.naive_bayes.label} />
+              <span className="text-[#7A4B1B]">KNN:</span> <LabelChip label={res.knn.label} />
             </div>
           </div>
 
@@ -350,8 +350,8 @@ export default function Playground() {
             />
           </div>
 
-          <Card title="Visualisasi Pipeline Preprocessing (Tahap 1–7)" subtitle="Emas = token berubah · Merah = token negasi (neg_<kata>)">
-            <div className="overflow-hidden rounded-2xl border border-[#D3BC8E]/20">
+          <Card title="Visualisasi Pipeline Preprocessing (Tahap 1–7)" subtitle="Kuning = token berubah · Merah = token negasi (neg_<kata>)">
+            <div className="overflow-hidden rounded-2xl border-2 border-[#E5CEB0]">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[600px]">
                   <thead>
@@ -360,12 +360,12 @@ export default function Playground() {
                       <th className="th-clean">Hasil Transformasi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#D3BC8E]/10">
+                  <tbody className="divide-y divide-[#EFE0CA] bg-white">
                     {STEPS.map(([k, title, desc], i) => (
                       <tr key={k}>
                         <td className="td-clean align-top">
-                          <p className="font-bold text-[#F5EFE6]">{title}</p>
-                          <p className="text-[11px] text-[#9AA6C0]">{desc}</p>
+                          <p className="font-bold text-[#4A3423]">{title}</p>
+                          <p className="text-[11px] text-[#7B614C]">{desc}</p>
                         </td>
                         <td className="td-clean align-top">
                           <Tokens text={pp[k]} prev={i > 1 ? pp[STEPS[i - 1][0]] : ''} stepKey={k} />

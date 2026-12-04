@@ -1,39 +1,39 @@
 import { createContext } from 'react'
 import { Loader2, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react'
 
-export const ThemeCtx = createContext({ dark: true })
+export const ThemeCtx = createContext({ dark: false })
 
 export const assetUrl = (path) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
 
 export const useChartTheme = () => ({
-  dark: true,
-  nb: '#4CC9B0',
-  ink: '#F5EFE6',
-  knn: '#A78BFA',
-  gold: '#D3BC8E',
-  pos: '#4CC9B0',
-  neg: '#F87171',
-  grid: 'rgba(211, 188, 142, 0.12)',
-  axis: '#9AA6C0',
-  label: '#F5EFE6',
+  dark: false,
+  nb: '#26A68A',
+  ink: '#4A3423',
+  knn: '#7C6CE6',
+  gold: '#E3B642',
+  pos: '#26A68A',
+  neg: '#E05D5D',
+  grid: '#EFE0CA',
+  axis: '#7B614C',
+  label: '#4A3423',
   tooltip: {
     wrapperStyle: { zIndex: 40, outline: 'none' },
     contentStyle: {
-      background: '#0E1424',
-      border: '1px solid rgba(211, 188, 142, 0.4)',
+      background: '#FFFDF8',
+      border: '2px solid #C79F79',
       borderRadius: 14,
       fontSize: 12,
       padding: '9px 13px',
-      boxShadow: '0 14px 32px rgba(0, 0, 0, 0.65)',
-      color: '#F5EFE6',
+      boxShadow: '0 10px 24px rgba(107, 68, 38, 0.16)',
+      color: '#4A3423',
     },
-    labelStyle: { fontWeight: 700, marginBottom: 4, color: '#F0DCAC' },
-    itemStyle: { padding: '1px 0', color: '#F5EFE6' },
-    cursor: { fill: 'rgba(211, 188, 142, 0.08)' },
+    labelStyle: { fontWeight: 700, marginBottom: 4, color: '#C86D2D' },
+    itemStyle: { padding: '1px 0', color: '#4A3423' },
+    cursor: { fill: 'rgba(236, 196, 78, 0.14)' },
   },
 })
 
-export function VisionStar({ className = 'h-4 w-4 text-[#D3BC8E]' }) {
+export function VisionStar({ className = 'h-4 w-4 text-[#E3A930]' }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
       <path d="M12 1.5L14.4 9.6L22.5 12L14.4 14.4L12 22.5L9.6 14.4L1.5 12L9.6 9.6L12 1.5Z" />
@@ -43,22 +43,21 @@ export function VisionStar({ className = 'h-4 w-4 text-[#D3BC8E]' }) {
 
 export function PageHero({ badge, title, desc, right, character }) {
   return (
-    <div className="hero-aurora fade-up relative mb-8 overflow-hidden rounded-[32px] px-6 py-9 sm:px-10 sm:py-11">
-      {/* Subtle Genshin corner starlight watermark */}
-      <VisionStar className="pointer-events-none absolute -right-6 -top-6 h-32 w-32 text-[#D3BC8E]/[0.07]" />
+    <div className="hero-aurora fade-up relative mb-8 overflow-hidden rounded-[32px] px-6 py-8 sm:px-10 sm:py-10">
+      <VisionStar className="pointer-events-none absolute -right-4 -top-4 h-24 w-24 text-[#F3D26B]/30" />
       <div className="relative flex flex-col justify-between gap-6 md:flex-row md:items-center">
         <div className="max-w-2xl">
           {badge && (
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#D3BC8E]/40 bg-[#0B101D]/75 px-3.5 py-1 text-xs font-semibold text-[#F0DCAC] shadow-sm">
-              <VisionStar className="h-3 w-3 text-[#D3BC8E]" />
+            <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#E3BE5B] bg-[#FFF4C8] px-3.5 py-1 text-xs font-bold text-[#7A4B1B]">
+              <VisionStar className="h-3 w-3 text-[#D68B22]" />
               {badge}
             </span>
           )}
-          <h1 className="font-genshin mt-4 text-2xl font-bold tracking-wide text-[#F5EFE6] sm:text-4xl">
+          <h1 className="font-genshin mt-3.5 text-2xl font-bold tracking-tight text-[#C86D2D] sm:text-4xl">
             {title}
           </h1>
           {desc && (
-            <p className="mt-3 text-sm leading-relaxed text-[#B6C0D6] sm:text-[15px]">
+            <p className="mt-2.5 text-sm leading-relaxed text-[#6E533E] sm:text-[15px]">
               {desc}
             </p>
           )}
@@ -66,19 +65,19 @@ export function PageHero({ badge, title, desc, right, character }) {
         </div>
 
         {character && (
-          <div className="flex shrink-0 items-center gap-4 rounded-3xl border border-[#D3BC8E]/30 bg-[#0B101D]/75 p-3 pr-5 backdrop-blur-md">
+          <div className="flex shrink-0 items-center gap-4 rounded-3xl border-2 border-[#D4B08A] bg-white/90 p-3 pr-5 shadow-md">
             <img
               src={assetUrl(character.img)}
               alt={character.name}
-              className="h-20 w-20 rounded-2xl border border-[#D3BC8E]/40 object-cover shadow-lg sm:h-24 sm:w-24"
+              className="h-20 w-20 rounded-2xl border-2 border-[#E7C673] object-cover sm:h-24 sm:w-24"
             />
             <div>
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#D3BC8E]">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#C86D2D]">
                 {character.element}
               </p>
-              <p className="font-genshin text-sm font-bold text-[#F5EFE6] sm:text-base">{character.name}</p>
-              <p className="mt-0.5 text-[11px] text-[#9AA6C0]">{character.role}</p>
-              <p className="mt-1 text-xs tracking-widest text-[#F0DCAC]">★★★★★</p>
+              <p className="font-genshin text-base font-bold text-[#4A3423]">{character.name}</p>
+              <p className="mt-0.5 text-[11px] font-medium text-[#7B614C]">{character.role}</p>
+              <p className="mt-1 text-xs tracking-widest text-[#E5A726]">★★★★★</p>
             </div>
           </div>
         )}
@@ -94,12 +93,12 @@ export function Card({ title, subtitle, right, children, className = '' }) {
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             {title && (
-              <h3 className="flex items-center gap-2 text-base font-bold tracking-tight text-[#F5EFE6] sm:text-lg">
-                <VisionStar className="h-3.5 w-3.5 shrink-0 text-[#D3BC8E]" />
+              <h3 className="font-genshin flex items-center gap-2 text-lg font-bold tracking-tight text-[#C86D2D] sm:text-xl">
+                <VisionStar className="h-4 w-4 shrink-0 text-[#E5A726]" />
                 <span>{title}</span>
               </h3>
             )}
-            {subtitle && <p className="mt-0.5 text-xs text-[#9AA6C0]">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 text-xs text-[#7B614C]">{subtitle}</p>}
           </div>
           {right && <div className="shrink-0">{right}</div>}
         </div>
@@ -112,14 +111,14 @@ export function Card({ title, subtitle, right, children, className = '' }) {
 export const LabelChip = ({ label }) =>
   label === 'positif' ? <span className="chip-pos">✦ Positif</span> : <span className="chip-neg">✦ Negatif</span>
 
-export const Loading = ({ text = 'Memuat arsip Teyvat…' }) => (
-  <div className="flex items-center justify-center gap-2 py-24 text-sm font-medium text-[#D3BC8E]">
-    <Loader2 className="animate-spin text-[#D3BC8E]" size={18} /> {text}
+export const Loading = ({ text = 'Memuat papan petualangan Teyvat…' }) => (
+  <div className="flex items-center justify-center gap-2 py-24 text-sm font-bold text-[#8C562B]">
+    <Loader2 className="animate-spin text-[#C86D2D]" size={18} /> {text}
   </div>
 )
 
 export const ErrorBox = ({ msg, onRetry }) => (
-  <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#F87171]/40 bg-[#F87171]/10 px-4 py-3 text-xs text-[#FCA5A5]">
+  <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-[#F5A3A3] bg-[#FFF0F0] px-4 py-3 text-xs font-medium text-[#B93838]">
     <AlertCircle size={16} className="shrink-0" />
     <span className="min-w-[200px] flex-1">{msg}</span>
     {onRetry && (
@@ -132,17 +131,17 @@ export const ErrorBox = ({ msg, onRetry }) => (
 
 export function Stars({ n }) {
   return (
-    <span className="font-mono text-xs font-semibold tabular-nums text-[#F0DCAC]">
-      {n}.0 <span className="text-[#E7C873]">★</span>
+    <span className="font-mono text-xs font-bold tabular-nums text-[#7A4B1B]">
+      {n}.0 <span className="text-[#E5A726]">★</span>
     </span>
   )
 }
 
 export function Pager({ page, totalPages, total, onPage }) {
   return (
-    <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t border-[#D3BC8E]/20 pt-5 text-xs sm:flex-row">
-      <span className="text-[#9AA6C0] tabular-nums">
-        Halaman <b className="text-[#F5EFE6]">{page}</b> dari {totalPages} · {total.toLocaleString('id-ID')} ulasan
+    <div className="mt-8 flex flex-col items-center justify-between gap-3 border-t-2 border-[#E6CEAE] pt-5 text-xs sm:flex-row">
+      <span className="text-[#7B614C] tabular-nums">
+        Halaman <b className="text-[#4A3423]">{page}</b> dari {totalPages} · {total.toLocaleString('id-ID')} ulasan
       </span>
       <div className="flex items-center gap-2">
         <button className="btn-white !px-3.5 !py-1.5 text-xs" disabled={page <= 1} onClick={() => onPage(page - 1)}>

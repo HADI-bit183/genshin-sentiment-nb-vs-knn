@@ -37,26 +37,26 @@ function AuthorsModal({ open, onClose, summary }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#4A3423]/45 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="fade-up w-full max-w-xl overflow-hidden rounded-[28px] border border-[#D3BC8E]/35 bg-[#12192B] shadow-2xl"
+        className="fade-up w-full max-w-xl overflow-hidden rounded-[28px] border-[3px] border-[#B58863] bg-[#FFFDF8] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="hero-aurora flex items-start justify-between gap-3 border-b border-[#D3BC8E]/25 px-7 py-6">
+        <div className="flex items-start justify-between gap-3 border-b-2 border-[#E6CEAE] bg-gradient-to-r from-[#E4F8FD] via-[#FFF8E4] to-[#E8FBE8] px-7 py-6">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D3BC8E]/40 bg-[#0B101D]/80 px-3 py-1 text-[11px] font-semibold text-[#F0DCAC]">
-              <VisionStar className="h-3 w-3 text-[#D3BC8E]" />
-              Party Peneliti · Universitas Teknokrat Indonesia
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E3BE5B] bg-[#FFF4C8] px-3 py-1 text-[11px] font-bold text-[#7A4B1B]">
+              <VisionStar className="h-3 w-3 text-[#D68B22]" />
+              Tim Peneliti · Universitas Teknokrat Indonesia
             </span>
-            <h3 className="font-genshin mt-3 text-lg font-bold leading-snug text-[#F5EFE6]">
+            <h3 className="font-genshin mt-3 text-lg font-bold leading-snug text-[#C86D2D]">
               {P.meta.title}
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#D3BC8E]/30 bg-[#0B101D]/80 text-[#F5EFE6] hover:border-[#D3BC8E]"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-[#D4B08A] bg-white text-[#6B4426] hover:bg-[#FFF5E0]"
             aria-label="Tutup"
           >
             <X size={15} />
@@ -68,22 +68,22 @@ function AuthorsModal({ open, onClose, summary }) {
             {P.meta.authors.map((a, idx) => (
               <div
                 key={a}
-                className="flex items-center gap-3 rounded-2xl border border-[#D3BC8E]/20 bg-[#182136] p-3.5"
+                className="flex items-center gap-3 rounded-2xl border-2 border-[#E8D2B5] bg-[#FFF8EB] p-3.5"
               >
                 <img
                   src={assetUrl(AUTHOR_AVATARS[idx % AUTHOR_AVATARS.length])}
                   alt={a}
-                  className="h-10 w-10 shrink-0 rounded-full border border-[#D3BC8E]/50 object-cover"
+                  className="h-11 w-11 shrink-0 rounded-full border-2 border-[#E3BE5B] object-cover"
                 />
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-bold text-[#F5EFE6]">{a}</p>
-                  <p className="text-[11px] text-[#9AA6C0]">S1 Informatika · FTIK</p>
+                  <p className="truncate text-xs font-bold text-[#4A3423]">{a}</p>
+                  <p className="text-[11px] text-[#7B614C]">S1 Informatika · FTIK</p>
                 </div>
               </div>
             ))}
           </div>
-          <p className="rounded-2xl border border-[#D3BC8E]/20 bg-[#0F1627] p-4 text-xs leading-relaxed text-[#B6C0D6]">
-            <b className="text-[#F0DCAC]">Afiliasi:</b> {P.meta.institution}
+          <p className="rounded-2xl border-2 border-[#E8D2B5] bg-[#FFF8EB] p-4 text-xs leading-relaxed text-[#6E533E]">
+            <b className="text-[#C86D2D]">Afiliasi:</b> {P.meta.institution}
           </p>
         </div>
       </div>
@@ -119,20 +119,20 @@ export default function App() {
   const Page = current.el
 
   return (
-    <ThemeCtx.Provider value={{ dark: true }}>
-      <div className="flex min-h-screen flex-col text-[#F5EFE6]">
-        {/* Official Genshin-Style Starry Gold Top Navbar */}
-        <header className="sticky top-0 z-40 border-b border-[#D3BC8E]/25 bg-[#0B101D]/85 backdrop-blur-md">
+    <ThemeCtx.Provider value={{ dark: false }}>
+      <div className="flex min-h-screen flex-col text-[#4A3423]">
+        {/* Bright Sunny HoYoFEST Top Navbar */}
+        <header className="sticky top-0 z-40 border-b-2 border-[#E2C6A5] bg-[#FFFDF8]/90 backdrop-blur-md">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <button
               onClick={() => go('overview')}
               className="flex shrink-0 items-center gap-2.5 text-left"
             >
-              <span className="grid h-8 w-8 place-items-center rounded-full border border-[#D3BC8E]/50 bg-[#182136] text-[#F0DCAC] shadow-[0_0_16px_rgba(211,188,142,0.28)]">
+              <span className="grid h-9 w-9 place-items-center rounded-2xl border-2 border-[#D9A73E] bg-[#FFF3C2] text-[#D68B22] shadow-xs">
                 <VisionStar className="h-4 w-4" />
               </span>
-              <span className="font-genshin text-base font-bold tracking-widest text-[#F5EFE6] sm:text-lg">
-                GENSHIN<span className="text-[#D3BC8E]">.ML</span>
+              <span className="font-genshin text-lg font-bold tracking-tight text-[#C86D2D]">
+                GENSHIN<span className="text-[#28A98E]">FEST</span>
               </span>
             </button>
 
@@ -143,10 +143,10 @@ export default function App() {
                   <button
                     key={n.id}
                     onClick={() => go(n.id)}
-                    className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-[13px] ${
+                    className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition-all sm:text-[13px] ${
                       active
-                        ? 'border border-[#D3BC8E]/55 bg-[#D3BC8E]/15 text-[#F0DCAC] shadow-[0_0_14px_rgba(211,188,142,0.18)]'
-                        : 'text-[#9AA6C0] hover:text-[#F5EFE6]'
+                        ? 'border-2 border-[#E3BE5B] bg-[#FFF2BE] text-[#6B4426] shadow-xs'
+                        : 'text-[#7B614C] hover:bg-[#FFF5E0] hover:text-[#C86D2D]'
                     }`}
                   >
                     {n.label}
@@ -187,21 +187,21 @@ export default function App() {
           )}
         </main>
 
-        {/* Teyvat Celestial Footer */}
-        <footer className="mt-20 border-t border-[#D3BC8E]/20 bg-[#090D18]/95 py-10">
+        {/* Bright Sunny HoYoFEST Footer */}
+        <footer className="mt-20 border-t-2 border-[#E2C6A5] bg-[#FFF8EB] py-10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
               <div className="flex items-start gap-3.5">
                 <img
                   src={assetUrl('images/char-guide.jpg')}
-                  alt="Teyvat Guide"
-                  className="h-12 w-12 shrink-0 rounded-2xl border border-[#D3BC8E]/40 object-cover"
+                  alt="Chibi Guide"
+                  className="h-12 w-12 shrink-0 rounded-2xl border-2 border-[#E3BE5B] object-cover"
                 />
                 <div>
-                  <p className="font-genshin flex items-center gap-2 text-base font-bold tracking-widest text-[#F5EFE6]">
-                    GENSHIN<span className="text-[#D3BC8E]">.ML</span>
+                  <p className="font-genshin text-base font-bold text-[#C86D2D]">
+                    GENSHIN<span className="text-[#28A98E]">FEST</span> · Sentimen Analytics
                   </p>
-                  <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#9AA6C0]">
+                  <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#7B614C]">
                     Analisis Komparasi Algoritma Naive Bayes dan KNN pada Sentimen Pemain Game Genshin Impact — Hadi Priono, Muhammad Ba&apos;asith Zaurdhan, Ukhvi Khilwa Salma, Noni Fifit Wardani.
                   </p>
                 </div>

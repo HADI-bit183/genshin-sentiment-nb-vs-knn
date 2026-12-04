@@ -6,95 +6,92 @@
   html {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
-    color-scheme: dark;
+    color-scheme: light;
   }
   body {
-    background-color: #0B101D;
+    background-color: #EFFAFC;
     background-image:
-      radial-gradient(ellipse 75% 45% at 18% 0%, rgba(76, 201, 176, 0.12) 0%, transparent 60%),
-      radial-gradient(ellipse 65% 45% at 85% 6%, rgba(167, 139, 250, 0.12) 0%, transparent 60%),
-      radial-gradient(ellipse 55% 40% at 50% 100%, rgba(211, 188, 142, 0.08) 0%, transparent 65%);
+      radial-gradient(ellipse 80% 45% at 15% 0%, rgba(134, 230, 248, 0.55) 0%, transparent 60%),
+      radial-gradient(ellipse 70% 40% at 88% 4%, rgba(169, 232, 168, 0.35) 0%, transparent 58%),
+      radial-gradient(ellipse 65% 45% at 50% 100%, rgba(246, 224, 152, 0.35) 0%, transparent 65%);
     background-attachment: fixed;
-    @apply text-[#F5EFE6] antialiased selection:bg-[#D3BC8E]/30 selection:text-[#F0DCAC];
+    @apply text-[#4A3423] antialiased selection:bg-[#F7E08B] selection:text-[#4A3423];
   }
 }
 
 .font-genshin {
-  font-family: 'Cinzel', Georgia, serif;
+  font-family: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
-/* Celestial Starlight & Gold Banner Surface */
+/* Bright HoYoFEST Sketchbook & Sunny Sky Banner */
 .hero-aurora {
   background:
-    radial-gradient(ellipse 65% 60% at 15% 18%, rgba(76, 201, 176, 0.22) 0%, transparent 65%),
-    radial-gradient(ellipse 60% 60% at 88% 22%, rgba(167, 139, 250, 0.2) 0%, transparent 65%),
-    linear-gradient(135deg, #121A2E 0%, #0E1526 55%, #171E34 100%);
-  border: 1px solid rgba(211, 188, 142, 0.28);
-  box-shadow: 0 20px 55px -24px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(240, 220, 172, 0.16);
+    radial-gradient(ellipse 65% 60% at 12% 10%, rgba(138, 228, 248, 0.52) 0%, transparent 62%),
+    radial-gradient(ellipse 55% 55% at 90% 15%, rgba(249, 224, 134, 0.45) 0%, transparent 62%),
+    linear-gradient(180deg, #FFFDF8 0%, #FFF7E6 100%);
+  border: 3px solid #B58863;
+  box-shadow: 0 12px 0 -4px #E2C6A5, 0 20px 38px -18px rgba(107, 68, 38, 0.28);
 }
 
 .mint-card-glow {
-  background:
-    radial-gradient(circle at 85% 15%, rgba(76, 201, 176, 0.22), transparent 55%),
-    linear-gradient(160deg, #132A2E 0%, #131F32 62%, #151C2E 100%);
-  border: 1px solid rgba(76, 201, 176, 0.36);
-  box-shadow: 0 12px 32px -16px rgba(76, 201, 176, 0.28), inset 0 1px 0 rgba(167, 243, 208, 0.16);
+  background: linear-gradient(180deg, #F0FDF8 0%, #DDF8EE 100%);
+  border: 2px solid #5CC9A9;
+  box-shadow: 0 6px 0 -2px rgba(92, 201, 169, 0.25);
 }
 
 .electro-card-glow {
-  background:
-    radial-gradient(circle at 85% 15%, rgba(167, 139, 250, 0.22), transparent 55%),
-    linear-gradient(160deg, #1D1836 0%, #151A30 62%, #141B2D 100%);
-  border: 1px solid rgba(167, 139, 250, 0.36);
-  box-shadow: 0 12px 32px -16px rgba(167, 139, 250, 0.28), inset 0 1px 0 rgba(221, 214, 254, 0.15);
+  background: linear-gradient(180deg, #F5F3FF 0%, #EAE4FF 100%);
+  border: 2px solid #A798F2;
+  box-shadow: 0 6px 0 -2px rgba(167, 152, 242, 0.25);
 }
 
-.gold-divider {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(211, 188, 142, 0.45), transparent);
+.fest-paper-board {
+  background: #FFFBF2;
+  border: 3px solid #B58863;
+  box-shadow: 0 10px 0 -4px #E4C9A8, 0 16px 32px -18px rgba(107, 68, 38, 0.22);
 }
 
 @layer components {
   .soft-card {
-    @apply rounded-3xl border border-[#D3BC8E]/20 bg-[#182136]/85 p-6 sm:p-7 transition-all shadow-[0_10px_30px_-16px_rgba(0,0,0,0.7)];
+    @apply rounded-3xl border-2 border-[#E5CEB0] bg-[#FFF8EB] p-6 sm:p-7 transition-all shadow-[0_6px_0_-2px_rgba(181,136,99,0.16)];
   }
   .white-card {
-    @apply rounded-3xl border border-[#D3BC8E]/25 bg-[#141B2D]/90 p-6 sm:p-7 backdrop-blur-md shadow-[0_14px_40px_-18px_rgba(0,0,0,0.75)];
+    @apply rounded-3xl border-[2.5px] border-[#C79F79] bg-[#FFFDF8] p-6 sm:p-7 shadow-[0_8px_0_-3px_#E6CEAE,0_14px_28px_-16px_rgba(107,68,38,0.18)];
   }
   .btn-pill {
-    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-bold transition-all disabled:cursor-not-allowed disabled:opacity-45;
   }
-  /* Genshin Signature Gold Action Button */
+  /* HoYoFEST Warm Honey-Gold Action Button */
   .btn-ink {
-    @apply btn-pill bg-gradient-to-b from-[#ECE0C4] via-[#D9C292] to-[#C2A265] text-[#141923] shadow-[0_6px_20px_-6px_rgba(211,188,142,0.55)] ring-1 ring-inset ring-[#FFF7E2]/60 hover:brightness-105 active:scale-[0.99];
+    @apply btn-pill border-2 border-[#B9862A] bg-gradient-to-b from-[#FCE489] to-[#ECC44E] text-[#5B381B] shadow-[0_4px_0_#C99635] hover:brightness-105 active:translate-y-0.5 active:shadow-none;
   }
-  /* Genshin Signature Dark Translucent Gold-Bordered Button */
+  /* HoYoFEST Cream Wood-Bordered Secondary Button */
   .btn-white {
-    @apply btn-pill border border-[#D3BC8E]/35 bg-[#1B243B]/90 text-[#F5EFE6] hover:border-[#D3BC8E]/80 hover:bg-[#232F4C];
+    @apply btn-pill border-2 border-[#C79F79] bg-[#FFFDF8] text-[#5B381B] shadow-[0_3px_0_#E6CEAE] hover:bg-[#FFF5E0] active:translate-y-0.5 active:shadow-none;
   }
   .chip {
-    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold;
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-0.5 text-[11px] font-bold;
   }
   .chip-pos {
-    @apply chip bg-[#4CC9B0]/15 text-[#7AE6D0] ring-1 ring-inset ring-[#4CC9B0]/40;
+    @apply chip bg-[#DCF8EE] text-[#117A63] ring-1 ring-inset ring-[#7AD6BA];
   }
   .chip-neg {
-    @apply chip bg-[#F87171]/15 text-[#FCA5A5] ring-1 ring-inset ring-[#F87171]/40;
+    @apply chip bg-[#FFE4E4] text-[#B93838] ring-1 ring-inset ring-[#F5A3A3];
   }
   .chip-ink {
-    @apply chip bg-[#D3BC8E]/20 text-[#F0DCAC] ring-1 ring-inset ring-[#D3BC8E]/45;
+    @apply chip bg-[#FCE79B] text-[#6B4426] ring-1 ring-inset ring-[#DEB64E];
   }
   .chip-amber {
-    @apply chip bg-[#A78BFA]/15 text-[#DDD6FE] ring-1 ring-inset ring-[#A78BFA]/40;
+    @apply chip bg-[#ECE8FF] text-[#5B47C7] ring-1 ring-inset ring-[#BEB3F5];
   }
   .input-soft {
-    @apply w-full rounded-2xl border border-[#D3BC8E]/25 bg-[#0F1627] px-4 py-2.5 text-xs sm:text-sm text-[#F5EFE6] outline-none transition placeholder:text-[#7E8AA6] focus:border-[#D3BC8E] focus:bg-[#131C31];
+    @apply w-full rounded-2xl border-2 border-[#DEC4A3] bg-white px-4 py-2.5 text-xs sm:text-sm text-[#4A3423] outline-none transition placeholder:text-[#A68B73] focus:border-[#C86D2D] focus:bg-[#FFFDF8];
   }
   .th-clean {
-    @apply whitespace-nowrap border-b border-[#D3BC8E]/20 bg-[#0F1627]/95 px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[#D3BC8E];
+    @apply whitespace-nowrap border-b-2 border-[#E6CEAE] bg-[#FFF4DE] px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-[#8C562B];
   }
   .td-clean {
-    @apply px-4 py-3.5 align-middle text-[13px] tabular-nums text-[#D8DFEE];
+    @apply px-4 py-3.5 align-middle text-[13px] tabular-nums text-[#5A402C];
   }
 }
 
@@ -121,12 +118,4 @@
 }
 .fade-up {
   animation: fadeUp 0.28s ease-out both;
-}
-
-@keyframes floatSlow {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-5px); }
-}
-.float-slow {
-  animation: floatSlow 4.5s ease-in-out infinite;
 }
