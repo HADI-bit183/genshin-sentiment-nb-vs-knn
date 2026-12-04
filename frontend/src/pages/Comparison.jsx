@@ -3,6 +3,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, LabelList,
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar,
 } from 'recharts'
+import { Download } from 'lucide-react'
 import { PageHero, Card, useChartTheme } from '../components/ui'
 import { num, pct } from '../lib/format'
 
@@ -94,6 +95,7 @@ export default function Comparison({ summary }) {
   const KNN = ev.knn
   const M = P.mcnemar
   const t = useChartTheme()
+  const [scope, setScope] = useState('macro')
 
   const metrics = [
     { m: 'Accuracy', NB: NB.accuracy, KNN: KNN.accuracy },
@@ -101,6 +103,40 @@ export default function Comparison({ summary }) {
     { m: 'Recall', NB: NB.recall_macro, KNN: KNN.recall_macro },
     { m: 'F1-Macro', NB: NB.f1_macro, KNN: KNN.f1_macro },
   ]
+  const barData =
+    scope === 'macro'
+      ? metrics
+      : [
+          { m: 'Precision', NB: NB.per_class[scope].precision * 100, KNN: KNN.per_class[scope].precision * 100 },
+          { m: 'Recall', NB: NB.per_class[scope].recall * 100, KNN: KNN.per_class[scope].recall * 100 },
+          { m: 'F1-Score', NB: NB.per_class[scope].f1 * 100, KNN: KNN.per_class[scope].f1 * 100 },
+        ]
+  const exportMetricsCsv = () => {
+    const rows = [
+      ['Metrik', 'Naive Bayes', 'KNN'],
+      ['Accuracy (%)', NB.accuracy, KNN.accuracy],
+      ['Precision Macro (%)', NB.precision_macro, KNN.precision_macro],
+      ['Recall Macro (%)', NB.recall_macro, KNN.recall_macro],
+      ['F1-Macro (%)', NB.f1_macro, KNN.f1_macro],
+      ['Negatif Precision', NB.per_class.negatif.precision, KNN.per_class.negatif.precision],
+      ['Negatif Recall', NB.per_class.negatif.recall, KNN.per_class.negatif.recall],
+      ['Negatif F1', NB.per_class.negatif.f1, KNN.per_class.negatif.f1],
+      ['Positif Precision', NB.per_class.positif.precision, KNN.per_class.positif.precision],
+      ['Positif Recall', NB.per_class.positif.recall, KNN.per_class.positif.recall],
+      ['Positif F1', NB.per_class.positif.f1, KNN.per_class.positif.f1],
+      ['Train Sec', NB.train_sec, KNN.train_sec],
+      ['Predict Sec', NB.predict_sec, KNN.predict_sec],
+      ['McNemar p-value', M.p_value_text, '177 vs 85'],
+    ]
+    const csv = rows.map((r) => r.join(',')).join('\n')
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'evaluasi_naive_bayes_vs_knn_genshin.csv'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
   const time = [
     { m: 'Training', NB: NB.train_sec, KNN: KNN.train_sec },
     { m: 'Prediksi', NB: NB.predict_sec, KNN: KNN.predict_sec },
@@ -114,6 +150,11 @@ export default function Comparison({ summary }) {
         badge={`Evaluasi Himpunan Uji · n = ${num(ev.n_test)}`}
         title="Komparasi Model & Uji Signifikansi"
         desc="Evaluasi menyeluruh Multinomial Naive Bayes vs K-Nearest Neighbors lengkap dengan Confusion Matrix, efisiensi komputasi, dan Uji McNemar Exact."
+        right={
+          <button onClick={exportMetricsCsv} className="btn-ink">
+            <Download size={14} /> Unduh CSV Evaluasi
+          </button>
+        }
       />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -140,20 +181,41 @@ export default function Comparison({ summary }) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-7" title="Perbandingan 4 Metrik Utama" subtitle="Skor macro-average pada data uji (%)">
+        <Card
+          className="lg:col-span-7"
+          title="Perbandingan Metrik Evaluasi"
+          subtitle="Pilih cakupan metrik untuk membandingkan NB vs KNN (%)"
+          right={
+            <div className="flex gap-1.5">
+              {[
+                ['macro', 'Macro'],
+                ['positif', 'Positif'],
+                ['negatif', 'Negatif'],
+              ].map(([id, lab]) => (
+                <button
+                  key={id}
+                  onClick={() => setScope(id)}
+                  className={scope === id ? 'btn-ink !py-1 !px-3 text-xs' : 'btn-white !py-1 !px-3 text-xs'}
+                >
+                  {lab}
+                </button>
+              ))}
+            </div>
+          }
+        >
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={metrics} barGap={8} barCategoryGap="24%" margin={{ top: 24, right: 12, left: -8, bottom: 4 }}>
+              <BarChart data={barData} barGap={8} barCategoryGap="24%" margin={{ top: 24, right: 12, left: -8, bottom: 4 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={t.grid} vertical={false} />
                 <XAxis dataKey="m" tick={{ fill: t.axis, fontSize: 12, fontWeight: 600 }} axisLine={false} tickLine={false} dy={6} />
-                <YAxis domain={[60, 90]} tick={{ fill: t.axis, fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
+                <YAxis domain={[50, 95]} tick={{ fill: t.axis, fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
                 <Tooltip {...t.tooltip} formatter={(v) => pct(v)} />
                 <Legend verticalAlign="top" height={34} wrapperStyle={{ fontSize: 12 }} />
                 <Bar dataKey="NB" name="Naive Bayes" fill="#10B981" radius={[6, 6, 0, 0]} maxBarSize={40}>
-                  <LabelList dataKey="NB" position="top" offset={6} formatter={(v) => num(v, 2)} style={{ fill: '#111111', fontSize: 11, fontWeight: 700 }} />
+                  <LabelList dataKey="NB" position="top" offset={6} formatter={(v) => num(v, 1)} style={{ fill: '#111111', fontSize: 11, fontWeight: 700 }} />
                 </Bar>
                 <Bar dataKey="KNN" name="KNN" fill="#F59E0B" radius={[6, 6, 0, 0]} maxBarSize={40}>
-                  <LabelList dataKey="KNN" position="top" offset={6} formatter={(v) => num(v, 2)} style={{ fill: '#6B7280', fontSize: 11, fontWeight: 600 }} />
+                  <LabelList dataKey="KNN" position="top" offset={6} formatter={(v) => num(v, 1)} style={{ fill: '#6B7280', fontSize: 11, fontWeight: 600 }} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>

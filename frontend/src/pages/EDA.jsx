@@ -38,6 +38,8 @@ export default function EDA({ summary }) {
   const D = summary.dataset
   const t = useChartTheme()
   const [method, setMethod] = useState(0)
+  const [hideLeak, setHideLeak] = useState(false)
+  const [distTab, setDistTab] = useState('length')
 
   const L = P.labeling
   const V = P.validation.methods
@@ -48,8 +50,17 @@ export default function EDA({ summary }) {
     { name: 'Negatif', value: L.negatif, color: '#111111' },
     { name: 'Positif', value: L.positif, color: '#10B981' },
   ]
-  const posData = P.top_words.positif.map(([w, c]) => ({ w, c, leak: LEAK.has(w) }))
-  const negData = P.top_words.negatif.map(([w, c]) => ({ w, c, leak: LEAK.has(w) }))
+  const posData = P.top_words.positif
+    .map(([w, c]) => ({ w, c, leak: LEAK.has(w) }))
+    .filter((d) => !hideLeak || !d.leak)
+  const negData = P.top_words.negatif
+    .map(([w, c]) => ({ w, c, leak: LEAK.has(w) }))
+    .filter((d) => !hideLeak || !d.leak)
+  const scoreDist = (D.score_distribution || []).map((r) => ({
+    label: `★ ${r.score}`,
+    negatif: r.negatif,
+    positif: r.positif,
+  }))
 
   return (
     <div className="space-y-8">
@@ -105,18 +116,54 @@ export default function EDA({ summary }) {
           </p>
         </Card>
 
-        <Card className="lg:col-span-7" title="Histogram Panjang Kata Ulasan" subtitle="Seluruh ulasan memenuhi kriteria seleksi > 10 kata">
+        <Card
+          className="lg:col-span-7"
+          title={distTab === 'length' ? 'Histogram Panjang Kata Ulasan' : 'Distribusi Skor Bintang (1–5) × Sentimen'}
+          subtitle={
+            distTab === 'length'
+              ? 'Seluruh ulasan memenuhi kriteria seleksi > 10 kata'
+              : 'Hubungan rating bintang pemain terhadap label IndoRoBERTa'
+          }
+          right={
+            <div className="flex gap-1.5">
+              <button
+                onClick={() => setDistTab('length')}
+                className={distTab === 'length' ? 'btn-ink !py-1 !px-3 text-xs' : 'btn-white !py-1 !px-3 text-xs'}
+              >
+                Panjang Kata
+              </button>
+              <button
+                onClick={() => setDistTab('score')}
+                className={distTab === 'score' ? 'btn-ink !py-1 !px-3 text-xs' : 'btn-white !py-1 !px-3 text-xs'}
+              >
+                Skor Bintang
+              </button>
+            </div>
+          }
+        >
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={D.word_length.distribution} margin={{ top: 10, right: 12, left: -8, bottom: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={t.grid} vertical={false} />
-                <XAxis dataKey="range" interval={0} angle={-25} textAnchor="end" height={42} tick={{ fill: t.axis, fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fill: t.axis, fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip {...t.tooltip} labelFormatter={(l) => `${l} kata`} formatter={(v) => `${num(v)} ulasan`} />
-                <Legend verticalAlign="top" height={34} wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="negatif" name="Negatif" stackId="a" fill="#111111" maxBarSize={36} />
-                <Bar dataKey="positif" name="Positif" stackId="a" fill="#10B981" radius={[6, 6, 0, 0]} maxBarSize={36} />
-              </BarChart>
+              {distTab === 'length' ? (
+                <BarChart data={D.word_length.distribution} margin={{ top: 10, right: 12, left: -8, bottom: 20 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={t.grid} vertical={false} />
+                  <XAxis dataKey="range" interval={0} angle={-25} textAnchor="end" height={42} tick={{ fill: t.axis, fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: t.axis, fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <Tooltip {...t.tooltip} labelFormatter={(l) => `${l} kata`} formatter={(v) => `${num(v)} ulasan`} />
+                  <Legend verticalAlign="top" height={34} wrapperStyle={{ fontSize: 12 }} />
+                  <Bar dataKey="negatif" name="Negatif" stackId="a" fill="#111111" maxBarSize={36} />
+                  <Bar dataKey="positif" name="Positif" stackId="a" fill="#10B981" radius={[6, 6, 0, 0]} maxBarSize={36} />
+                </BarChart>
+              ) : (
+                <BarChart data={scoreDist} margin={{ top: 10, right: 12, left: -8, bottom: 8 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={t.grid} vertical={false} />
+                  <XAxis dataKey="label" tick={{ fill: t.axis, fontSize: 12, fontWeight: 600 }} axisLine={false} tickLine={false} />
+                  <YAxis tick={{ fill: t.axis, fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <Tooltip {...t.tooltip} formatter={(v) => `${num(v)} ulasan`} />
+                  <Legend verticalAlign="top" height={34} wrapperStyle={{ fontSize: 12 }} />
+                  <Bar dataKey="negatif" name="Negatif" stackId="a" fill="#111111" maxBarSize={48} />
+                  <Bar dataKey="positif" name="Positif" stackId="a" fill="#10B981" radius={[6, 6, 0, 0]} maxBarSize={48} />
+                </BarChart>
+              )}
             </ResponsiveContainer>
           </div>
         </Card>
@@ -218,7 +265,18 @@ export default function EDA({ summary }) {
         </div>
       </Card>
 
-      <Card title="Top 15 Kata Paling Sering Muncul" subtitle="Abu-abu menandakan kebocoran stopword informal (nya, aja, kalau, buat, jadi)">
+      <Card
+        title="Top 15 Kata Paling Sering Muncul"
+        subtitle="Abu-abu menandakan kebocoran stopword informal (nya, aja, kalau, buat, jadi)"
+        right={
+          <button
+            onClick={() => setHideLeak((v) => !v)}
+            className={hideLeak ? 'btn-ink !py-1.5 !px-3.5 text-xs' : 'btn-white !py-1.5 !px-3.5 text-xs'}
+          >
+            {hideLeak ? '✓ Stopword Informal Disembunyikan' : 'Sembunyikan Stopword Informal'}
+          </button>
+        }
+      >
         <div className="grid gap-6 lg:grid-cols-2">
           <WordBars data={posData} color="#10B981" title="Ulasan Positif" t={t} />
           <WordBars data={negData} color="#111111" title="Ulasan Negatif" t={t} />

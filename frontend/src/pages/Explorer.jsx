@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
-import { Search, RotateCcw, LayoutGrid, List, X } from 'lucide-react'
+import { Search, RotateCcw, LayoutGrid, List, X, Download } from 'lucide-react'
 import { PageHero, LabelChip, Loading, ErrorBox, Stars, Pager } from '../components/ui'
 import { getReviews, getErrors, errMsg } from '../api'
 import { num, fmtDate } from '../lib/format'
@@ -190,6 +190,25 @@ export default function Explorer({ summary }) {
     setPage(1)
   }
 
+  const exportCsv = () => {
+    if (!data?.items?.length) return
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
+    const header = ['userName', 'at', 'score', 'label', 'content', 'teks_model']
+    const lines = [
+      header.join(','),
+      ...data.items.map((r) =>
+        [r.userName, r.at, r.score, r.label || r.actual_label, r.content, r.teks_model].map(esc).join(',')
+      ),
+    ]
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = mode === 'errors' ? 'galat_kedua_model_genshin.csv' : 'korpus_ulasan_genshin.csv'
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <div className="space-y-8">
       <PageHero
@@ -197,23 +216,28 @@ export default function Explorer({ summary }) {
         title="Eksplorasi 7.973 Ulasan & 195 Galat Bersama"
         desc="Cari ulasan, saring berdasarkan sentimen atau skor bintang, beralih antara mode kartu dan tabel, serta bandingkan teks mentah terhadap representasi model."
         right={
-          <div className="inline-flex rounded-full border border-gray-200 bg-white p-1 shadow-xs">
-            <button
-              onClick={() => setViewType('cards')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-                viewType === 'cards' ? 'bg-[#111111] text-white' : 'text-gray-500'
-              }`}
-            >
-              <LayoutGrid size={13} /> Kartu
+          <div className="flex flex-wrap items-center gap-2">
+            <button onClick={exportCsv} disabled={!data?.items?.length} className="btn-white !py-1.5 !px-3.5 text-xs">
+              <Download size={13} /> Ekspor CSV
             </button>
-            <button
-              onClick={() => setViewType('table')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
-                viewType === 'table' ? 'bg-[#111111] text-white' : 'text-gray-500'
-              }`}
-            >
-              <List size={13} /> Tabel
-            </button>
+            <div className="inline-flex rounded-full border border-gray-200 bg-white p-1 shadow-xs">
+              <button
+                onClick={() => setViewType('cards')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                  viewType === 'cards' ? 'bg-[#111111] text-white' : 'text-gray-500'
+                }`}
+              >
+                <LayoutGrid size={13} /> Kartu
+              </button>
+              <button
+                onClick={() => setViewType('table')}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                  viewType === 'table' ? 'bg-[#111111] text-white' : 'text-gray-500'
+                }`}
+              >
+                <List size={13} /> Tabel
+              </button>
+            </div>
           </div>
         }
       />

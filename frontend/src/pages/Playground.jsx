@@ -123,20 +123,38 @@ export default function Playground() {
   const [selectedId, setSelectedId] = useState('neg')
   const [text, setText] = useState(SCENARIOS[2].text)
   const [res, setRes] = useState(null)
+  const [batchRes, setBatchRes] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [batchLoading, setBatchLoading] = useState(false)
   const [err, setErr] = useState(null)
 
-  const run = async () => {
-    if (!text.trim()) return
+  const run = async (overrideText) => {
+    const target = typeof overrideText === 'string' ? overrideText : text
+    if (!target.trim()) return
     setLoading(true)
     setErr(null)
     try {
-      setRes(await predict(text))
+      setRes(await predict(target))
     } catch (e) {
       setErr(errMsg(e))
       setRes(null)
     } finally {
       setLoading(false)
+    }
+  }
+
+  const runBatch = async () => {
+    setBatchLoading(true)
+    setErr(null)
+    try {
+      const out = await Promise.all(
+        SCENARIOS.map(async (s) => ({ ...s, result: await predict(s.text) }))
+      )
+      setBatchRes(out)
+    } catch (e) {
+      setErr(errMsg(e))
+    } finally {
+      setBatchLoading(false)
     }
   }
 
@@ -194,18 +212,27 @@ export default function Playground() {
           <span className="font-mono text-xs text-gray-400">
             {wordCount} kata · Ctrl/⌘ + Enter
           </span>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <button
+              className="btn-white"
+              onClick={runBatch}
+              disabled={batchLoading}
+            >
+              {batchLoading && <Loader2 size={14} className="animate-spin" />}
+              Uji Semua 4 Skenario
+            </button>
             <button
               className="btn-white"
               onClick={() => {
                 setText('')
                 setRes(null)
+                setBatchRes(null)
                 setErr(null)
               }}
             >
               <RotateCcw size={13} /> Reset
             </button>
-            <button className="btn-ink" onClick={run} disabled={loading || !text.trim()}>
+            <button className="btn-ink" onClick={() => run()} disabled={loading || !text.trim()}>
               {loading && <Loader2 size={14} className="animate-spin" />}
               Analisis Sentimen
             </button>
@@ -214,6 +241,67 @@ export default function Playground() {
 
         {err && <div className="mt-4"><ErrorBox msg={err} /></div>}
       </Card>
+
+      {batchRes && (
+        <Card title="Hasil Uji Serentak 4 Skenario (In-Browser)" subtitle="Perbandingan keputusan langsung Naive Bayes vs KNN pada seluruh skenario contoh">
+          <div className="overflow-hidden rounded-2xl border border-gray-200/80">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[680px]">
+                <thead>
+                  <tr>
+                    <th className="th-clean">Skenario Uji</th>
+                    <th className="th-clean">Naive Bayes</th>
+                    <th className="th-clean">KNN (K = 9)</th>
+                    <th className="th-clean">Token Negasi</th>
+                    <th className="th-clean text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {batchRes.map((b) => {
+                    const nb = b.result.naive_bayes
+                    const knn = b.result.knn
+                    const negs = b.result.preprocessing.teks_model_negasi
+                      .split(/\s+/)
+                      .filter((w) => w.startsWith('neg_'))
+                    return (
+                      <tr key={b.id} className="hover:bg-[#F7F8F9]/60">
+                        <td className="td-clean">
+                          <p className="font-bold text-[#111111]">{b.title}</p>
+                          <p className="line-clamp-1 max-w-xs text-[11px] text-gray-500">{b.text}</p>
+                        </td>
+                        <td className="td-clean">
+                          <div className="flex items-center gap-2">
+                            <LabelChip label={nb.label} />
+                            <span className="font-mono text-xs text-gray-500">
+                              {num(Math.max(nb.prob_positif, nb.prob_negatif) * 100, 1)}%
+                            </span>
+                          </div>
+                        </td>
+                        <td className="td-clean">
+                          <div className="flex items-center gap-2">
+                            <LabelChip label={knn.label} />
+                            <span className="font-mono text-xs text-gray-500">
+                              {num(Math.max(knn.prob_positif, knn.prob_negatif) * 100, 1)}%
+                            </span>
+                          </div>
+                        </td>
+                        <td className="td-clean font-mono text-xs text-rose-700">
+                          {negs.length ? negs.join(', ') : '—'}
+                        </td>
+                        <td className="td-clean text-right">
+                          <span className={b.result.agree ? 'chip-pos' : 'chip-amber'}>
+                            {b.result.agree ? 'Sepakat' : 'Berbeda'}
+                          </span>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </Card>
+      )}
 
       {res && (
         <div className="space-y-8 fade-up">
