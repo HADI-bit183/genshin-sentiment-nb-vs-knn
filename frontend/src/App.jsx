@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react'
-import { X, ArrowUpRight } from 'lucide-react'
+import { X, ArrowUpRight, MessageCircle } from 'lucide-react'
 import { ThemeCtx, Loading, ErrorBox, VisionStar, assetUrl } from './components/ui'
+import PaimonBot from './components/PaimonBot'
 import { getSummary, errMsg } from './api'
 import Overview from './pages/Overview'
 import Methodology from './pages/Methodology'
@@ -96,6 +97,7 @@ export default function App() {
   const [summary, setSummary] = useState(null)
   const [error, setError] = useState(null)
   const [authorsOpen, setAuthorsOpen] = useState(false)
+  const [chatOpen, setChatOpen] = useState(false)
 
   const load = useCallback(() => {
     setError(null)
@@ -157,8 +159,14 @@ export default function App() {
 
             <div className="hidden shrink-0 items-center gap-2 md:flex">
               <button
+                onClick={() => setChatOpen(true)}
+                className="btn-white !py-2 !px-3.5 text-xs"
+              >
+                <MessageCircle size={13} /> Tanya Paimon
+              </button>
+              <button
                 onClick={() => setAuthorsOpen(true)}
-                className="btn-white !py-2 !px-4 text-xs"
+                className="btn-white !py-2 !px-3.5 text-xs"
               >
                 Tim Peneliti
               </button>
@@ -216,6 +224,7 @@ export default function App() {
         </footer>
 
         <AuthorsModal open={authorsOpen} onClose={() => setAuthorsOpen(false)} summary={summary} />
+        <PaimonBot summary={summary} go={go} open={chatOpen} setOpen={setChatOpen} />
       </div>
     </ThemeCtx.Provider>
   )
