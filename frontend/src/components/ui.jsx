@@ -1,152 +1,45 @@
-import { createContext } from 'react'
-import { Loader2, AlertTriangle, ChevronLeft, ChevronRight, Info, Waves } from 'lucide-react'
+import { createContext, useContext } from 'react'
+import { Loader2, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react'
 
 export const ThemeCtx = createContext({ dark: false })
 
-export const useChartTheme = () => ({
-  dark: false,
-  nb: '#0284C7',
-  knn: '#F59E0B',
-  pos: '#10B981',
-  neg: '#F43F5E',
-  grid: '#E6ECF5',
-  axis: '#3F4850',
-  label: '#0B1C30',
-  tooltip: {
-    wrapperStyle: { zIndex: 40, outline: 'none' },
-    contentStyle: {
-      background: '#FFFFFF',
-      border: '1px solid rgba(191, 199, 210, 0.5)',
-      borderRadius: 14,
-      fontSize: 12,
-      padding: '10px 14px',
-      boxShadow: '0 12px 28px -6px rgba(11, 28, 48, 0.14)',
-      color: '#0B1C30',
-    },
-    labelStyle: { fontWeight: 800, marginBottom: 4, color: '#0B1C30' },
-    itemStyle: { padding: '2px 0', fontWeight: 600, color: '#3F4850' },
-    cursor: { fill: 'rgba(2, 132, 199, 0.06)' },
-  },
-})
-
-/* Banner Gradien Gelap-Biru bergaya Tab 5 Telemetri BMKG BeachFinder */
-export function GradientBanner({ badgeIcon: BadgeIcon, badgeText, title, desc }) {
-  return (
-    <div className="fade-up relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-r from-[#0B1C30] via-[#063966] to-[#0284C7] p-7 text-white shadow-md sm:p-10">
-      <div className="pointer-events-none absolute -right-6 bottom-0 opacity-15">
-        <Waves size={190} strokeWidth={1.5} />
-      </div>
-      <div className="relative max-w-3xl">
-        {badgeText && (
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1 text-xs font-bold text-amber-300 backdrop-blur-sm">
-            {BadgeIcon && <BadgeIcon size={14} className="shrink-0" />}
-            <span>{badgeText}</span>
-          </div>
-        )}
-        <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
-          {title}
-        </h1>
-        {desc && (
-          <p className="mt-2.5 text-sm leading-relaxed text-white/80 sm:text-base">
-            {desc}
-          </p>
-        )}
-      </div>
-    </div>
-  )
-}
-
-/* Header Tengah bergaya Tab 3 Rekomendasi Pintar BeachFinder */
-export function CenteredHeader({ pillIcon: PillIcon, pillText, title, desc }) {
-  return (
-    <div className="fade-up mx-auto mb-8 max-w-3xl text-center">
-      {pillText && (
-        <div className="eyebrow-pill mb-3">
-          {PillIcon && <PillIcon size={14} className="shrink-0" />}
-          <span>{pillText}</span>
-        </div>
-      )}
-      <h1 className="text-2xl font-extrabold tracking-tight text-ocean-navy sm:text-4xl">
-        {title}
-      </h1>
-      {desc && (
-        <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-ocean-muted sm:text-base">
-          {desc}
-        </p>
-      )}
-    </div>
-  )
-}
-
-/* KPI Card berbingkai semantik 2px + status dot persis BeachFinder */
-export function SemanticKpi({ label, value, sub, tone = 'emerald' }) {
-  const tones = {
-    emerald: {
-      border: 'border-emerald-300',
-      label: 'text-emerald-700',
-      dot: 'bg-emerald-500',
-    },
-    sky: {
-      border: 'border-sky-300',
-      label: 'text-brand-deep',
-      dot: 'bg-brand',
-    },
-    amber: {
-      border: 'border-amber-300',
-      label: 'text-amber-700',
-      dot: 'bg-amber-500',
-    },
-    orange: {
-      border: 'border-orange-300',
-      label: 'text-orange-700',
-      dot: 'bg-orange-500',
-    },
-    rose: {
-      border: 'border-rose-200',
-      label: 'text-rose-700',
-      dot: 'bg-rose-500',
+export const useChartTheme = () => {
+  const { dark } = useContext(ThemeCtx)
+  return {
+    dark,
+    nb: dark ? '#2DD4BF' : '#0F766E',
+    knn: dark ? '#FB923C' : '#C2410C',
+    pos: dark ? '#2DD4BF' : '#0F766E',
+    neg: dark ? '#FB7185' : '#BE123C',
+    grid: dark ? '#27272A' : '#ECECE8',
+    axis: dark ? '#A1A1AA' : '#71717A',
+    label: dark ? '#E4E4E7' : '#27272A',
+    tooltip: {
+      wrapperStyle: { zIndex: 40, outline: 'none' },
+      contentStyle: {
+        background: dark ? '#18181B' : '#FFFFFF',
+        border: `1px solid ${dark ? '#3F3F46' : '#E4E4E7'}`,
+        borderRadius: 8,
+        fontSize: 12,
+        padding: '8px 12px',
+        boxShadow: '0 6px 18px rgba(0,0,0,0.08)',
+        color: dark ? '#F4F4F5' : '#18181B',
+      },
+      labelStyle: { fontWeight: 600, marginBottom: 4, color: dark ? '#F4F4F5' : '#18181B' },
+      itemStyle: { padding: '1px 0', fontSize: 12, color: dark ? '#D4D4D8' : '#3F3F46' },
+      cursor: { fill: dark ? 'rgba(255,255,255,0.04)' : 'rgba(15,118,110,0.05)' },
     },
   }
-  const st = tones[tone] || tones.sky
-  return (
-    <div className={`fade-up rounded-2xl border-2 bg-white p-5 shadow-xs ${st.border}`}>
-      <div className="flex items-center justify-between gap-2">
-        <span className={`text-xs font-extrabold ${st.label}`}>{label}</span>
-        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${st.dot}`} />
-      </div>
-      <p className="mt-2 text-2xl font-extrabold tracking-tight tabular-nums text-ocean-navy sm:text-3xl">
-        {value}
-      </p>
-      <p className="mt-1 text-xs font-medium text-ocean-muted">{sub}</p>
-    </div>
-  )
 }
 
-/* Kotak Pedoman / Catatan Metodologis bergaya SOP Advisory BeachFinder */
-export function AdvisoryBox({ title, items }) {
+export function Panel({ title, subtitle, right, children, className = '' }) {
   return (
-    <div className="fade-up mb-8 flex items-start gap-3.5 rounded-2xl border border-ocean-outline/30 bg-surface-low p-5">
-      <Info size={20} className="mt-0.5 shrink-0 text-brand" />
-      <div className="min-w-0 text-xs leading-relaxed text-ocean-muted">
-        <p className="mb-1.5 font-extrabold text-ocean-navy">{title}</p>
-        <ol className="list-decimal space-y-1 pl-4">
-          {items.map((it, idx) => (
-            <li key={idx}>{it}</li>
-          ))}
-        </ol>
-      </div>
-    </div>
-  )
-}
-
-export function SectionCard({ title, subtitle, right, children, className = '' }) {
-  return (
-    <section className={`card-coastal p-5 sm:p-6 fade-up min-w-0 ${className}`}>
+    <section className={`box box-pad fade-in min-w-0 ${className}`}>
       {(title || right) && (
-        <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="text-base font-extrabold text-ocean-navy sm:text-lg">{title}</h3>
-            {subtitle && <p className="mt-0.5 text-xs font-medium text-ocean-muted">{subtitle}</p>}
+            {title && <h3 className="title-sec">{title}</h3>}
+            {subtitle && <p className="sub mt-0.5">{subtitle}</p>}
           </div>
           {right && <div className="shrink-0">{right}</div>}
         </div>
@@ -156,26 +49,58 @@ export function SectionCard({ title, subtitle, right, children, className = '' }
   )
 }
 
-export const LabelChip = ({ label }) =>
-  label === 'positif' ? (
-    <span className="chip-pos">● Positif</span>
-  ) : (
-    <span className="chip-neg">● Negatif</span>
+export function PageHead({ tag, title, desc, right }) {
+  return (
+    <div className="mb-6 flex flex-col justify-between gap-3 border-b border-zinc-200 pb-4 sm:flex-row sm:items-end dark:border-zinc-800">
+      <div className="min-w-0 max-w-3xl">
+        {tag && (
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+            {tag}
+          </p>
+        )}
+        <h1 className="mt-1 text-xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-2xl">
+          {title}
+        </h1>
+        {desc && <p className="sub mt-1">{desc}</p>}
+      </div>
+      {right && <div className="flex shrink-0 flex-wrap items-center gap-2">{right}</div>}
+    </div>
   )
+}
 
-export const Loading = ({ text = 'Memuat data penelitian…' }) => (
-  <div className="flex items-center justify-center gap-2.5 py-20 text-sm font-semibold text-ocean-muted">
-    <Loader2 className="animate-spin text-brand" size={20} /> {text}
+export function KpiTile({ label, value, delta, sub }) {
+  return (
+    <div className="box p-4 sm:p-5">
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        {label}
+      </p>
+      <div className="mt-2 flex items-baseline gap-2">
+        <span className="font-mono text-2xl font-bold tracking-tight tabular-nums text-zinc-900 dark:text-white">
+          {value}
+        </span>
+        {delta && <span className="badge-pos">{delta}</span>}
+      </div>
+      {sub && <p className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">{sub}</p>}
+    </div>
+  )
+}
+
+export const LabelChip = ({ label }) =>
+  label === 'positif' ? <span className="badge-pos">Positif</span> : <span className="badge-neg">Negatif</span>
+
+export const Loading = ({ text = 'Memuat data…' }) => (
+  <div className="flex items-center justify-center gap-2 py-20 text-xs font-medium text-zinc-500">
+    <Loader2 className="animate-spin text-teal-700 dark:text-teal-400" size={16} /> {text}
   </div>
 )
 
 export const ErrorBox = ({ msg, onRetry }) => (
-  <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-    <AlertTriangle size={18} className="shrink-0" />
+  <div className="flex flex-wrap items-center gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-200">
+    <AlertCircle size={15} className="shrink-0" />
     <span className="min-w-[200px] flex-1">{msg}</span>
     {onRetry && (
-      <button className="btn-soft !py-1.5 !px-3 text-xs" onClick={onRetry}>
-        Coba Lagi
+      <button className="btn-outline !py-1 !px-2.5 text-xs" onClick={onRetry}>
+        Coba lagi
       </button>
     )}
   </div>
@@ -183,54 +108,24 @@ export const ErrorBox = ({ msg, onRetry }) => (
 
 export function Stars({ n }) {
   return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-extrabold tabular-nums text-ocean-navy">
-      <span className="text-amber-400">★</span>
-      <span>{n}.0</span>
+    <span className="font-mono text-xs font-medium tabular-nums text-zinc-700 dark:text-zinc-300">
+      {n}.0 <span className="text-amber-500">★</span>
     </span>
   )
 }
 
-/* Pagination bulat-kotak persis BeachFinder */
-export function Pager({ page, totalPages, total, unit = 'ulasan', onPage }) {
-  const pages = []
-  const start = Math.max(1, Math.min(page - 2, totalPages - 4))
-  const end = Math.min(totalPages, start + 4)
-  for (let p = start; p <= end; p++) pages.push(p)
-
+export function Pager({ page, totalPages, total, onPage }) {
   return (
-    <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-ocean-outline/30 pt-6 text-xs sm:flex-row">
-      <span className="font-medium text-ocean-muted tabular-nums">
-        Halaman <b className="font-extrabold text-ocean-navy">{page}</b> dari {totalPages} ({total.toLocaleString('id-ID')} {unit})
+    <div className="mt-5 flex flex-col items-center justify-between gap-3 border-t border-zinc-200 pt-4 text-xs sm:flex-row dark:border-zinc-800">
+      <span className="font-mono text-zinc-500 dark:text-zinc-400">
+        Halaman <b className="text-zinc-900 dark:text-white">{page}</b> / {totalPages} · {total.toLocaleString('id-ID')} data
       </span>
       <div className="flex items-center gap-1.5">
-        <button
-          className="grid h-9 w-9 place-items-center rounded-xl border border-ocean-outline/30 bg-white text-ocean-navy transition hover:border-brand/40 disabled:opacity-40"
-          disabled={page <= 1}
-          onClick={() => onPage(page - 1)}
-          aria-label="Sebelumnya"
-        >
-          <ChevronLeft size={15} />
+        <button className="btn-outline !px-2.5 !py-1.5 text-xs" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+          <ChevronLeft size={14} /> Sebelumnya
         </button>
-        {pages.map((p) => (
-          <button
-            key={p}
-            onClick={() => onPage(p)}
-            className={`grid h-9 w-9 place-items-center rounded-xl text-xs font-bold tabular-nums transition ${
-              p === page
-                ? 'bg-brand text-white shadow-xs'
-                : 'border border-ocean-outline/30 bg-white text-ocean-navy hover:border-brand/40'
-            }`}
-          >
-            {p}
-          </button>
-        ))}
-        <button
-          className="grid h-9 w-9 place-items-center rounded-xl border border-ocean-outline/30 bg-white text-ocean-navy transition hover:border-brand/40 disabled:opacity-40"
-          disabled={page >= totalPages}
-          onClick={() => onPage(page + 1)}
-          aria-label="Berikutnya"
-        >
-          <ChevronRight size={15} />
+        <button className="btn-outline !px-2.5 !py-1.5 text-xs" disabled={page >= totalPages} onClick={() => onPage(page + 1)}>
+          Berikutnya <ChevronRight size={14} />
         </button>
       </div>
     </div>

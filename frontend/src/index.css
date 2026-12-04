@@ -4,57 +4,59 @@
 
 @layer base {
   html {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-surface-bg text-ocean-navy font-sans antialiased selection:bg-brand-light selection:text-brand-deep;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply bg-[#F7F7F5] text-zinc-900 antialiased selection:bg-teal-100 selection:text-teal-900 dark:bg-[#0D0F12] dark:text-zinc-100 dark:selection:bg-teal-900 dark:selection:text-teal-100;
   }
 }
 
 @layer components {
-  .card-coastal {
-    @apply rounded-2xl border border-ocean-outline/30 bg-white shadow-xs transition-all duration-300;
+  .box {
+    @apply rounded-xl border border-zinc-200/90 bg-white dark:border-zinc-800 dark:bg-[#15181E];
   }
-  .card-coastal-hover {
-    @apply card-coastal hover:border-brand/40 hover:shadow-coastal;
+  .box-pad {
+    @apply p-5 sm:p-6;
   }
-  .eyebrow-pill {
-    @apply inline-flex items-center gap-2 rounded-full bg-brand-light px-3.5 py-1 text-xs font-bold text-brand-deep;
+  .title-sec {
+    @apply text-[15px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-100;
   }
-  .chip {
-    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-0.5 text-[11px] font-bold leading-tight;
+  .sub {
+    @apply text-xs leading-relaxed text-zinc-500 dark:text-zinc-400;
   }
-  .chip-pos {
-    @apply chip border border-emerald-200 bg-emerald-50 text-emerald-700;
+  .badge {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-medium;
   }
-  .chip-neg {
-    @apply chip border border-rose-200 bg-rose-50 text-rose-700;
+  .badge-pos {
+    @apply badge bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-700/20 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-400/25;
   }
-  .chip-nb {
-    @apply chip border border-sky-200 bg-brand-light text-brand-deep;
+  .badge-neg {
+    @apply badge bg-rose-50 text-rose-800 ring-1 ring-inset ring-rose-700/20 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/25;
   }
-  .chip-knn {
-    @apply chip border border-amber-200 bg-amber-50 text-amber-700;
+  .badge-nb {
+    @apply badge bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-700/20 dark:bg-teal-500/15 dark:text-teal-300;
+  }
+  .badge-knn {
+    @apply badge bg-orange-50 text-orange-800 ring-1 ring-inset ring-orange-700/20 dark:bg-orange-500/15 dark:text-orange-300;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
-  .btn-brand {
-    @apply btn bg-brand text-white shadow-xs hover:bg-brand-deep;
+  .btn-primary {
+    @apply btn bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-teal-600 dark:hover:bg-teal-500;
   }
-  .btn-soft {
-    @apply btn border border-ocean-outline/40 bg-surface-low text-ocean-navy hover:border-brand/40 hover:bg-surface-container;
+  .btn-outline {
+    @apply btn border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800;
   }
-  .input-coastal {
-    @apply w-full rounded-xl border border-ocean-outline/30 bg-surface-low px-3.5 py-2.5 text-sm font-medium text-ocean-navy outline-none transition placeholder:text-ocean-muted/60 focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/20;
+  .field {
+    @apply w-full rounded-lg border border-zinc-200 bg-[#FAFAFA] px-3 py-2 text-xs sm:text-[13px] text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-teal-700 focus:bg-white focus:ring-1 focus:ring-teal-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-teal-400;
   }
-  .th-coastal {
-    @apply whitespace-nowrap bg-surface-low px-5 py-3.5 text-left text-[11px] font-extrabold uppercase tracking-wider text-ocean-muted;
+  .th {
+    @apply whitespace-nowrap border-b border-zinc-200 bg-[#FAFAFA] px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-400;
   }
-  .td-coastal {
-    @apply px-5 py-3.5 align-middle text-sm tabular-nums text-ocean-navy;
+  .td {
+    @apply px-4 py-3 align-middle text-[13px] tabular-nums text-zinc-700 dark:text-zinc-200;
   }
 }
 
@@ -62,38 +64,23 @@
   font-variant-numeric: tabular-nums;
 }
 
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
 .scrollbar-thin::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 .scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(191, 199, 210, 0.7);
+  background: rgba(113, 113, 122, 0.35);
   border-radius: 9999px;
 }
-
 .recharts-wrapper:focus,
 .recharts-surface:focus {
   outline: none;
 }
 
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
-.fade-up {
-  animation: fadeUp 0.25s ease-out both;
+.fade-in {
+  animation: fadeIn 0.2s ease-out both;
 }

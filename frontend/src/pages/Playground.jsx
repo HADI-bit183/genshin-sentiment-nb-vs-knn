@@ -1,64 +1,54 @@
 import { useState } from 'react'
-import {
-  Sparkles, Smile, AlertTriangle, Ban, Shuffle, Loader2, RotateCcw, Timer, CheckCircle2,
-} from 'lucide-react'
-import { CenteredHeader, SectionCard, ErrorBox, LabelChip } from '../components/ui'
+import { Loader2, RotateCcw } from 'lucide-react'
+import { PageHead, Panel, ErrorBox, LabelChip } from '../components/ui'
 import { predict, errMsg } from '../api'
 import { num } from '../lib/format'
 
 const SCENARIOS = [
   {
     id: 'pos',
-    icon: Smile,
-    priority: 'Fokus: Apresiasi Visual & Musik',
-    title: 'Ulasan Positif Pemain',
-    desc: 'Memuji kualitas grafik open world, alur cerita seru, dan aransemen musik gim.',
+    tag: 'Positif',
+    title: 'Apresiasi Grafik & Musik',
+    desc: 'Ulasan positif terhadap kualitas open world, cerita, dan audio.',
     text: 'Game nya bagus bgt, grafiknya keren dan open world nya luas banget. Ceritanya seru, musiknya juga enak didengar. Mantap pokoknya buat mihoyo!',
   },
   {
     id: 'gacha',
-    icon: AlertTriangle,
-    priority: 'Fokus: Keluhan Quest & Gacha',
+    tag: 'Negatif',
     title: 'Keluhan Gacha & Skip Dialog',
-    desc: 'Mengeluhkan ketiadaan tombol skip dialog quest serta rate gacha yang pelit.',
+    desc: 'Kritik ketiadaan fitur skip dialog quest serta rate gacha.',
     text: 'Tolong tambahin fitur skip dialog, questnya lama banget dan membosankan. Gacha nya juga pelit, rate nya kecil, udah pity tetep rungkad. Kecewa sm developernya',
   },
   {
     id: 'neg',
-    icon: Ban,
-    priority: 'Fokus: Penanganan Token neg_',
+    tag: 'Negasi',
     title: 'Kalimat Negasi "Tidak Bagus"',
-    desc: 'Menguji penggabungan kata negasi "tidak bagus" menjadi token tunggal neg_bagus.',
+    desc: 'Pengujian pengikatan token negasi menjadi neg_bagus.',
     text: 'Update terbaru ini tidak bagus sama sekali, game jadi gak lancar dan sering ngelag. Grafiknya juga tidak sebagus dulu, tolong diperbaiki',
   },
   {
     id: 'mix',
-    icon: Shuffle,
-    priority: 'Fokus: Klausa Kontradiktif',
-    title: 'Ulasan Sentimen Campuran',
-    desc: 'Memuji grafik dan karakter namun mengeluhkan ukuran memori besar serta lag.',
+    tag: 'Campuran',
+    title: 'Opini Sentimen Campuran',
+    desc: 'Pujian visual disertai keluhan memori dan performa perangkat.',
     text: 'Grafik dan karakternya sih keren, eksplorasinya juga seru. Tapi storage nya makin besar tiap update, hp ku jadi panas dan lemot, ga nyaman mainnya.',
   },
 ]
 
 const STEPS = [
-  ['input', '1. Teks Mentah', 'Ulasan asli yang dimasukkan'],
-  ['case_folding', '2. Case Folding', 'Seluruh huruf diubah menjadi huruf kecil'],
-  ['cleaned', '3. Regex Cleaning', 'Hapus URL, simbol/angka, dan reduksi huruf berulang'],
-  ['normalized', '4. Normalisasi Slang', 'Konversi kata tidak baku ke kamus baku'],
-  ['stopword_removed', '5. Stopword Removal', 'Hapus stopword Sastrawi (kata negasi dipertahankan)'],
-  ['stemmed', '6. Stemming Sastrawi', 'Pengembalian kata berimbuhan ke bentuk dasar'],
-  ['teks_model_negasi', '7. Penanganan Negasi (teks_model)', 'Penggabungan negasi dengan kata berikutnya (neg_<kata>)'],
+  ['input', '1. Teks Mentah', 'Teks asli masukan pengguna'],
+  ['case_folding', '2. Case Folding', 'Konversi ke huruf kecil'],
+  ['cleaned', '3. Regex Cleaning', 'Hapus URL, simbol, & pengulangan huruf'],
+  ['normalized', '4. Normalisasi Slang', 'Pemetaan kata tidak baku → baku'],
+  ['stopword_removed', '5. Stopword Removal', 'Sastrawi (kata negasi dipertahankan)'],
+  ['stemmed', '6. Stemming Sastrawi', 'Pengembalian ke kata dasar'],
+  ['teks_model_negasi', '7. Penanganan Negasi', 'Token senyawa neg_<kata>'],
 ]
 
 function Tokens({ text, prev, stepKey }) {
-  if (!text) return <span className="italic text-ocean-muted">(kosong)</span>
+  if (!text) return <span className="italic text-zinc-400">(kosong)</span>
   if (stepKey === 'input' || stepKey === 'case_folding') {
-    return (
-      <p className="break-words text-xs sm:text-sm leading-relaxed text-ocean-navy [overflow-wrap:anywhere]">
-        {text}
-      </p>
-    )
+    return <p className="break-words text-xs sm:text-[13px] leading-relaxed text-zinc-700 [overflow-wrap:anywhere] dark:text-zinc-200">{text}</p>
   }
   const prevSet = new Set((prev || '').split(/\s+/))
   return (
@@ -69,12 +59,12 @@ function Tokens({ text, prev, stepKey }) {
         return (
           <span
             key={i}
-            className={`inline-block rounded-lg px-2 py-0.5 font-mono text-xs font-bold ${
+            className={`inline-block rounded px-1.5 py-0.5 font-mono text-xs ${
               neg
-                ? 'bg-rose-600 text-white shadow-xs'
+                ? 'bg-rose-600 font-bold text-white'
                 : changed
-                  ? 'border border-amber-300 bg-amber-50 text-amber-800'
-                  : 'border border-ocean-outline/30 bg-surface-low text-ocean-navy'
+                  ? 'bg-amber-100 font-semibold text-amber-900 dark:bg-amber-500/20 dark:text-amber-200'
+                  : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
             }`}
           >
             {w}
@@ -85,62 +75,50 @@ function Tokens({ text, prev, stepKey }) {
   )
 }
 
-function ResultCard({ title, badge, r, desc }) {
-  const isPos = r.label === 'positif'
+function ResultBox({ title, tag, r, note }) {
   const conf = Math.max(r.prob_positif, r.prob_negatif) * 100
-
   return (
-    <div className="card-coastal-hover overflow-hidden">
-      <div
-        className={`flex items-center justify-between px-5 py-3.5 text-white ${
-          isPos
-            ? 'bg-gradient-to-r from-[#0B1C30] via-[#065F46] to-[#10B981]'
-            : 'bg-gradient-to-r from-[#0B1C30] via-[#7F1D1D] to-[#E11D48]'
-        }`}
-      >
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-black/30 px-3 py-1 text-xs font-extrabold backdrop-blur-sm">
-          <Sparkles size={12} className="text-cyan-300" /> Keyakinan {num(conf, 1)}%
-        </span>
-        <span className="inline-flex items-center gap-1 text-xs font-bold text-white/90">
-          <Timer size={13} /> {num(r.inference_ms, 2)} ms
-        </span>
+    <div className="box p-5">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <span className={tag === 'NB' ? 'badge-nb' : 'badge-knn'}>
+            {tag === 'NB' ? 'Model Utama' : 'Model Pembanding'}
+          </span>
+          <h3 className="mt-1.5 text-base font-bold text-zinc-900 dark:text-white">{title}</h3>
+        </div>
+        <span className="font-mono text-xs text-zinc-400">{num(r.inference_ms, 2)} ms</span>
       </div>
 
-      <div className="p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <span className={badge === 'MNB' ? 'chip-nb' : 'chip-knn'}>
-              {badge === 'MNB' ? 'Model Terbaik (MNB)' : 'Model Pembanding (KNN)'}
-            </span>
-            <h3 className="mt-1.5 text-lg font-extrabold text-ocean-navy">{title}</h3>
-          </div>
-          <LabelChip label={r.label} />
+      <div className="mt-4 flex items-baseline justify-between rounded-lg border border-zinc-200 bg-[#FAFAFA] px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900/50">
+        <div>
+          <p className="text-[11px] text-zinc-500">Keputusan Sentimen</p>
+          <p className="mt-0.5 font-mono text-2xl font-bold text-zinc-900 dark:text-white">
+            {num(conf, 1)}%
+          </p>
         </div>
+        <LabelChip label={r.label} />
+      </div>
 
-        <div className="mt-4 space-y-3 rounded-2xl bg-surface-low p-4">
-          {[
-            ['Probabilitas Positif', r.prob_positif, 'bg-emerald-500'],
-            ['Probabilitas Negatif', r.prob_negatif, 'bg-rose-500'],
-          ].map(([lab, val, bar]) => (
-            <div key={lab}>
-              <div className="flex justify-between text-xs font-bold text-ocean-navy">
-                <span>{lab}</span>
-                <span className="font-mono">{num(val * 100, 2)}%</span>
-              </div>
-              <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-white">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${bar}`}
-                  style={{ width: `${val * 100}%` }}
-                />
-              </div>
+      <div className="mt-4 space-y-2.5 text-xs">
+        {[
+          ['Probabilitas Positif', r.prob_positif, 'bg-teal-700 dark:bg-teal-500'],
+          ['Probabilitas Negatif', r.prob_negatif, 'bg-rose-700 dark:bg-rose-500'],
+        ].map(([lab, val, bar]) => (
+          <div key={lab}>
+            <div className="flex justify-between font-medium">
+              <span className="text-zinc-600 dark:text-zinc-400">{lab}</span>
+              <span className="font-mono font-semibold text-zinc-900 dark:text-white">{num(val * 100, 2)}%</span>
             </div>
-          ))}
-        </div>
-
-        <p className="mt-4 border-t border-ocean-outline/20 pt-3 text-xs leading-relaxed text-ocean-muted">
-          <b>Metode:</b> {desc}
-        </p>
+            <div className="mt-1 h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+              <div className={`h-full rounded-full ${bar}`} style={{ width: `${val * 100}%` }} />
+            </div>
+          </div>
+        ))}
       </div>
+
+      <p className="mt-4 border-t border-zinc-100 pt-3 text-[11px] leading-relaxed text-zinc-500 dark:border-zinc-800">
+        {note}
+      </p>
     </div>
   )
 }
@@ -170,24 +148,17 @@ export default function Playground() {
   const wordCount = text.trim() ? text.trim().split(/\s+/).filter(Boolean).length : 0
 
   return (
-    <div className="space-y-8">
-      {/* Exact BeachFinder Tab 3 Centered Header */}
-      <CenteredHeader
-        pillIcon={Sparkles}
-        pillText="Mesin Inferensi Sentimen Real-Time (MNB & KNN)"
-        title="Uji Sentimen Ulasan Pemain Secara Langsung"
-        desc="Algoritma memproses teks ulasan melalui tahapan normalisasi slang, Sastrawi stemming, dan pengikatan negasi sebelum menghitung skor probabilitas pada kedua model."
+    <div className="space-y-6">
+      <PageHead
+        tag="Simulasi Inferensi Live"
+        title="Uji Coba Klasifikasi Sentimen Real-Time"
+        desc="Pilih skenario contoh atau ketik ulasan pemain Genshin Impact untuk melihat hasil preprocessing bertahap dan prediksi Naive Bayes vs KNN."
       />
 
-      {/* Exact BeachFinder Tab 3 Interactive Persona Playground Card */}
-      <div className="fade-up rounded-3xl border border-ocean-outline/30 bg-white p-6 shadow-xs sm:p-8">
-        <p className="mb-4 text-xs font-extrabold uppercase tracking-wider text-ocean-navy">
-          1. PILIH SKENARIO CONTOH ULASAN PEMAIN:
-        </p>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <Panel title="Input Teks Ulasan" subtitle="Pilih salah satu skenario uji atau tulis ulasan Anda sendiri">
+        <div className="mb-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
           {SCENARIOS.map((s) => {
-            const active = selectedId === s.id && text === s.text
+            const on = selectedId === s.id && text === s.text
             return (
               <button
                 key={s.id}
@@ -197,162 +168,115 @@ export default function Playground() {
                   setRes(null)
                   setErr(null)
                 }}
-                className={`flex flex-col justify-between rounded-2xl p-5 text-left transition-all ${
-                  active
-                    ? 'border-2 border-brand bg-white shadow-coastal'
-                    : 'border border-ocean-outline/30 bg-surface-low hover:border-brand/40 hover:bg-surface-container'
+                className={`flex flex-col justify-between rounded-lg border p-3 text-left transition-colors ${
+                  on
+                    ? 'border-teal-700 bg-teal-50/60 dark:border-teal-400 dark:bg-teal-500/15'
+                    : 'border-zinc-200 bg-[#FAFAFA] hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-900/50'
                 }`}
               >
                 <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div
-                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
-                        active ? 'bg-brand text-white' : 'bg-white text-ocean-navy shadow-xs'
-                      }`}
-                    >
-                      <s.icon size={19} />
-                    </div>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
-                        active ? 'bg-brand text-white' : 'bg-white/80 text-ocean-muted'
-                      }`}
-                    >
-                      {s.priority}
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono text-[10px] font-bold uppercase text-teal-700 dark:text-teal-400">
+                      {s.tag}
                     </span>
+                    {on && <span className="font-mono text-[10px] font-bold text-teal-700 dark:text-teal-300">Aktif</span>}
                   </div>
-                  <h4 className="mt-3.5 text-sm font-extrabold text-ocean-navy">{s.title}</h4>
-                  <p className="mt-1 text-xs leading-relaxed text-ocean-muted">{s.desc}</p>
-                </div>
-
-                <div className="mt-4 border-t border-ocean-outline/25 pt-2.5 text-xs font-extrabold">
-                  {active ? (
-                    <span className="text-brand">✓ Terpilih</span>
-                  ) : (
-                    <span className="text-brand-deep">Pilih Skenario</span>
-                  )}
+                  <p className="mt-1 text-xs font-semibold text-zinc-900 dark:text-white">{s.title}</p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-zinc-500">{s.desc}</p>
                 </div>
               </button>
             )
           })}
         </div>
 
-        {/* Step 2: Textarea Input */}
-        <div className="mt-7 border-t border-ocean-outline/30 pt-6">
-          <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-            <label className="text-xs font-extrabold uppercase tracking-wider text-ocean-navy">
-              2. TULIS ATAU SUNTING TEKS ULASAN GENSHIN IMPACT:
-            </label>
-            <span className="text-xs font-bold text-brand-deep">{wordCount} Kata Terdeteksi</span>
+        <textarea
+          className="field min-h-[120px] resize-y leading-relaxed"
+          value={text}
+          maxLength={3000}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Tulis ulasan pemain di sini…"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) run()
+          }}
+        />
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <span className="font-mono text-xs text-zinc-400">
+            {wordCount} kata · Ctrl/⌘ + Enter
+          </span>
+          <div className="flex gap-2">
+            <button
+              className="btn-outline"
+              onClick={() => {
+                setText('')
+                setRes(null)
+                setErr(null)
+              }}
+            >
+              <RotateCcw size={13} /> Reset
+            </button>
+            <button className="btn-primary" onClick={run} disabled={loading || !text.trim()}>
+              {loading && <Loader2 size={14} className="animate-spin" />}
+              Analisis Sentimen
+            </button>
           </div>
-
-          <textarea
-            className="input-coastal min-h-[125px] resize-y leading-relaxed"
-            value={text}
-            maxLength={3000}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Ketik ulasan pemain di sini… (mis. 'Grafiknya keren tapi gachanya pelit bgt')"
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) run()
-            }}
-          />
-
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <span className="text-xs font-medium text-ocean-muted">
-              Tekan <b>Ctrl/⌘ + Enter</b> atau klik tombol di kanan untuk menjalankan prediksi
-            </span>
-            <div className="flex items-center gap-2.5">
-              <button
-                className="btn-soft"
-                onClick={() => {
-                  setText('')
-                  setRes(null)
-                  setErr(null)
-                }}
-              >
-                <RotateCcw size={15} /> Reset
-              </button>
-              <button className="btn-brand" onClick={run} disabled={loading || !text.trim()}>
-                {loading ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
-                Analisis Sentimen Sekarang
-              </button>
-            </div>
-          </div>
-
-          {err && (
-            <div className="mt-4">
-              <ErrorBox msg={err} />
-            </div>
-          )}
         </div>
-      </div>
 
-      {/* Scored Results Section */}
+        {err && <div className="mt-4"><ErrorBox msg={err} /></div>}
+      </Panel>
+
       {res && (
-        <div className="space-y-8 fade-up">
-          <div>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 className="text-xl font-extrabold text-ocean-navy">
-                  Hasil Prediksi Komparasi Kedua Algoritma
-                </h2>
-                <p className="text-xs font-medium text-ocean-muted">
-                  {res.agree
-                    ? 'Kedua model sepakat memberikan label sentimen yang sama.'
-                    : 'Kedua model berbeda pendapat — merujuk uji McNemar (p < 0,001), prediksi Naive Bayes lebih andal.'}
-                </p>
-              </div>
-              <span className={res.agree ? 'chip-pos' : 'chip-knn'}>
-                <CheckCircle2 size={13} /> {res.agree ? 'Model Sepakat' : 'Prediksi Berbeda'}
-              </span>
-            </div>
-
-            <div className="grid gap-6 md:grid-cols-2">
-              <ResultCard
-                title="Multinomial Naive Bayes"
-                badge="MNB"
-                r={res.naive_bayes}
-                desc="Probabilitas posterior MultinomialNB pada TF-IDF n-gram (1,2) + SMOTE dengan smoothing α = 0,5."
-              />
-              <ResultCard
-                title="K-Nearest Neighbors (KNN)"
-                badge="KNN"
-                r={res.knn}
-                desc="Proporsi jarak berbobot (weights = distance) dari K = 9 tetangga terdekat menggunakan cosine distance."
-              />
+        <div className="space-y-6 fade-in">
+          <div className="box flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-xs">
+            <span className="font-semibold text-zinc-900 dark:text-white">
+              {res.agree ? 'Kedua model sepakat memberikan prediksi yang sama.' : 'Kedua model berbeda pendapat — prediksi Naive Bayes lebih direkomendasikan (McNemar p < 0,001).'}
+            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-zinc-500">NB:</span> <LabelChip label={res.naive_bayes.label} />
+              <span className="text-zinc-500">KNN:</span> <LabelChip label={res.knn.label} />
             </div>
           </div>
 
-          {/* Step-by-Step Preprocessing Table */}
-          <SectionCard
-            title="Visualisasi Pipeline Preprocessing Real-Time (Tahap 1–7)"
-            subtitle="Kuning = token termodifikasi • Merah = token hasil penggabungan negasi (neg_<kata>)"
-          >
-            <div className="overflow-hidden rounded-2xl border border-ocean-outline/30">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[620px]">
-                  <thead>
-                    <tr>
-                      <th className="th-coastal w-64">Tahapan Preprocessing</th>
-                      <th className="th-coastal">Hasil Transformasi Teks / Token</th>
+          <div className="grid gap-5 md:grid-cols-2">
+            <ResultBox
+              title="Multinomial Naive Bayes"
+              tag="NB"
+              r={res.naive_bayes}
+              note="Probabilitas posterior MultinomialNB (TF-IDF n-gram (1,2) + SMOTE, α = 0,5)."
+            />
+            <ResultBox
+              title="K-Nearest Neighbors (KNN)"
+              tag="KNN"
+              r={res.knn}
+              note="Proporsi bobot jarak kosinus dari K = 9 tetangga terdekat (weights = distance)."
+            />
+          </div>
+
+          <Panel title="Jejak Preprocessing Real-Time (Tahap 1–7)" subtitle="Kuning = token berubah · Merah = token negasi (neg_<kata>)">
+            <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-800">
+              <table className="w-full min-w-[600px]">
+                <thead>
+                  <tr>
+                    <th className="th w-60">Tahap</th>
+                    <th className="th">Hasil Transformasi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                  {STEPS.map(([k, title, desc], i) => (
+                    <tr key={k}>
+                      <td className="td align-top">
+                        <p className="font-semibold text-zinc-900 dark:text-white">{title}</p>
+                        <p className="text-[11px] text-zinc-500">{desc}</p>
+                      </td>
+                      <td className="td align-top">
+                        <Tokens text={pp[k]} prev={i > 1 ? pp[STEPS[i - 1][0]] : ''} stepKey={k} />
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody className="divide-y divide-ocean-outline/15">
-                    {STEPS.map(([k, title, desc], i) => (
-                      <tr key={k} className="hover:bg-surface-low/40">
-                        <td className="td-coastal align-top">
-                          <p className="font-extrabold text-ocean-navy">{title}</p>
-                          <p className="mt-0.5 text-xs text-ocean-muted">{desc}</p>
-                        </td>
-                        <td className="td-coastal align-top">
-                          <Tokens text={pp[k]} prev={i > 1 ? pp[STEPS[i - 1][0]] : ''} stepKey={k} />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </SectionCard>
+          </Panel>
         </div>
       )}
     </div>
