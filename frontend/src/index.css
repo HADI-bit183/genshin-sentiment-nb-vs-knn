@@ -6,64 +6,95 @@
   html {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
+    color-scheme: dark;
   }
   body {
-    @apply bg-white text-[#111111] antialiased selection:bg-[#D3FAEA] selection:text-[#065F46];
+    background-color: #0B101D;
+    background-image:
+      radial-gradient(ellipse 75% 45% at 18% 0%, rgba(76, 201, 176, 0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 65% 45% at 85% 6%, rgba(167, 139, 250, 0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 55% 40% at 50% 100%, rgba(211, 188, 142, 0.08) 0%, transparent 65%);
+    background-attachment: fixed;
+    @apply text-[#F5EFE6] antialiased selection:bg-[#D3BC8E]/30 selection:text-[#F0DCAC];
   }
 }
 
-/* Luminous Mint-Aurora Hero Background matching the uploaded reference */
+.font-genshin {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+/* Celestial Starlight & Gold Banner Surface */
 .hero-aurora {
   background:
-    radial-gradient(ellipse 65% 55% at 15% 15%, rgba(167, 243, 208, 0.62) 0%, rgba(255, 255, 255, 0) 68%),
-    radial-gradient(ellipse 55% 60% at 88% 22%, rgba(153, 246, 228, 0.58) 0%, rgba(255, 255, 255, 0) 65%),
-    radial-gradient(ellipse 50% 45% at 52% 88%, rgba(209, 250, 229, 0.42) 0%, rgba(255, 255, 255, 0) 70%),
-    #ffffff;
+    radial-gradient(ellipse 65% 60% at 15% 18%, rgba(76, 201, 176, 0.22) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 60% at 88% 22%, rgba(167, 139, 250, 0.2) 0%, transparent 65%),
+    linear-gradient(135deg, #121A2E 0%, #0E1526 55%, #171E34 100%);
+  border: 1px solid rgba(211, 188, 142, 0.28);
+  box-shadow: 0 20px 55px -24px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(240, 220, 172, 0.16);
 }
 
 .mint-card-glow {
-  background: linear-gradient(180deg, #F7F8F9 0%, #ECFEF5 62%, #CCF7E4 100%);
+  background:
+    radial-gradient(circle at 85% 15%, rgba(76, 201, 176, 0.22), transparent 55%),
+    linear-gradient(160deg, #132A2E 0%, #131F32 62%, #151C2E 100%);
+  border: 1px solid rgba(76, 201, 176, 0.36);
+  box-shadow: 0 12px 32px -16px rgba(76, 201, 176, 0.28), inset 0 1px 0 rgba(167, 243, 208, 0.16);
+}
+
+.electro-card-glow {
+  background:
+    radial-gradient(circle at 85% 15%, rgba(167, 139, 250, 0.22), transparent 55%),
+    linear-gradient(160deg, #1D1836 0%, #151A30 62%, #141B2D 100%);
+  border: 1px solid rgba(167, 139, 250, 0.36);
+  box-shadow: 0 12px 32px -16px rgba(167, 139, 250, 0.28), inset 0 1px 0 rgba(221, 214, 254, 0.15);
+}
+
+.gold-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(211, 188, 142, 0.45), transparent);
 }
 
 @layer components {
   .soft-card {
-    @apply rounded-3xl bg-[#F7F8F9] p-6 sm:p-7 transition-all;
+    @apply rounded-3xl border border-[#D3BC8E]/20 bg-[#182136]/85 p-6 sm:p-7 transition-all shadow-[0_10px_30px_-16px_rgba(0,0,0,0.7)];
   }
   .white-card {
-    @apply rounded-3xl border border-gray-200/80 bg-white p-6 sm:p-7 shadow-[0_6px_28px_-12px_rgba(17,17,17,0.06)];
+    @apply rounded-3xl border border-[#D3BC8E]/25 bg-[#141B2D]/90 p-6 sm:p-7 backdrop-blur-md shadow-[0_14px_40px_-18px_rgba(0,0,0,0.75)];
   }
   .btn-pill {
-    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-45;
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-40;
   }
+  /* Genshin Signature Gold Action Button */
   .btn-ink {
-    @apply btn-pill bg-[#111111] text-white hover:bg-[#2A2A2A];
+    @apply btn-pill bg-gradient-to-b from-[#ECE0C4] via-[#D9C292] to-[#C2A265] text-[#141923] shadow-[0_6px_20px_-6px_rgba(211,188,142,0.55)] ring-1 ring-inset ring-[#FFF7E2]/60 hover:brightness-105 active:scale-[0.99];
   }
+  /* Genshin Signature Dark Translucent Gold-Bordered Button */
   .btn-white {
-    @apply btn-pill border border-gray-200 bg-white text-[#111111] hover:bg-[#F7F8F9];
+    @apply btn-pill border border-[#D3BC8E]/35 bg-[#1B243B]/90 text-[#F5EFE6] hover:border-[#D3BC8E]/80 hover:bg-[#232F4C];
   }
   .chip {
     @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold;
   }
   .chip-pos {
-    @apply chip bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200;
+    @apply chip bg-[#4CC9B0]/15 text-[#7AE6D0] ring-1 ring-inset ring-[#4CC9B0]/40;
   }
   .chip-neg {
-    @apply chip bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200;
+    @apply chip bg-[#F87171]/15 text-[#FCA5A5] ring-1 ring-inset ring-[#F87171]/40;
   }
   .chip-ink {
-    @apply chip bg-[#111111] text-white;
+    @apply chip bg-[#D3BC8E]/20 text-[#F0DCAC] ring-1 ring-inset ring-[#D3BC8E]/45;
   }
   .chip-amber {
-    @apply chip bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200;
+    @apply chip bg-[#A78BFA]/15 text-[#DDD6FE] ring-1 ring-inset ring-[#A78BFA]/40;
   }
   .input-soft {
-    @apply w-full rounded-2xl border border-gray-200/90 bg-[#F7F8F9] px-4 py-2.5 text-xs sm:text-sm text-[#111111] outline-none transition placeholder:text-gray-400 focus:border-[#111111] focus:bg-white;
+    @apply w-full rounded-2xl border border-[#D3BC8E]/25 bg-[#0F1627] px-4 py-2.5 text-xs sm:text-sm text-[#F5EFE6] outline-none transition placeholder:text-[#7E8AA6] focus:border-[#D3BC8E] focus:bg-[#131C31];
   }
   .th-clean {
-    @apply whitespace-nowrap border-b border-gray-200 bg-[#F7F8F9] px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500;
+    @apply whitespace-nowrap border-b border-[#D3BC8E]/20 bg-[#0F1627]/95 px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-[#D3BC8E];
   }
   .td-clean {
-    @apply px-4 py-3.5 align-middle text-[13px] tabular-nums text-gray-700;
+    @apply px-4 py-3.5 align-middle text-[13px] tabular-nums text-[#D8DFEE];
   }
 }
 
@@ -85,9 +116,17 @@
 }
 
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
 .fade-up {
-  animation: fadeUp 0.25s ease-out both;
+  animation: fadeUp 0.28s ease-out both;
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+.float-slow {
+  animation: floatSlow 4.5s ease-in-out infinite;
 }

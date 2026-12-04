@@ -4,10 +4,10 @@ import {
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar,
 } from 'recharts'
 import { Download } from 'lucide-react'
-import { PageHero, Card, useChartTheme } from '../components/ui'
+import { PageHero, Card, useChartTheme, assetUrl } from '../components/ui'
 import { num, pct } from '../lib/format'
 
-function ConfusionCard({ title, cm }) {
+function ConfusionCard({ title, cm, avatar, element }) {
   const [hover, setHover] = useState(null)
   const total = cm.tn + cm.fp + cm.fn + cm.tp
   const correct = cm.tn + cm.tp
@@ -32,17 +32,29 @@ function ConfusionCard({ title, cm }) {
   ]
 
   return (
-    <div className="rounded-3xl bg-[#F7F8F9] p-5">
+    <div className="rounded-3xl border border-[#D3BC8E]/20 bg-[#0F1627] p-5">
       <div className="mb-4 flex items-center justify-between gap-2">
-        <p className="text-sm font-bold text-[#111111]">{title}</p>
-        <span className="font-mono text-xs text-gray-500">
-          Benar: <b className="text-[#111111]">{num(correct)}</b>/{num(total)} ({pct((correct / total) * 100, 2)})
+        <div className="flex items-center gap-3">
+          {avatar && (
+            <img
+              src={assetUrl(avatar)}
+              alt={title}
+              className="h-10 w-10 rounded-xl border border-[#D3BC8E]/40 object-cover"
+            />
+          )}
+          <div>
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#D3BC8E]">{element}</p>
+            <p className="text-sm font-bold text-[#F5EFE6]">{title}</p>
+          </div>
+        </div>
+        <span className="font-mono text-xs text-[#9AA6C0]">
+          Benar: <b className="text-[#F0DCAC]">{num(correct)}</b>/{num(total)} ({pct((correct / total) * 100, 2)})
         </span>
       </div>
 
       <div className="overflow-x-auto">
         <div className="min-w-[290px]">
-          <div className="mb-2 grid grid-cols-[100px_1fr_1fr] gap-2.5 text-center text-[11px] font-semibold text-gray-400">
+          <div className="mb-2 grid grid-cols-[100px_1fr_1fr] gap-2.5 text-center text-[11px] font-semibold text-[#9AA6C0]">
             <div className="text-left">Aktual \ Pred</div>
             <div>Pred. Negatif</div>
             <div>Pred. Positif</div>
@@ -50,9 +62,9 @@ function ConfusionCard({ title, cm }) {
           <div className="space-y-2.5">
             {rows.map((r) => (
               <div key={r.actual} className="grid grid-cols-[100px_1fr_1fr] items-stretch gap-2.5">
-                <div className="flex flex-col justify-center rounded-2xl bg-white px-3 py-2">
-                  <span className="text-xs font-bold text-[#111111]">{r.actual}</span>
-                  <span className="font-mono text-[10px] text-gray-400">n = {num(r.sum)}</span>
+                <div className="flex flex-col justify-center rounded-2xl border border-[#D3BC8E]/15 bg-[#182136] px-3 py-2">
+                  <span className="text-xs font-bold text-[#F5EFE6]">{r.actual}</span>
+                  <span className="font-mono text-[10px] text-[#9AA6C0]">n = {num(r.sum)}</span>
                 </div>
                 {r.cells.map((c) => {
                   const rowPct = (c.v / r.sum) * 100
@@ -62,14 +74,16 @@ function ConfusionCard({ title, cm }) {
                       onMouseEnter={() => setHover({ ...c, actual: r.actual, rowPct })}
                       onMouseLeave={() => setHover(null)}
                       className={`cursor-default rounded-2xl p-3.5 text-center transition-all ${
-                        c.ok ? 'mint-card-glow ring-1 ring-emerald-200' : 'bg-white ring-1 ring-rose-200'
+                        c.ok
+                          ? 'mint-card-glow'
+                          : 'border border-[#F87171]/35 bg-[#F87171]/10'
                       }`}
                     >
-                      <p className={`font-mono text-[10px] font-bold uppercase ${c.ok ? 'text-emerald-700' : 'text-rose-600'}`}>
+                      <p className={`font-mono text-[10px] font-bold uppercase ${c.ok ? 'text-[#7AE6D0]' : 'text-[#FCA5A5]'}`}>
                         {c.k} · {c.ok ? 'Benar' : 'Salah'}
                       </p>
-                      <p className="mt-0.5 font-mono text-2xl font-bold text-[#111111]">{num(c.v)}</p>
-                      <p className="font-mono text-[11px] text-gray-500">{pct(rowPct, 1)}</p>
+                      <p className="mt-0.5 font-mono text-2xl font-bold text-[#F5EFE6]">{num(c.v)}</p>
+                      <p className="font-mono text-[11px] text-[#B6C0D6]">{pct(rowPct, 1)}</p>
                     </div>
                   )
                 })}
@@ -79,7 +93,7 @@ function ConfusionCard({ title, cm }) {
         </div>
       </div>
 
-      <p className="mt-3 text-xs text-gray-500">
+      <p className="mt-3 text-xs text-[#9AA6C0]">
         {hover
           ? `${hover.k}: ${num(hover.v)} ulasan ${hover.actual} diprediksi ${hover.pred} (${pct(hover.rowPct, 2)} baris).`
           : 'Arahkan kursor pada sel matriks untuk melihat rincian baris.'}
@@ -147,36 +161,42 @@ export default function Comparison({ summary }) {
   return (
     <div className="space-y-8">
       <PageHero
-        badge={`Evaluasi Himpunan Uji · n = ${num(ev.n_test)}`}
+        badge={`Duel Algoritma · n = ${num(ev.n_test)}`}
         title="Komparasi Model & Uji Signifikansi"
-        desc="Evaluasi menyeluruh Multinomial Naive Bayes vs K-Nearest Neighbors lengkap dengan Confusion Matrix, efisiensi komputasi, dan Uji McNemar Exact."
+        desc="Evaluasi menyeluruh Multinomial Naive Bayes (Anemo) vs K-Nearest Neighbors (Electro) lengkap dengan Confusion Matrix, efisiensi komputasi, dan Uji McNemar Exact."
         right={
           <button onClick={exportMetricsCsv} className="btn-ink">
             <Download size={14} /> Unduh CSV Evaluasi
           </button>
         }
+        character={{
+          img: 'images/char-anemo.jpg',
+          name: 'Anemo Strategist',
+          element: 'ANEMO · PEMENANG RISET',
+          role: 'Naive Bayes 82,45% Akurasi',
+        }}
       />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <div className="mint-card-glow rounded-3xl p-5">
-          <p className="text-xs text-gray-600">Akurasi Naive Bayes</p>
-          <p className="mt-1 font-mono text-3xl font-bold text-[#111111]">{pct(NB.accuracy)}</p>
-          <p className="mt-1 text-xs font-semibold text-emerald-700">+5,77% di atas KNN</p>
+          <p className="text-xs text-[#7AE6D0]">Akurasi Naive Bayes</p>
+          <p className="mt-1 font-mono text-3xl font-bold text-[#F5EFE6]">{pct(NB.accuracy)}</p>
+          <p className="mt-1 text-xs font-semibold text-[#7AE6D0]">+5,77% di atas KNN</p>
+        </div>
+        <div className="electro-card-glow rounded-3xl p-5">
+          <p className="text-xs text-[#DDD6FE]">Akurasi KNN (K = 9)</p>
+          <p className="mt-1 font-mono text-3xl font-bold text-[#F5EFE6]">{pct(KNN.accuracy)}</p>
+          <p className="mt-1 text-xs text-[#B6C0D6]">1.223 dari 1.595 benar</p>
         </div>
         <div className="soft-card !p-5">
-          <p className="text-xs text-gray-500">Akurasi KNN (K = 9)</p>
-          <p className="mt-1 font-mono text-3xl font-bold text-[#111111]">{pct(KNN.accuracy)}</p>
-          <p className="mt-1 text-xs text-gray-500">1.223 dari 1.595 benar</p>
+          <p className="text-xs text-[#D3BC8E]">Recall Positif (NB vs KNN)</p>
+          <p className="mt-1 font-mono text-3xl font-bold text-[#F5EFE6]">0,78</p>
+          <p className="mt-1 text-xs text-[#9AA6C0]">vs KNN 0,61 (FN 235 → 132)</p>
         </div>
         <div className="soft-card !p-5">
-          <p className="text-xs text-gray-500">Recall Positif (NB vs KNN)</p>
-          <p className="mt-1 font-mono text-3xl font-bold text-[#111111]">0,78</p>
-          <p className="mt-1 text-xs text-gray-500">vs KNN 0,61 (FN 235 → 132)</p>
-        </div>
-        <div className="soft-card !p-5">
-          <p className="text-xs text-gray-500">Uji McNemar Exact</p>
-          <p className="mt-1 font-mono text-3xl font-bold text-[#111111]">p &lt; 0,001</p>
-          <p className="mt-1 text-xs text-gray-500">177 vs 85 · Tolak H₀</p>
+          <p className="text-xs text-[#D3BC8E]">Uji McNemar Exact</p>
+          <p className="mt-1 font-mono text-3xl font-bold text-[#F5EFE6]">p &lt; 0,001</p>
+          <p className="mt-1 text-xs text-[#9AA6C0]">177 vs 85 · Tolak H₀</p>
         </div>
       </div>
 
@@ -211,11 +231,11 @@ export default function Comparison({ summary }) {
                 <YAxis domain={[50, 95]} tick={{ fill: t.axis, fontSize: 11 }} axisLine={false} tickLine={false} tickFormatter={(v) => `${v}%`} />
                 <Tooltip {...t.tooltip} formatter={(v) => pct(v)} />
                 <Legend verticalAlign="top" height={34} wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="NB" name="Naive Bayes" fill="#10B981" radius={[6, 6, 0, 0]} maxBarSize={40}>
-                  <LabelList dataKey="NB" position="top" offset={6} formatter={(v) => num(v, 1)} style={{ fill: '#111111', fontSize: 11, fontWeight: 700 }} />
+                <Bar dataKey="NB" name="Naive Bayes (Anemo)" fill="#4CC9B0" radius={[6, 6, 0, 0]} maxBarSize={40}>
+                  <LabelList dataKey="NB" position="top" offset={6} formatter={(v) => num(v, 1)} style={{ fill: '#7AE6D0', fontSize: 11, fontWeight: 700 }} />
                 </Bar>
-                <Bar dataKey="KNN" name="KNN" fill="#F59E0B" radius={[6, 6, 0, 0]} maxBarSize={40}>
-                  <LabelList dataKey="KNN" position="top" offset={6} formatter={(v) => num(v, 1)} style={{ fill: '#6B7280', fontSize: 11, fontWeight: 600 }} />
+                <Bar dataKey="KNN" name="KNN (Electro)" fill="#A78BFA" radius={[6, 6, 0, 0]} maxBarSize={40}>
+                  <LabelList dataKey="KNN" position="top" offset={6} formatter={(v) => num(v, 1)} style={{ fill: '#DDD6FE', fontSize: 11, fontWeight: 600 }} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -229,8 +249,8 @@ export default function Comparison({ summary }) {
                 <PolarGrid stroke={t.grid} />
                 <PolarAngleAxis dataKey="m" tick={{ fill: t.label, fontSize: 11, fontWeight: 600 }} />
                 <PolarRadiusAxis domain={[65, 85]} tickCount={5} angle={45} tick={{ fill: t.axis, fontSize: 10 }} />
-                <Radar name="Naive Bayes" dataKey="NB" stroke="#10B981" fill="#10B981" fillOpacity={0.25} strokeWidth={2.2} />
-                <Radar name="KNN" dataKey="KNN" stroke="#F59E0B" fill="#F59E0B" fillOpacity={0.2} strokeWidth={2.2} />
+                <Radar name="Naive Bayes" dataKey="NB" stroke="#4CC9B0" fill="#4CC9B0" fillOpacity={0.28} strokeWidth={2.2} />
+                <Radar name="KNN" dataKey="KNN" stroke="#A78BFA" fill="#A78BFA" fillOpacity={0.22} strokeWidth={2.2} />
                 <Legend verticalAlign="bottom" height={28} wrapperStyle={{ fontSize: 12 }} />
                 <Tooltip {...t.tooltip} formatter={(v) => pct(v)} />
               </RadarChart>
@@ -240,7 +260,7 @@ export default function Comparison({ summary }) {
       </div>
 
       <Card title="Classification Report per Kelas" subtitle="Precision, Recall, F1-Score & Support pada data uji (n = 1.595)">
-        <div className="overflow-hidden rounded-2xl border border-gray-200/80">
+        <div className="overflow-hidden rounded-2xl border border-[#D3BC8E]/20">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[660px]">
               <thead>
@@ -255,7 +275,7 @@ export default function Comparison({ summary }) {
                   <th className="th-clean text-right">Support</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-[#D3BC8E]/10">
                 {[
                   ['Negatif', 'negatif'],
                   ['Positif', 'positif'],
@@ -265,29 +285,29 @@ export default function Comparison({ summary }) {
                   const isPos = key === 'positif'
                   return (
                     <tr key={key}>
-                      <td className="td-clean font-bold text-[#111111]">{cls}</td>
+                      <td className="td-clean font-bold text-[#F5EFE6]">{cls}</td>
                       <td className="td-clean text-right font-mono">{num(a.precision, 2)}</td>
                       <td className="td-clean text-right font-mono">
                         {isPos ? <span className="chip-pos font-bold">{num(a.recall, 2)}</span> : num(a.recall, 2)}
                       </td>
-                      <td className="td-clean text-right font-mono font-bold">{num(a.f1, 2)}</td>
+                      <td className="td-clean text-right font-mono font-bold text-[#F5EFE6]">{num(a.f1, 2)}</td>
                       <td className="td-clean text-right font-mono">{num(b.precision, 2)}</td>
                       <td className="td-clean text-right font-mono">
                         {isPos ? <span className="chip-neg font-bold">{num(b.recall, 2)}</span> : num(b.recall, 2)}
                       </td>
-                      <td className="td-clean text-right font-mono font-bold">{num(b.f1, 2)}</td>
-                      <td className="td-clean text-right font-mono text-gray-500">{num(a.support)}</td>
+                      <td className="td-clean text-right font-mono font-bold text-[#F5EFE6]">{num(b.f1, 2)}</td>
+                      <td className="td-clean text-right font-mono text-[#9AA6C0]">{num(a.support)}</td>
                     </tr>
                   )
                 })}
-                <tr className="bg-[#F7F8F9] font-bold">
-                  <td className="td-clean text-[#111111]">Macro Average</td>
+                <tr className="bg-[#0F1627] font-bold">
+                  <td className="td-clean text-[#F0DCAC]">Macro Average</td>
                   <td className="td-clean text-right font-mono">{num(NB.precision_macro / 100, 4)}</td>
                   <td className="td-clean text-right font-mono">{num(NB.recall_macro / 100, 4)}</td>
-                  <td className="td-clean text-right font-mono text-emerald-700">{num(NB.f1_macro / 100, 4)}</td>
+                  <td className="td-clean text-right font-mono text-[#7AE6D0]">{num(NB.f1_macro / 100, 4)}</td>
                   <td className="td-clean text-right font-mono">{num(KNN.precision_macro / 100, 4)}</td>
                   <td className="td-clean text-right font-mono">{num(KNN.recall_macro / 100, 4)}</td>
-                  <td className="td-clean text-right font-mono text-amber-700">{num(KNN.f1_macro / 100, 4)}</td>
+                  <td className="td-clean text-right font-mono text-[#DDD6FE]">{num(KNN.f1_macro / 100, 4)}</td>
                   <td className="td-clean text-right font-mono">{num(ev.n_test)}</td>
                 </tr>
               </tbody>
@@ -298,8 +318,18 @@ export default function Comparison({ summary }) {
 
       <Card title="Confusion Matrix Berdampingan" subtitle="Arahkan kursor pada sel matriks untuk melihat proporsi baris">
         <div className="grid gap-6 lg:grid-cols-2">
-          <ConfusionCard title="Multinomial Naive Bayes" cm={NB.confusion_matrix} />
-          <ConfusionCard title="K-Nearest Neighbors (K = 9)" cm={KNN.confusion_matrix} />
+          <ConfusionCard
+            title="Multinomial Naive Bayes"
+            element="ANEMO · MODEL TERBAIK"
+            avatar="images/char-anemo.jpg"
+            cm={NB.confusion_matrix}
+          />
+          <ConfusionCard
+            title="K-Nearest Neighbors (K = 9)"
+            element="ELECTRO · PEMBANDING"
+            avatar="images/char-electro.jpg"
+            cm={KNN.confusion_matrix}
+          />
         </div>
       </Card>
 
@@ -313,49 +343,49 @@ export default function Comparison({ summary }) {
                 <YAxis type="category" dataKey="m" width={72} tick={{ fill: t.label, fontSize: 12, fontWeight: 600 }} axisLine={false} tickLine={false} />
                 <Tooltip {...t.tooltip} formatter={(v) => `${num(v, 4)} detik`} />
                 <Legend verticalAlign="top" height={32} wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="NB" name="Naive Bayes" fill="#10B981" radius={[0, 6, 6, 0]} barSize={18}>
-                  <LabelList dataKey="NB" position="right" offset={6} formatter={(v) => `${num(v, 4)} dtk`} style={{ fill: '#111111', fontSize: 11 }} />
+                <Bar dataKey="NB" name="Naive Bayes" fill="#4CC9B0" radius={[0, 6, 6, 0]} barSize={18}>
+                  <LabelList dataKey="NB" position="right" offset={6} formatter={(v) => `${num(v, 4)} dtk`} style={{ fill: '#7AE6D0', fontSize: 11 }} />
                 </Bar>
-                <Bar dataKey="KNN" name="KNN" fill="#F59E0B" radius={[0, 6, 6, 0]} barSize={18}>
-                  <LabelList dataKey="KNN" position="right" offset={6} formatter={(v) => `${num(v, 4)} dtk`} style={{ fill: '#6B7280', fontSize: 11 }} />
+                <Bar dataKey="KNN" name="KNN" fill="#A78BFA" radius={[0, 6, 6, 0]} barSize={18}>
+                  <LabelList dataKey="KNN" position="right" offset={6} formatter={(v) => `${num(v, 4)} dtk`} style={{ fill: '#DDD6FE', fontSize: 11 }} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="mt-2 text-xs text-gray-500">
-            Prediksi NB <b>~7,55× lebih cepat</b> ({num(NB.predict_sec, 4)} dtk vs {num(KNN.predict_sec, 4)} dtk pada KNN).
+          <p className="mt-2 text-xs text-[#9AA6C0]">
+            Prediksi NB <b className="text-[#7AE6D0]">~7,55× lebih cepat</b> ({num(NB.predict_sec, 4)} dtk vs {num(KNN.predict_sec, 4)} dtk pada KNN).
           </p>
         </Card>
 
         <Card title="Uji Signifikansi McNemar Exact (α = 0,05)" subtitle="Pasangan prediksi berbeda (discordant pairs)">
           <div className="grid grid-cols-2 gap-3">
             <div className="mint-card-glow rounded-2xl p-4 text-center">
-              <p className="text-xs font-semibold text-gray-600">NB Benar · KNN Salah (b)</p>
-              <p className="mt-1 font-mono text-3xl font-bold text-[#111111]">{M.nb_right_knn_wrong}</p>
+              <p className="text-xs font-semibold text-[#7AE6D0]">NB Benar · KNN Salah (b)</p>
+              <p className="mt-1 font-mono text-3xl font-bold text-[#F5EFE6]">{M.nb_right_knn_wrong}</p>
             </div>
-            <div className="rounded-2xl bg-[#F7F8F9] p-4 text-center">
-              <p className="text-xs font-semibold text-gray-500">NB Salah · KNN Benar (c)</p>
-              <p className="mt-1 font-mono text-3xl font-bold text-[#111111]">{M.nb_wrong_knn_right}</p>
+            <div className="electro-card-glow rounded-2xl p-4 text-center">
+              <p className="text-xs font-semibold text-[#DDD6FE]">NB Salah · KNN Benar (c)</p>
+              <p className="mt-1 font-mono text-3xl font-bold text-[#F5EFE6]">{M.nb_wrong_knn_right}</p>
             </div>
           </div>
 
-          <div className="mt-4 flex h-4 overflow-hidden rounded-full text-[10px] font-bold text-white">
-            <div className="grid place-items-center bg-emerald-500" style={{ width: `${bPct}%` }}>{pct(bPct, 1)}</div>
-            <div className="grid place-items-center bg-amber-500" style={{ width: `${100 - bPct}%` }}>{pct(100 - bPct, 1)}</div>
+          <div className="mt-4 flex h-4 overflow-hidden rounded-full text-[10px] font-bold text-[#0B101D]">
+            <div className="grid place-items-center bg-[#4CC9B0]" style={{ width: `${bPct}%` }}>{pct(bPct, 1)}</div>
+            <div className="grid place-items-center bg-[#A78BFA]" style={{ width: `${100 - bPct}%` }}>{pct(100 - bPct, 1)}</div>
           </div>
 
           <div className="mt-4 grid grid-cols-3 gap-2.5 text-center text-xs">
-            <div className="rounded-2xl bg-[#F7F8F9] p-3">
-              <p className="text-gray-500">p-value</p>
-              <p className="mt-0.5 font-mono font-bold text-[#111111]">{M.p_value_text}</p>
+            <div className="rounded-2xl border border-[#D3BC8E]/15 bg-[#0F1627] p-3">
+              <p className="text-[#9AA6C0]">p-value</p>
+              <p className="mt-0.5 font-mono font-bold text-[#F5EFE6]">{M.p_value_text}</p>
             </div>
-            <div className="rounded-2xl bg-[#F7F8F9] p-3">
-              <p className="text-gray-500">Pembulatan</p>
-              <p className="mt-0.5 font-mono font-bold text-[#111111]">{M.p_value_rounded}</p>
+            <div className="rounded-2xl border border-[#D3BC8E]/15 bg-[#0F1627] p-3">
+              <p className="text-[#9AA6C0]">Pembulatan</p>
+              <p className="mt-0.5 font-mono font-bold text-[#F5EFE6]">{M.p_value_rounded}</p>
             </div>
             <div className="mint-card-glow rounded-2xl p-3">
-              <p className="text-emerald-800">Keputusan</p>
-              <p className="mt-0.5 font-bold text-[#111111]">Tolak H₀</p>
+              <p className="text-[#7AE6D0]">Keputusan</p>
+              <p className="mt-0.5 font-bold text-[#F5EFE6]">Tolak H₀</p>
             </div>
           </div>
         </Card>

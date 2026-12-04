@@ -1,11 +1,82 @@
 import { useState } from 'react'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LabelList,
-  PieChart, Pie, Cell, AreaChart, Area,
+  PieChart, Pie, Cell,
 } from 'recharts'
-import { ArrowRight, Zap, Globe, MousePointerClick, ChevronDown } from 'lucide-react'
-import { useChartTheme } from '../components/ui'
+import { ArrowRight, ChevronDown } from 'lucide-react'
+import { useChartTheme, VisionStar, assetUrl } from '../components/ui'
 import { num, pct } from '../lib/format'
+
+const CHARACTERS = [
+  {
+    id: 'nb',
+    name: 'Anemo Strategist',
+    alias: 'Multinomial Naive Bayes',
+    element: 'ANEMO · MODEL TERBAIK',
+    rarity: '★★★★★',
+    accent: 'text-[#7AE6D0]',
+    border: 'border-[#4CC9B0]/45',
+    glow: 'mint-card-glow',
+    img: 'images/char-anemo.jpg',
+    statLabel: 'Akurasi Uji',
+    statValue: '82,45%',
+    subStat: 'F1-Macro 81,46% · 7,55× lebih cepat',
+    quote: 'Ringan dan presisi seperti hembusan angin Mondstadt — menang signifikan (p < 0,001) dengan Recall Positif 0,78.',
+    page: 'compare',
+    cta: 'Buka Komparasi',
+  },
+  {
+    id: 'knn',
+    name: 'Electro Vanguard',
+    alias: 'K-Nearest Neighbors (K = 9)',
+    element: 'ELECTRO · PEMBANDING',
+    rarity: '★★★★',
+    accent: 'text-[#DDD6FE]',
+    border: 'border-[#A78BFA]/45',
+    glow: 'electro-card-glow',
+    img: 'images/char-electro.jpg',
+    statLabel: 'Akurasi Uji',
+    statValue: '76,68%',
+    subStat: 'Cosine Distance · Weights Distance',
+    quote: 'Mengukur kedekatan 9 tetangga terdekat pada ruang TF-IDF 6.378 ulasan latih dengan presisi kelas negatif 0,78.',
+    page: 'compare',
+    cta: 'Lihat Confusion Matrix',
+  },
+  {
+    id: 'eda',
+    name: 'Pyro Archivist',
+    alias: 'Korpus & Validasi IndoRoBERTa',
+    element: 'PYRO · ARSIP ULASAN',
+    rarity: '★★★★★',
+    accent: 'text-[#FCA5A5]',
+    border: 'border-[#F87171]/45',
+    glow: 'soft-card',
+    img: 'images/char-pyro.jpg',
+    statLabel: 'Korpus Bersih',
+    statValue: '7.973',
+    subStat: 'Disaring dari 20.000 ulasan Play Store',
+    quote: 'Merekam dinamika suara Traveler Indonesia — mulai dari pujian grafik & musik hingga keluhan gacha & skip dialog.',
+    page: 'eda',
+    cta: 'Jelajahi EDA',
+  },
+  {
+    id: 'guide',
+    name: 'Celestial Guide',
+    alias: 'Uji Sentimen Real-Time',
+    element: 'CELESTIA · PEMANDU AI',
+    rarity: '★★★★★',
+    accent: 'text-[#F0DCAC]',
+    border: 'border-[#D3BC8E]/45',
+    glow: 'soft-card',
+    img: 'images/char-guide.jpg',
+    statLabel: 'Pipeline',
+    statValue: '10 Tahap',
+    subStat: 'Sastrawi + Negasi neg_ + TF-IDF',
+    quote: 'Pemandu petualangan Teyvat siap menguji ulasanmu secara langsung di browser tanpa server eksternal!',
+    page: 'playground',
+    cta: 'Coba Uji Live',
+  },
+]
 
 const FINDINGS = [
   {
@@ -55,8 +126,11 @@ export default function Overview({ summary, go, onOpenAuthors }) {
   const D = summary.dataset
   const ev = P.evaluation
   const t = useChartTheme()
+  const [charIdx, setCharIdx] = useState(0)
   const [openAcc, setOpenAcc] = useState(0)
   const [openFaq, setOpenFaq] = useState(0)
+
+  const activeChar = CHARACTERS[charIdx]
 
   const metrics = [
     { m: 'Accuracy', NB: ev.naive_bayes.accuracy, KNN: ev.knn.accuracy },
@@ -66,191 +140,239 @@ export default function Overview({ summary, go, onOpenAuthors }) {
   ]
 
   const pieData = [
-    { name: 'Negatif', value: P.labeling.negatif, pct: '62,0%', color: '#111111' },
-    { name: 'Positif', value: P.labeling.positif, pct: '38,0%', color: '#10B981' },
-    { name: 'Netral Dialihkan', value: P.labeling.neutral_redirected, pct: '3,6%', color: '#F59E0B' },
+    { name: 'Negatif', value: P.labeling.negatif, pct: '62,0%', color: '#F87171' },
+    { name: 'Positif', value: P.labeling.positif, pct: '38,0%', color: '#4CC9B0' },
+    { name: 'Netral Dialihkan', value: P.labeling.neutral_redirected, pct: '3,6%', color: '#D3BC8E' },
   ]
 
   return (
     <div className="space-y-16 pb-6">
-      {/* 1. HERO SECTION (Mint-Aurora Split + Interactive Device Preview Card) */}
-      <section className="hero-aurora fade-up overflow-hidden rounded-[36px] border border-emerald-100/80 px-6 py-10 sm:px-10 sm:py-14 lg:px-14">
-        <div className="grid items-center gap-12 lg:grid-cols-12">
+      {/* 1. GENSHIN IMPACT HERO BANNER WITH TEYVAT BACKDROP & INTERACTIVE CHARACTER SHOWCASE */}
+      <section className="fade-up relative overflow-hidden rounded-[36px] border border-[#D3BC8E]/35 shadow-[0_24px_70px_-24px_rgba(0,0,0,0.9)]">
+        {/* Teyvat Background Image */}
+        <img
+          src={assetUrl('images/hero-teyvat.jpg')}
+          alt="Teyvat Landscape"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-55"
+        />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(100deg, rgba(11,16,29,0.95) 0%, rgba(11,16,29,0.84) 48%, rgba(11,16,29,0.68) 100%)',
+          }}
+        />
+
+        <div className="relative grid items-center gap-10 px-6 py-10 sm:px-10 sm:py-14 lg:grid-cols-12 lg:px-14">
           {/* Left Copy & CTAs */}
           <div className="lg:col-span-6">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/90 px-3.5 py-1 text-xs font-semibold text-emerald-800 shadow-xs ring-1 ring-emerald-200/70">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Penelitian S1 Informatika · Universitas Teknokrat Indonesia
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#D3BC8E]/45 bg-[#0B101D]/80 px-3.5 py-1 text-xs font-semibold text-[#F0DCAC] backdrop-blur-md">
+              <VisionStar className="h-3 w-3 text-[#D3BC8E]" />
+              Teyvat Sentiment Chronicle · Universitas Teknokrat Indonesia
             </span>
 
-            <h1 className="mt-5 text-4xl font-bold leading-[1.1] tracking-tight text-[#111111] sm:text-5xl">
-              Analisis Sentimen,
+            <h1 className="font-genshin mt-5 text-3xl font-bold leading-[1.15] tracking-wide text-[#F5EFE6] sm:text-5xl">
+              Analisis Sentimen
               <br />
-              Naive Bayes &amp; KNN.
+              <span className="bg-gradient-to-r from-[#F6E6BF] via-[#D3BC8E] to-[#7AE6D0] bg-clip-text text-transparent">
+                Genshin Impact
+              </span>
             </h1>
 
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-gray-600 sm:text-[15px]">
-              Komparasi performa klasifikasi sentimen pemain <b>Genshin Impact</b> pada{' '}
-              <b>{num(D.rows)}</b> ulasan Google Play Store menggunakan IndoRoBERTa, TF-IDF (1,2), SMOTE, dan Uji McNemar Exact.
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#CBD5E8] sm:text-[15px]">
+              Komparasi performa <b className="text-[#7AE6D0]">Multinomial Naive Bayes</b> dan{' '}
+              <b className="text-[#DDD6FE]">K-Nearest Neighbors (KNN)</b> pada{' '}
+              <b className="text-[#F0DCAC]">{num(D.rows)}</b> ulasan pemain Google Play Store dengan IndoRoBERTa, TF-IDF (1,2), SMOTE, dan Uji McNemar Exact.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <button onClick={() => go('playground')} className="btn-ink">
-                Uji Sentimen Live
+                ✦ Uji Sentimen Live
               </button>
               <button onClick={() => go('compare')} className="btn-white">
                 Lihat Komparasi <ArrowRight size={14} />
               </button>
             </div>
 
-            {/* Overlapping Author Avatars + Big Stat (Matching "50k Downloads") */}
+            {/* Overlapping Genshin Character Party Avatars + Authors */}
             <div className="mt-9 flex items-center gap-4">
               <button onClick={onOpenAuthors} className="flex -space-x-2.5" title="Lihat Tim Peneliti">
-                {P.meta.authors.map((a, idx) => (
-                  <span
-                    key={a}
-                    className={`grid h-9 w-9 place-items-center rounded-full border-2 border-white text-[11px] font-bold text-white shadow-xs ${
-                      idx % 2 === 0 ? 'bg-[#111111]' : 'bg-emerald-600'
-                    }`}
-                  >
-                    {a.split(' ').map((w) => w[0]).slice(0, 2).join('')}
-                  </span>
+                {CHARACTERS.map((c) => (
+                  <img
+                    key={c.id}
+                    src={assetUrl(c.img)}
+                    alt={c.name}
+                    className="h-10 w-10 rounded-full border-2 border-[#D3BC8E] object-cover shadow-md"
+                  />
                 ))}
               </button>
               <div>
-                <p className="text-xl font-bold tracking-tight tabular-nums text-[#111111]">
-                  {num(D.rows)} Ulasan
+                <p className="font-mono text-lg font-bold tracking-tight tabular-nums text-[#F0DCAC]">
+                  {num(D.rows)} Ulasan Traveler
                 </p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-[#B6C0D6]">
                   Hadi Priono, M. Ba&apos;asith Z., Ukhvi K. Salma, Noni F. Wardani
                 </p>
               </div>
             </div>
           </div>
 
-          {/* Right Live Mockup Preview Card with Floating Callouts */}
-          <div className="relative mx-auto w-full max-w-md lg:col-span-6">
-            <div className="rounded-[32px] border-[6px] border-[#111111] bg-white p-5 shadow-[0_24px_60px_-20px_rgba(17,17,17,0.2)]">
-              <div className="mx-auto mb-4 h-1.5 w-16 rounded-full bg-gray-200" />
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="text-xs font-medium text-gray-500">Akurasi Model Terbaik</p>
-                  <p className="text-sm font-bold text-[#111111]">Multinomial Naive Bayes</p>
+          {/* Right Interactive Genshin Character Card Selector */}
+          <div className="lg:col-span-6">
+            <div className="rounded-[30px] border border-[#D3BC8E]/40 bg-[#0E1526]/88 p-5 backdrop-blur-md shadow-[0_20px_50px_-15px_rgba(0,0,0,0.85)]">
+              <div className="grid items-center gap-5 sm:grid-cols-12">
+                <div className="relative sm:col-span-5">
+                  <img
+                    src={assetUrl(activeChar.img)}
+                    alt={activeChar.name}
+                    className="aspect-square w-full rounded-2xl border border-[#D3BC8E]/45 object-cover shadow-xl"
+                  />
+                  <span className="absolute bottom-2.5 left-2.5 rounded-full border border-[#D3BC8E]/40 bg-[#0B101D]/85 px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-widest text-[#F0DCAC]">
+                    {activeChar.rarity}
+                  </span>
                 </div>
-                <div className="text-right">
-                  <p className="font-mono text-2xl font-bold text-[#111111]">{pct(ev.naive_bayes.accuracy)}</p>
-                  <p className="font-mono text-[11px] font-semibold text-emerald-600">
-                    +{num(ev.delta.accuracy, 2)}% vs KNN
+
+                <div className="sm:col-span-7">
+                  <p className={`font-mono text-[10px] font-bold uppercase tracking-widest ${activeChar.accent}`}>
+                    {activeChar.element}
                   </p>
+                  <h2 className="font-genshin mt-1 text-xl font-bold text-[#F5EFE6]">
+                    {activeChar.name}
+                  </h2>
+                  <p className="text-xs font-semibold text-[#D3BC8E]">{activeChar.alias}</p>
+                  <p className="mt-2.5 text-xs leading-relaxed text-[#B6C0D6]">
+                    &ldquo;{activeChar.quote}&rdquo;
+                  </p>
+
+                  <div className="mt-4 flex items-center justify-between rounded-2xl border border-[#D3BC8E]/20 bg-[#151E34] px-4 py-3">
+                    <div>
+                      <p className="text-[10px] uppercase tracking-wider text-[#9AA6C0]">{activeChar.statLabel}</p>
+                      <p className="font-mono text-2xl font-bold text-[#F5EFE6]">{activeChar.statValue}</p>
+                    </div>
+                    <button
+                      onClick={() => go(activeChar.page)}
+                      className="btn-ink !px-3.5 !py-2 text-[11px]"
+                    >
+                      {activeChar.cta} →
+                    </button>
+                  </div>
+                  <p className="mt-2 font-mono text-[11px] text-[#9AA6C0]">{activeChar.subStat}</p>
                 </div>
               </div>
 
-              <div className="mt-4 h-28 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={D.time_trend.series.slice(-12)} margin={{ top: 4, right: 4, left: 4, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="miniMint" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#10B981" stopOpacity={0.28} />
-                        <stop offset="100%" stopColor="#10B981" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <Area type="monotone" dataKey="total" stroke="#10B981" strokeWidth={2.2} fill="url(#miniMint)" />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-
-              <div className="mt-4 space-y-2.5 border-t border-gray-100 pt-4 text-xs">
-                <p className="font-bold text-[#111111]">Ringkasan Evaluasi Uji (n = 1.595)</p>
-                <div className="flex items-center justify-between rounded-2xl bg-[#F7F8F9] px-3.5 py-2.5">
-                  <span className="font-semibold text-[#111111]">Recall Kelas Positif (NB)</span>
-                  <span className="font-mono font-bold text-emerald-600">0,78 (KNN: 0,61)</span>
-                </div>
-                <div className="flex items-center justify-between rounded-2xl bg-[#F7F8F9] px-3.5 py-2.5">
-                  <span className="font-semibold text-[#111111]">Waktu Prediksi NB</span>
-                  <span className="font-mono font-bold text-[#111111]">0,0705 dtk</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Floating White Callout Pills */}
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:mt-0 sm:block">
-              <div className="rounded-2xl border border-gray-100 bg-white px-4 py-3 shadow-lg sm:absolute sm:-left-6 sm:bottom-24">
-                <p className="text-[10px] font-semibold uppercase text-gray-400">F1-Score Macro</p>
-                <p className="font-mono text-lg font-bold text-[#111111]">{pct(ev.naive_bayes.f1_macro)}</p>
-                <p className="text-[11px] font-semibold text-emerald-600">+7,12 pp vs KNN</p>
-              </div>
-              <div className="rounded-2xl border border-gray-100 bg-white px-4 py-3 shadow-lg sm:absolute sm:-right-4 sm:top-28">
-                <p className="text-[10px] font-semibold uppercase text-gray-400">Uji McNemar</p>
-                <p className="font-mono text-lg font-bold text-[#111111]">p &lt; 0,001</p>
-                <p className="text-[11px] text-gray-500">177 vs 85 signifikan</p>
+              {/* Character Switcher Strip (Genshin Official Site Style) */}
+              <div className="mt-5 grid grid-cols-4 gap-2 border-t border-[#D3BC8E]/20 pt-4">
+                {CHARACTERS.map((c, idx) => {
+                  const selected = idx === charIdx
+                  return (
+                    <button
+                      key={c.id}
+                      onClick={() => setCharIdx(idx)}
+                      className={`group flex items-center gap-2 rounded-2xl border p-2 text-left transition-all ${
+                        selected
+                          ? 'border-[#D3BC8E] bg-[#D3BC8E]/15 shadow-[0_0_16px_rgba(211,188,142,0.2)]'
+                          : 'border-[#D3BC8E]/15 bg-[#141C30]/80 hover:border-[#D3BC8E]/45'
+                      }`}
+                    >
+                      <img
+                        src={assetUrl(c.img)}
+                        alt={c.name}
+                        className="h-9 w-9 shrink-0 rounded-xl object-cover"
+                      />
+                      <div className="hidden min-w-0 sm:block">
+                        <p className="truncate text-[11px] font-bold text-[#F5EFE6]">{c.name.split(' ')[0]}</p>
+                        <p className="truncate font-mono text-[10px] text-[#D3BC8E]">{c.statValue}</p>
+                      </div>
+                    </button>
+                  )
+                })}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. MONOCHROME METHOD STRIP (Matching Partner Logo Strip) */}
-      <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 border-y border-gray-100 py-5 text-sm font-bold tracking-tight text-gray-400">
-        <span>IndoRoBERTa</span>
-        <span>TF-IDF (1,2)</span>
-        <span>SMOTE</span>
-        <span>MultinomialNB</span>
-        <span>Cosine KNN</span>
-        <span>McNemar Exact</span>
+      {/* 2. CELESTIAL METHOD STRIP */}
+      <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 border-y border-[#D3BC8E]/20 py-4 text-xs font-semibold tracking-widest uppercase text-[#D3BC8E]/80">
+        <span>✦ IndoRoBERTa</span>
+        <span>✦ TF-IDF (1,2)</span>
+        <span>✦ SMOTE</span>
+        <span>✦ MultinomialNB</span>
+        <span>✦ Cosine KNN</span>
+        <span>✦ McNemar Exact</span>
       </div>
 
-      {/* 3. THREE FEATURE CARDS WITH CENTER MINT GLOW */}
+      {/* 3. FOUR GENSHIN PARTY CHARACTER CARDS (INTERACTIVE NAVIGATION) */}
       <section>
-        <div className="mx-auto max-w-xl text-center">
-          <h2 className="text-2xl font-bold tracking-tight text-[#111111] sm:text-3xl">
-            Tiga Pilar Metodologi &amp; Evaluasi Riset
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#D3BC8E]">
+            ✦ Party Riset Teyvat ✦
+          </p>
+          <h2 className="font-genshin mt-2 text-2xl font-bold tracking-wide text-[#F5EFE6] sm:text-3xl">
+            Empat Pilar &amp; Karakter Penelitian
           </h2>
-          <p className="mt-2 text-sm text-gray-500">
-            Seluruh angka dan pipeline disinkronkan 100% dengan eksperimen naskah penelitian.
+          <p className="mt-2 text-sm text-[#9AA6C0]">
+            Klik kartu karakter di bawah untuk menjelajahi masing-masing modul analisis dan evaluasi model.
           </p>
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          <div onClick={() => go('method')} className="soft-card cursor-pointer hover:shadow-md">
-            <div className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-emerald-600 shadow-xs">
-              <Zap size={18} />
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {CHARACTERS.map((c) => (
+            <div
+              key={c.id}
+              onClick={() => go(c.page)}
+              className="group cursor-pointer overflow-hidden rounded-3xl border border-[#D3BC8E]/25 bg-[#141B2D]/90 transition-all hover:-translate-y-1 hover:border-[#D3BC8E]/70 hover:shadow-[0_18px_40px_-16px_rgba(211,188,142,0.28)]"
+            >
+              <div className="relative h-52 overflow-hidden">
+                <img
+                  src={assetUrl(c.img)}
+                  alt={c.name}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background: 'linear-gradient(180deg, transparent 35%, rgba(20,27,45,0.96) 100%)',
+                  }}
+                />
+                <span className="absolute right-3 top-3 rounded-full border border-[#D3BC8E]/40 bg-[#0B101D]/80 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#F0DCAC]">
+                  {c.rarity}
+                </span>
+                <div className="absolute bottom-3 left-4 right-4">
+                  <p className={`font-mono text-[10px] font-bold uppercase tracking-widest ${c.accent}`}>
+                    {c.element}
+                  </p>
+                  <h3 className="font-genshin text-base font-bold text-[#F5EFE6]">{c.name}</h3>
+                </div>
+              </div>
+              <div className="p-4 pt-3">
+                <p className="text-xs font-semibold text-[#D3BC8E]">{c.alias}</p>
+                <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#9AA6C0]">
+                  {c.quote}
+                </p>
+                <div className="mt-4 flex items-center justify-between border-t border-[#D3BC8E]/15 pt-3 text-xs">
+                  <span className="font-mono font-bold text-[#F5EFE6]">{c.statValue}</span>
+                  <span className="font-semibold text-[#D3BC8E] group-hover:translate-x-0.5 transition-transform">
+                    {c.cta} →
+                  </span>
+                </div>
+              </div>
             </div>
-            <h3 className="mt-12 text-lg font-bold text-[#111111]">Pipeline 10 Tahap</h3>
-            <p className="mt-2 text-xs leading-relaxed text-gray-500">
-              Pembersihan regex, normalisasi kamus slang Indonesia, Sastrawi stemming ber-cache, dan penggabungan negasi <code>neg_&lt;kata&gt;</code>.
-            </p>
-          </div>
-
-          <div onClick={() => go('compare')} className="mint-card-glow cursor-pointer rounded-3xl p-6 sm:p-7 transition-all hover:shadow-md">
-            <div className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-emerald-700 shadow-xs">
-              <Globe size={18} />
-            </div>
-            <h3 className="mt-12 text-lg font-bold text-[#111111]">Keunggulan Naive Bayes</h3>
-            <p className="mt-2 text-xs leading-relaxed text-gray-600">
-              Mencapai akurasi <b>82,45%</b> dan F1-macro <b>81,46%</b> dengan waktu prediksi 7,55× lebih cepat dibanding KNN (76,68%).
-            </p>
-          </div>
-
-          <div onClick={() => go('playground')} className="soft-card cursor-pointer hover:shadow-md">
-            <div className="grid h-11 w-11 place-items-center rounded-2xl bg-white text-[#111111] shadow-xs">
-              <MousePointerClick size={18} />
-            </div>
-            <h3 className="mt-12 text-lg font-bold text-[#111111]">Uji Sentimen Real-Time</h3>
-            <p className="mt-2 text-xs leading-relaxed text-gray-500">
-              Coba langsung model MultinomialNB dan Cosine KNN terhadap ulasan pemain Genshin Impact lengkap dengan jejak preprocessing.
-            </p>
-          </div>
+          ))}
         </div>
       </section>
 
-      {/* 4. SPLIT ACCORDION + LIVE CHART PREVIEW ("Check our Business Model" Style) */}
+      {/* 4. SPLIT ACCORDION + LIVE CHART PREVIEW */}
       <section className="grid items-center gap-10 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <h2 className="text-2xl font-bold leading-snug tracking-tight text-[#111111] sm:text-3xl">
+          <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#4CC9B0]">
+            ✦ Anemo vs Electro
+          </p>
+          <h2 className="font-genshin mt-2 text-2xl font-bold leading-snug tracking-wide text-[#F5EFE6] sm:text-3xl">
             Mengapa Naive Bayes Unggul atas KNN?
           </h2>
 
-          <div className="mt-6 divide-y divide-gray-200">
+          <div className="mt-6 divide-y divide-[#D3BC8E]/20">
             {FINDINGS.map((f, idx) => {
               const open = openAcc === idx
               return (
@@ -259,14 +381,14 @@ export default function Overview({ summary, go, onOpenAuthors }) {
                     onClick={() => setOpenAcc(open ? -1 : idx)}
                     className="flex w-full items-center justify-between gap-3 text-left"
                   >
-                    <span className="text-sm font-bold text-[#111111]">{f.title}</span>
+                    <span className="text-sm font-bold text-[#F5EFE6]">{f.title}</span>
                     <ChevronDown
                       size={16}
-                      className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-180 text-[#111111]' : ''}`}
+                      className={`shrink-0 text-[#D3BC8E] transition-transform ${open ? 'rotate-180' : ''}`}
                     />
                   </button>
                   {open && (
-                    <p className="mt-2.5 text-xs leading-relaxed text-gray-500">{f.body}</p>
+                    <p className="mt-2.5 text-xs leading-relaxed text-[#B6C0D6]">{f.body}</p>
                   )}
                 </div>
               )
@@ -275,28 +397,28 @@ export default function Overview({ summary, go, onOpenAuthors }) {
         </div>
 
         <div className="lg:col-span-7">
-          <div className="soft-card">
+          <div className="white-card">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <p className="text-sm font-bold text-[#111111]">Perbandingan 4 Metrik Evaluasi (%)</p>
-                <p className="text-xs text-gray-500">Data uji stratified n = 1.595 ulasan</p>
+                <p className="text-sm font-bold text-[#F5EFE6]">Perbandingan 4 Metrik Evaluasi (%)</p>
+                <p className="text-xs text-[#9AA6C0]">Data uji stratified n = 1.595 ulasan</p>
               </div>
               <button onClick={() => go('compare')} className="btn-white !py-1.5 !px-3 text-xs">
                 Detail →
               </button>
             </div>
-            <div className="h-64 w-full rounded-2xl bg-white p-4">
+            <div className="h-64 w-full rounded-2xl border border-[#D3BC8E]/15 bg-[#0F1627] p-4">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={metrics} barGap={8} barCategoryGap="24%" margin={{ top: 20, right: 12, left: -12, bottom: 4 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={t.grid} vertical={false} />
                   <XAxis dataKey="m" tick={{ fill: t.axis, fontSize: 11, fontWeight: 600 }} axisLine={false} tickLine={false} dy={6} />
                   <YAxis domain={[60, 90]} tick={{ fill: t.axis, fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip {...t.tooltip} formatter={(v) => pct(v)} />
-                  <Bar dataKey="NB" name="Naive Bayes" fill="#10B981" radius={[6, 6, 0, 0]} maxBarSize={36}>
-                    <LabelList dataKey="NB" position="top" offset={5} formatter={(v) => num(v, 1)} style={{ fill: '#111111', fontSize: 11, fontWeight: 700 }} />
+                  <Bar dataKey="NB" name="Naive Bayes (Anemo)" fill="#4CC9B0" radius={[6, 6, 0, 0]} maxBarSize={36}>
+                    <LabelList dataKey="NB" position="top" offset={5} formatter={(v) => num(v, 1)} style={{ fill: '#7AE6D0', fontSize: 11, fontWeight: 700 }} />
                   </Bar>
-                  <Bar dataKey="KNN" name="KNN" fill="#F59E0B" radius={[6, 6, 0, 0]} maxBarSize={36}>
-                    <LabelList dataKey="KNN" position="top" offset={5} formatter={(v) => num(v, 1)} style={{ fill: '#6B7280', fontSize: 11, fontWeight: 600 }} />
+                  <Bar dataKey="KNN" name="KNN (Electro)" fill="#A78BFA" radius={[6, 6, 0, 0]} maxBarSize={36}>
+                    <LabelList dataKey="KNN" position="top" offset={5} formatter={(v) => num(v, 1)} style={{ fill: '#DDD6FE', fontSize: 11, fontWeight: 600 }} />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
@@ -305,45 +427,45 @@ export default function Overview({ summary, go, onOpenAuthors }) {
         </div>
       </section>
 
-      {/* 5. BIG STACKED NUMBERS + DONUT CARD ("500 / 14M / 15K" Style) */}
-      <section className="rounded-[36px] bg-[#F7F8F9] p-7 sm:p-12">
+      {/* 5. BIG STACKED NUMBERS + DONUT CARD */}
+      <section className="hero-aurora rounded-[36px] p-7 sm:p-12">
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="space-y-7 lg:col-span-5">
             <div>
-              <p className="text-xs font-medium text-gray-500">Korpus Ulasan Bersih</p>
-              <p className="mt-1 font-mono text-4xl font-bold tracking-tight text-[#111111]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#D3BC8E]">Korpus Ulasan Bersih</p>
+              <p className="mt-1 font-mono text-4xl font-bold tracking-tight text-[#F5EFE6]">
                 {num(D.rows)}
               </p>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-[#9AA6C0]">
                 Disaring dari 20.000 ulasan mentah Google Play Store (6.378 latih, 1.595 uji).
               </p>
             </div>
             <div>
-              <p className="text-xs font-medium text-gray-500">Akurasi Multinomial Naive Bayes</p>
-              <p className="mt-1 font-mono text-4xl font-bold tracking-tight text-[#111111]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#4CC9B0]">Akurasi Multinomial Naive Bayes</p>
+              <p className="mt-1 font-mono text-4xl font-bold tracking-tight text-[#F5EFE6]">
                 {pct(ev.naive_bayes.accuracy)}
               </p>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-[#9AA6C0]">
                 Unggul +5,77 poin persentase dari KNN dengan signifikansi p &lt; 0,001.
               </p>
             </div>
             <div>
-              <p className="text-xs font-medium text-gray-500">Kasus Error Analysis Bersama</p>
-              <p className="mt-1 font-mono text-4xl font-bold tracking-tight text-[#111111]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#FCA5A5]">Kasus Error Analysis Bersama</p>
+              <p className="mt-1 font-mono text-4xl font-bold tracking-tight text-[#F5EFE6]">
                 {P.error_analysis.both_wrong}
               </p>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-xs text-[#9AA6C0]">
                 Ulasan uji yang salah diprediksi kedua model akibat sarkasme &amp; opini campuran.
               </p>
             </div>
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-3xl bg-white p-6 shadow-sm sm:p-8">
-              <div className="flex items-center justify-between">
+            <div className="rounded-3xl border border-[#D3BC8E]/25 bg-[#0E1526]/90 p-6 sm:p-8">
+              <div className="flex items-center justify-between gap-3">
                 <div>
-                  <p className="text-sm font-bold text-[#111111]">Proporsi Label Sentimen (IndoRoBERTa)</p>
-                  <p className="text-xs text-gray-500">Kesepakatan rating 75,874% · κ = 0,528</p>
+                  <p className="text-sm font-bold text-[#F5EFE6]">Proporsi Label Sentimen (IndoRoBERTa)</p>
+                  <p className="text-xs text-[#9AA6C0]">Kesepakatan rating 75,874% · κ = 0,528</p>
                 </div>
                 <button onClick={() => go('eda')} className="btn-white !py-1.5 !px-3 text-xs">
                   Buka EDA →
@@ -362,13 +484,13 @@ export default function Overview({ summary, go, onOpenAuthors }) {
                 </div>
                 <div className="space-y-3.5 text-sm">
                   {pieData.map((d) => (
-                    <div key={d.name} className="flex items-center justify-between border-b border-gray-100 pb-2.5 last:border-b-0">
-                      <span className="inline-flex items-center gap-2.5 text-gray-700">
+                    <div key={d.name} className="flex items-center justify-between border-b border-[#D3BC8E]/15 pb-2.5 last:border-b-0">
+                      <span className="inline-flex items-center gap-2.5 text-[#D8DFEE]">
                         <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: d.color }} />
                         {d.name}
                       </span>
-                      <span className="font-mono font-bold text-[#111111]">
-                        {num(d.value)} <span className="font-normal text-gray-400">({d.pct})</span>
+                      <span className="font-mono font-bold text-[#F5EFE6]">
+                        {num(d.value)} <span className="font-normal text-[#9AA6C0]">({d.pct})</span>
                       </span>
                     </div>
                   ))}
@@ -379,13 +501,16 @@ export default function Overview({ summary, go, onOpenAuthors }) {
         </div>
       </section>
 
-      {/* 6. NUMBERED ACCORDION 01–05 ("Control all your bills / FAQ" Style) */}
+      {/* 6. NUMBERED ACCORDION 01–05 */}
       <section className="grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <h2 className="text-2xl font-bold leading-snug tracking-tight text-[#111111] sm:text-3xl">
+          <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#D3BC8E]">
+            ✦ Arsip Akademik
+          </p>
+          <h2 className="font-genshin mt-2 text-2xl font-bold leading-snug tracking-wide text-[#F5EFE6] sm:text-3xl">
             Catatan Metodologis, Keterbatasan &amp; Saran Riset
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-gray-500">
+          <p className="mt-3 text-sm leading-relaxed text-[#9AA6C0]">
             Ringkasan pertanyaan kunci mengenai validitas data, kebocoran stopword informal, serta arah penelitian lanjutan.
           </p>
           <button onClick={() => go('explorer')} className="btn-ink mt-6">
@@ -393,7 +518,7 @@ export default function Overview({ summary, go, onOpenAuthors }) {
           </button>
         </div>
 
-        <div className="divide-y divide-gray-200 lg:col-span-7">
+        <div className="divide-y divide-[#D3BC8E]/20 lg:col-span-7">
           {FAQ_NOTES.map((item, idx) => {
             const open = openFaq === idx
             return (
@@ -402,17 +527,17 @@ export default function Overview({ summary, go, onOpenAuthors }) {
                   onClick={() => setOpenFaq(open ? -1 : idx)}
                   className="flex w-full items-start gap-4 text-left"
                 >
-                  <span className="font-mono text-xs font-bold text-gray-400">{item.no}</span>
-                  <span className={`flex-1 text-sm font-semibold ${open ? 'text-[#111111]' : 'text-gray-600'}`}>
+                  <span className="font-mono text-xs font-bold text-[#D3BC8E]">{item.no}</span>
+                  <span className={`flex-1 text-sm font-semibold ${open ? 'text-[#F5EFE6]' : 'text-[#B6C0D6]'}`}>
                     {item.q}
                   </span>
                   <ChevronDown
                     size={16}
-                    className={`mt-0.5 shrink-0 text-gray-400 transition-transform ${open ? 'rotate-180 text-[#111111]' : ''}`}
+                    className={`mt-0.5 shrink-0 text-[#D3BC8E] transition-transform ${open ? 'rotate-180' : ''}`}
                   />
                 </button>
                 {open && (
-                  <p className="mt-2.5 pl-9 text-xs leading-relaxed text-gray-500">{item.a}</p>
+                  <p className="mt-2.5 pl-9 text-xs leading-relaxed text-[#9AA6C0]">{item.a}</p>
                 )}
               </div>
             )

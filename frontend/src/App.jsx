@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { X, ArrowUpRight } from 'lucide-react'
-import { ThemeCtx, Loading, ErrorBox } from './components/ui'
+import { ThemeCtx, Loading, ErrorBox, VisionStar, assetUrl } from './components/ui'
 import { getSummary, errMsg } from './api'
 import Overview from './pages/Overview'
 import Methodology from './pages/Methodology'
@@ -18,6 +18,13 @@ const NAV = [
   { id: 'playground', label: 'Uji Sentimen', el: Playground },
 ]
 
+const AUTHOR_AVATARS = [
+  'images/char-anemo.jpg',
+  'images/char-electro.jpg',
+  'images/char-pyro.jpg',
+  'images/char-guide.jpg',
+]
+
 function AuthorsModal({ open, onClose, summary }) {
   useEffect(() => {
     const k = (e) => e.key === 'Escape' && onClose()
@@ -30,25 +37,26 @@ function AuthorsModal({ open, onClose, summary }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="fade-up w-full max-w-xl overflow-hidden rounded-[28px] bg-white shadow-2xl"
+        className="fade-up w-full max-w-xl overflow-hidden rounded-[28px] border border-[#D3BC8E]/35 bg-[#12192B] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="hero-aurora flex items-start justify-between gap-3 border-b border-emerald-100 px-7 py-6">
+        <div className="hero-aurora flex items-start justify-between gap-3 border-b border-[#D3BC8E]/25 px-7 py-6">
           <div>
-            <span className="inline-block rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-emerald-800 shadow-xs">
-              Tim Peneliti · Universitas Teknokrat Indonesia
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D3BC8E]/40 bg-[#0B101D]/80 px-3 py-1 text-[11px] font-semibold text-[#F0DCAC]">
+              <VisionStar className="h-3 w-3 text-[#D3BC8E]" />
+              Party Peneliti · Universitas Teknokrat Indonesia
             </span>
-            <h3 className="mt-3 text-lg font-bold leading-snug text-[#111111]">
+            <h3 className="font-genshin mt-3 text-lg font-bold leading-snug text-[#F5EFE6]">
               {P.meta.title}
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-[#111111] shadow-xs hover:bg-gray-100"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#D3BC8E]/30 bg-[#0B101D]/80 text-[#F5EFE6] hover:border-[#D3BC8E]"
             aria-label="Tutup"
           >
             <X size={15} />
@@ -57,20 +65,25 @@ function AuthorsModal({ open, onClose, summary }) {
 
         <div className="space-y-4 p-7">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {P.meta.authors.map((a) => (
-              <div key={a} className="flex items-center gap-3 rounded-2xl bg-[#F7F8F9] p-3.5">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#111111] text-xs font-bold text-white">
-                  {a.split(' ').map((w) => w[0]).slice(0, 2).join('')}
-                </span>
+            {P.meta.authors.map((a, idx) => (
+              <div
+                key={a}
+                className="flex items-center gap-3 rounded-2xl border border-[#D3BC8E]/20 bg-[#182136] p-3.5"
+              >
+                <img
+                  src={assetUrl(AUTHOR_AVATARS[idx % AUTHOR_AVATARS.length])}
+                  alt={a}
+                  className="h-10 w-10 shrink-0 rounded-full border border-[#D3BC8E]/50 object-cover"
+                />
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-bold text-[#111111]">{a}</p>
-                  <p className="text-[11px] text-gray-500">S1 Informatika · FTIK</p>
+                  <p className="truncate text-xs font-bold text-[#F5EFE6]">{a}</p>
+                  <p className="text-[11px] text-[#9AA6C0]">S1 Informatika · FTIK</p>
                 </div>
               </div>
             ))}
           </div>
-          <p className="rounded-2xl bg-[#F7F8F9] p-4 text-xs leading-relaxed text-gray-600">
-            <b>Afiliasi:</b> {P.meta.institution}
+          <p className="rounded-2xl border border-[#D3BC8E]/20 bg-[#0F1627] p-4 text-xs leading-relaxed text-[#B6C0D6]">
+            <b className="text-[#F0DCAC]">Afiliasi:</b> {P.meta.institution}
           </p>
         </div>
       </div>
@@ -106,29 +119,34 @@ export default function App() {
   const Page = current.el
 
   return (
-    <ThemeCtx.Provider value={{ dark: false }}>
-      <div className="flex min-h-screen flex-col bg-white text-[#111111]">
-        {/* Top Clean Navbar (NO Left Sidebar — Matching Uploaded Reference) */}
-        <header className="sticky top-0 z-40 border-b border-gray-100 bg-white/85 backdrop-blur-md">
+    <ThemeCtx.Provider value={{ dark: true }}>
+      <div className="flex min-h-screen flex-col text-[#F5EFE6]">
+        {/* Official Genshin-Style Starry Gold Top Navbar */}
+        <header className="sticky top-0 z-40 border-b border-[#D3BC8E]/25 bg-[#0B101D]/85 backdrop-blur-md">
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <button
               onClick={() => go('overview')}
-              className="shrink-0 text-lg font-extrabold tracking-tight text-[#111111]"
+              className="flex shrink-0 items-center gap-2.5 text-left"
             >
-              SENTIMEN<span className="text-emerald-500">.</span>
+              <span className="grid h-8 w-8 place-items-center rounded-full border border-[#D3BC8E]/50 bg-[#182136] text-[#F0DCAC] shadow-[0_0_16px_rgba(211,188,142,0.28)]">
+                <VisionStar className="h-4 w-4" />
+              </span>
+              <span className="font-genshin text-base font-bold tracking-widest text-[#F5EFE6] sm:text-lg">
+                GENSHIN<span className="text-[#D3BC8E]">.ML</span>
+              </span>
             </button>
 
-            <nav className="no-scrollbar flex items-center gap-1 overflow-x-auto sm:gap-2">
+            <nav className="no-scrollbar flex items-center gap-1 overflow-x-auto sm:gap-1.5">
               {NAV.map((n) => {
                 const active = n.id === current.id
                 return (
                   <button
                     key={n.id}
                     onClick={() => go(n.id)}
-                    className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-colors sm:text-[13px] ${
+                    className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all sm:text-[13px] ${
                       active
-                        ? 'bg-[#EEFDF6] font-bold text-[#111111]'
-                        : 'text-gray-500 hover:text-[#111111]'
+                        ? 'border border-[#D3BC8E]/55 bg-[#D3BC8E]/15 text-[#F0DCAC] shadow-[0_0_14px_rgba(211,188,142,0.18)]'
+                        : 'text-[#9AA6C0] hover:text-[#F5EFE6]'
                     }`}
                   >
                     {n.label}
@@ -148,7 +166,7 @@ export default function App() {
                 onClick={() => go('playground')}
                 className="btn-ink !py-2 !px-4 text-xs"
               >
-                Uji Live
+                ✦ Uji Live
               </button>
             </div>
           </div>
@@ -169,17 +187,24 @@ export default function App() {
           )}
         </main>
 
-        {/* Clean Light Editorial Footer */}
-        <footer className="mt-20 border-t border-gray-100 bg-[#F7F8F9] py-10">
+        {/* Teyvat Celestial Footer */}
+        <footer className="mt-20 border-t border-[#D3BC8E]/20 bg-[#090D18]/95 py-10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-              <div>
-                <p className="text-base font-extrabold tracking-tight text-[#111111]">
-                  SENTIMEN<span className="text-emerald-500">.</span>
-                </p>
-                <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-gray-500">
-                  Analisis Komparasi Algoritma Naive Bayes dan KNN pada Sentimen Pemain Game Genshin Impact — Hadi Priono, Muhammad Ba&apos;asith Zaurdhan, Ukhvi Khilwa Salma, Noni Fifit Wardani.
-                </p>
+              <div className="flex items-start gap-3.5">
+                <img
+                  src={assetUrl('images/char-guide.jpg')}
+                  alt="Teyvat Guide"
+                  className="h-12 w-12 shrink-0 rounded-2xl border border-[#D3BC8E]/40 object-cover"
+                />
+                <div>
+                  <p className="font-genshin flex items-center gap-2 text-base font-bold tracking-widest text-[#F5EFE6]">
+                    GENSHIN<span className="text-[#D3BC8E]">.ML</span>
+                  </p>
+                  <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#9AA6C0]">
+                    Analisis Komparasi Algoritma Naive Bayes dan KNN pada Sentimen Pemain Game Genshin Impact — Hadi Priono, Muhammad Ba&apos;asith Zaurdhan, Ukhvi Khilwa Salma, Noni Fifit Wardani.
+                  </p>
+                </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button onClick={() => setAuthorsOpen(true)} className="btn-white !py-2 !px-4 text-xs">

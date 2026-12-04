@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Loader2, RotateCcw } from 'lucide-react'
-import { PageHero, Card, ErrorBox, LabelChip } from '../components/ui'
+import { PageHero, Card, ErrorBox, LabelChip, assetUrl } from '../components/ui'
 import { predict, errMsg } from '../api'
 import { num } from '../lib/format'
 
@@ -46,9 +46,9 @@ const STEPS = [
 ]
 
 function Tokens({ text, prev, stepKey }) {
-  if (!text) return <span className="italic text-gray-400">(kosong)</span>
+  if (!text) return <span className="italic text-[#7E8AA6]">(kosong)</span>
   if (stepKey === 'input' || stepKey === 'case_folding') {
-    return <p className="break-words text-xs sm:text-sm leading-relaxed text-gray-700 [overflow-wrap:anywhere]">{text}</p>
+    return <p className="break-words text-xs sm:text-sm leading-relaxed text-[#D8DFEE] [overflow-wrap:anywhere]">{text}</p>
   }
   const prevSet = new Set((prev || '').split(/\s+/))
   return (
@@ -61,10 +61,10 @@ function Tokens({ text, prev, stepKey }) {
             key={i}
             className={`inline-block rounded-full px-2.5 py-0.5 font-mono text-xs ${
               neg
-                ? 'bg-rose-600 font-bold text-white'
+                ? 'bg-[#F87171]/25 font-bold text-[#FCA5A5] ring-1 ring-[#F87171]/45'
                 : changed
-                  ? 'bg-amber-100 font-semibold text-amber-900'
-                  : 'bg-[#F7F8F9] text-gray-700'
+                  ? 'bg-[#D3BC8E]/20 font-semibold text-[#F0DCAC] ring-1 ring-[#D3BC8E]/35'
+                  : 'bg-[#182136] text-[#B6C0D6]'
             }`}
           >
             {w}
@@ -75,46 +75,55 @@ function Tokens({ text, prev, stepKey }) {
   )
 }
 
-function ResultCard({ title, tag, r, note, mint }) {
+function ResultCard({ title, tag, r, note, mint, avatar }) {
   const conf = Math.max(r.prob_positif, r.prob_negatif) * 100
   return (
-    <div className={mint ? 'mint-card-glow rounded-3xl p-6 sm:p-7' : 'soft-card'}>
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <span className={tag === 'NB' ? 'chip-ink' : 'chip-amber'}>
-            {tag === 'NB' ? 'Model Utama (MNB)' : 'Model Pembanding (KNN)'}
-          </span>
-          <h3 className="mt-2 text-lg font-bold text-[#111111]">{title}</h3>
+    <div className={mint ? 'mint-card-glow rounded-3xl p-6 sm:p-7' : 'electro-card-glow rounded-3xl p-6 sm:p-7'}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center gap-3">
+          {avatar && (
+            <img
+              src={assetUrl(avatar)}
+              alt={title}
+              className="h-12 w-12 shrink-0 rounded-2xl border border-[#D3BC8E]/45 object-cover shadow-md"
+            />
+          )}
+          <div>
+            <span className={tag === 'NB' ? 'chip-pos' : 'chip-amber'}>
+              {tag === 'NB' ? 'ANEMO · Model Utama (MNB)' : 'ELECTRO · Pembanding (KNN)'}
+            </span>
+            <h3 className="font-genshin mt-1.5 text-base font-bold text-[#F5EFE6] sm:text-lg">{title}</h3>
+          </div>
         </div>
-        <span className="font-mono text-xs text-gray-500">{num(r.inference_ms, 2)} ms</span>
+        <span className="font-mono text-xs text-[#9AA6C0]">{num(r.inference_ms, 2)} ms</span>
       </div>
 
-      <div className="mt-5 flex items-baseline justify-between rounded-2xl bg-white px-5 py-4 shadow-xs">
+      <div className="mt-5 flex items-baseline justify-between rounded-2xl border border-[#D3BC8E]/20 bg-[#0E1526]/90 px-5 py-4">
         <div>
-          <p className="text-[11px] text-gray-500">Tingkat Keyakinan</p>
-          <p className="mt-0.5 font-mono text-3xl font-bold text-[#111111]">{num(conf, 1)}%</p>
+          <p className="text-[11px] text-[#9AA6C0]">Tingkat Keyakinan</p>
+          <p className="mt-0.5 font-mono text-3xl font-bold text-[#F5EFE6]">{num(conf, 1)}%</p>
         </div>
         <LabelChip label={r.label} />
       </div>
 
       <div className="mt-4 space-y-3 text-xs">
         {[
-          ['Probabilitas Positif', r.prob_positif, 'bg-emerald-500'],
-          ['Probabilitas Negatif', r.prob_negatif, 'bg-[#111111]'],
+          ['Probabilitas Positif', r.prob_positif, 'bg-[#4CC9B0]'],
+          ['Probabilitas Negatif', r.prob_negatif, 'bg-[#F87171]'],
         ].map(([lab, val, bar]) => (
           <div key={lab}>
             <div className="flex justify-between font-semibold">
-              <span className="text-gray-600">{lab}</span>
-              <span className="font-mono text-[#111111]">{num(val * 100, 2)}%</span>
+              <span className="text-[#B6C0D6]">{lab}</span>
+              <span className="font-mono text-[#F5EFE6]">{num(val * 100, 2)}%</span>
             </div>
-            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white">
+            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#0B101D]">
               <div className={`h-full rounded-full ${bar}`} style={{ width: `${val * 100}%` }} />
             </div>
           </div>
         ))}
       </div>
 
-      <p className="mt-4 text-xs leading-relaxed text-gray-500">{note}</p>
+      <p className="mt-4 text-xs leading-relaxed text-[#9AA6C0]">{note}</p>
     </div>
   )
 }
@@ -164,9 +173,15 @@ export default function Playground() {
   return (
     <div className="space-y-8">
       <PageHero
-        badge="Live Sentiment Playground"
+        badge="Celestia Domain · Live Sentiment Playground"
         title="Uji Coba Model Secara Langsung"
         desc="Pilih skenario contoh atau ketik ulasan pemain Genshin Impact untuk mengamati tahapan preprocessing real-time dan membandingkan prediksi Naive Bayes vs KNN."
+        character={{
+          img: 'images/char-guide.jpg',
+          name: 'Celestial Guide',
+          element: 'CELESTIA · LIVE AI',
+          role: 'Inferensi 100% di Browser',
+        }}
       />
 
       <Card title="1. Pilih Skenario atau Tulis Ulasan" subtitle="Teks diproses persis sesuai pipeline penelitian (Sastrawi + neg_ + TF-IDF)">
@@ -182,16 +197,18 @@ export default function Playground() {
                   setRes(null)
                   setErr(null)
                 }}
-                className={`rounded-2xl p-4 text-left transition-all ${
-                  on ? 'mint-card-glow ring-2 ring-[#111111]' : 'bg-[#F7F8F9] hover:bg-gray-100'
+                className={`rounded-2xl border p-4 text-left transition-all ${
+                  on
+                    ? 'mint-card-glow border-[#D3BC8E]'
+                    : 'border-[#D3BC8E]/15 bg-[#0F1627] hover:border-[#D3BC8E]/45'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-bold uppercase text-emerald-700">{s.tag}</span>
-                  {on && <span className="font-mono text-[10px] font-bold text-[#111111]">✓ Aktif</span>}
+                  <span className="font-mono text-[10px] font-bold uppercase text-[#7AE6D0]">{s.tag}</span>
+                  {on && <span className="font-mono text-[10px] font-bold text-[#F0DCAC]">✓ Aktif</span>}
                 </div>
-                <p className="mt-1.5 text-xs font-bold text-[#111111]">{s.title}</p>
-                <p className="mt-1 text-[11px] leading-snug text-gray-500">{s.desc}</p>
+                <p className="mt-1.5 text-xs font-bold text-[#F5EFE6]">{s.title}</p>
+                <p className="mt-1 text-[11px] leading-snug text-[#9AA6C0]">{s.desc}</p>
               </button>
             )
           })}
@@ -209,7 +226,7 @@ export default function Playground() {
         />
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <span className="font-mono text-xs text-gray-400">
+          <span className="font-mono text-xs text-[#9AA6C0]">
             {wordCount} kata · Ctrl/⌘ + Enter
           </span>
           <div className="flex flex-wrap gap-2">
@@ -234,7 +251,7 @@ export default function Playground() {
             </button>
             <button className="btn-ink" onClick={() => run()} disabled={loading || !text.trim()}>
               {loading && <Loader2 size={14} className="animate-spin" />}
-              Analisis Sentimen
+              ✦ Analisis Sentimen
             </button>
           </div>
         </div>
@@ -244,7 +261,7 @@ export default function Playground() {
 
       {batchRes && (
         <Card title="Hasil Uji Serentak 4 Skenario (In-Browser)" subtitle="Perbandingan keputusan langsung Naive Bayes vs KNN pada seluruh skenario contoh">
-          <div className="overflow-hidden rounded-2xl border border-gray-200/80">
+          <div className="overflow-hidden rounded-2xl border border-[#D3BC8E]/20">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px]">
                 <thead>
@@ -256,7 +273,7 @@ export default function Playground() {
                     <th className="th-clean text-right">Status</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-[#D3BC8E]/10">
                   {batchRes.map((b) => {
                     const nb = b.result.naive_bayes
                     const knn = b.result.knn
@@ -264,15 +281,15 @@ export default function Playground() {
                       .split(/\s+/)
                       .filter((w) => w.startsWith('neg_'))
                     return (
-                      <tr key={b.id} className="hover:bg-[#F7F8F9]/60">
+                      <tr key={b.id} className="hover:bg-[#1B243B]/60">
                         <td className="td-clean">
-                          <p className="font-bold text-[#111111]">{b.title}</p>
-                          <p className="line-clamp-1 max-w-xs text-[11px] text-gray-500">{b.text}</p>
+                          <p className="font-bold text-[#F5EFE6]">{b.title}</p>
+                          <p className="line-clamp-1 max-w-xs text-[11px] text-[#9AA6C0]">{b.text}</p>
                         </td>
                         <td className="td-clean">
                           <div className="flex items-center gap-2">
                             <LabelChip label={nb.label} />
-                            <span className="font-mono text-xs text-gray-500">
+                            <span className="font-mono text-xs text-[#9AA6C0]">
                               {num(Math.max(nb.prob_positif, nb.prob_negatif) * 100, 1)}%
                             </span>
                           </div>
@@ -280,12 +297,12 @@ export default function Playground() {
                         <td className="td-clean">
                           <div className="flex items-center gap-2">
                             <LabelChip label={knn.label} />
-                            <span className="font-mono text-xs text-gray-500">
+                            <span className="font-mono text-xs text-[#9AA6C0]">
                               {num(Math.max(knn.prob_positif, knn.prob_negatif) * 100, 1)}%
                             </span>
                           </div>
                         </td>
-                        <td className="td-clean font-mono text-xs text-rose-700">
+                        <td className="td-clean font-mono text-xs text-[#FCA5A5]">
                           {negs.length ? negs.join(', ') : '—'}
                         </td>
                         <td className="td-clean text-right">
@@ -305,13 +322,13 @@ export default function Playground() {
 
       {res && (
         <div className="space-y-8 fade-up">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#F7F8F9] px-6 py-4 text-xs">
-            <span className="font-bold text-[#111111]">
-              {res.agree ? 'Kedua model sepakat memberikan prediksi yang sama.' : 'Kedua model berbeda pendapat — merujuk uji McNemar (p < 0,001), prediksi Naive Bayes lebih andal.'}
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#D3BC8E]/25 bg-[#141B2D] px-6 py-4 text-xs">
+            <span className="font-bold text-[#F5EFE6]">
+              {res.agree ? '✦ Kedua model sepakat memberikan prediksi yang sama.' : '✦ Kedua model berbeda pendapat — merujuk uji McNemar (p < 0,001), prediksi Naive Bayes lebih andal.'}
             </span>
             <div className="flex items-center gap-2">
-              <span className="text-gray-500">NB:</span> <LabelChip label={res.naive_bayes.label} />
-              <span className="text-gray-500">KNN:</span> <LabelChip label={res.knn.label} />
+              <span className="text-[#9AA6C0]">NB:</span> <LabelChip label={res.naive_bayes.label} />
+              <span className="text-[#9AA6C0]">KNN:</span> <LabelChip label={res.knn.label} />
             </div>
           </div>
 
@@ -321,18 +338,20 @@ export default function Playground() {
               tag="NB"
               r={res.naive_bayes}
               mint
+              avatar="images/char-anemo.jpg"
               note="Probabilitas posterior MultinomialNB (TF-IDF n-gram (1,2) + SMOTE, α = 0,5)."
             />
             <ResultCard
               title="K-Nearest Neighbors (KNN)"
               tag="KNN"
               r={res.knn}
+              avatar="images/char-electro.jpg"
               note="Proporsi jarak berbobot (weights = distance) dari K = 9 tetangga terdekat menggunakan cosine distance."
             />
           </div>
 
-          <Card title="Visualisasi Pipeline Preprocessing (Tahap 1–7)" subtitle="Kuning = token berubah · Merah = token negasi (neg_<kata>)">
-            <div className="overflow-hidden rounded-2xl border border-gray-200/80">
+          <Card title="Visualisasi Pipeline Preprocessing (Tahap 1–7)" subtitle="Emas = token berubah · Merah = token negasi (neg_<kata>)">
+            <div className="overflow-hidden rounded-2xl border border-[#D3BC8E]/20">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[600px]">
                   <thead>
@@ -341,12 +360,12 @@ export default function Playground() {
                       <th className="th-clean">Hasil Transformasi</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-[#D3BC8E]/10">
                     {STEPS.map(([k, title, desc], i) => (
                       <tr key={k}>
                         <td className="td-clean align-top">
-                          <p className="font-bold text-[#111111]">{title}</p>
-                          <p className="text-[11px] text-gray-500">{desc}</p>
+                          <p className="font-bold text-[#F5EFE6]">{title}</p>
+                          <p className="text-[11px] text-[#9AA6C0]">{desc}</p>
                         </td>
                         <td className="td-clean align-top">
                           <Tokens text={pp[k]} prev={i > 1 ? pp[STEPS[i - 1][0]] : ''} stepKey={k} />
