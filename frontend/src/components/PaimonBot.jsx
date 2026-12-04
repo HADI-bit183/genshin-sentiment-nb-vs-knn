@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { MessageCircle, X, Send, Sparkles, RotateCcw, ArrowRight } from 'lucide-react'
+import { X, Send, Sparkles, RotateCcw, ArrowRight } from 'lucide-react'
 import { predict } from '../api'
 import { num, pct } from '../lib/format'
 import { assetUrl, LabelChip } from './ui'
@@ -325,25 +325,39 @@ export default function PaimonBot({ summary, go, open, setOpen }) {
 
   return (
     <>
-      {/* Floating Chibi Paimon Launcher Button */}
+      {/* Floating Animated Chibi Paimon Cutout (No Heavy Pill Button) */}
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2.5 rounded-full border-[3px] border-[#B58863] bg-gradient-to-b from-[#FCE489] to-[#ECC44E] p-1.5 pr-4 text-[#5B381B] shadow-[0_6px_0_#C99635,0_14px_28px_rgba(107,68,38,0.28)] transition-all hover:-translate-y-0.5 hover:brightness-105"
+          className="group fixed bottom-24 right-3 z-50 flex flex-col items-center focus:outline-none sm:bottom-28 sm:right-6"
           aria-label="Buka Chatbot Paimon"
+          title="Klik Paimon untuk bertanya!"
         >
-          <img
-            src={assetUrl('images/char-guide.jpg')}
-            alt="Paimon Chatbot"
-            className="h-11 w-11 rounded-full border-2 border-white object-cover"
-          />
-          <div className="text-left leading-tight">
-            <p className="font-genshin text-xs font-bold">Tanya Paimon</p>
-            <p className="text-[10px] font-semibold text-[#7A4B1B]">Chatbot AI Riset ✦</p>
-          </div>
-          <span className="grid h-6 w-6 place-items-center rounded-full bg-[#C86D2D] text-white">
-            <MessageCircle size={13} />
+          {/* Cute Mini Speech Bubble */}
+          <span className="mb-1 rounded-full border-2 border-[#C79F79] bg-[#FFFDF8]/95 px-2.5 py-0.5 font-genshin text-[11px] font-bold text-[#C86D2D] shadow-sm transition-transform group-hover:scale-105">
+            Tanya Paimon! ✦
           </span>
+
+          {/* Floating Paimon Sprite + Twinkling Stars */}
+          <div className="relative">
+            <span className="paimon-sparkle pointer-events-none absolute -left-2 top-2 text-sm text-[#E5A726]">
+              ✦
+            </span>
+            <span className="paimon-sparkle-delay pointer-events-none absolute -right-1 top-6 text-xs text-[#26A68A]">
+              ✦
+            </span>
+            <span className="paimon-sparkle pointer-events-none absolute bottom-3 -left-1 text-[10px] text-[#E5A726]">
+              ✧
+            </span>
+            <img
+              src={assetUrl('images/paimon-float.png')}
+              alt="Paimon Melayang"
+              className="paimon-float h-24 w-24 object-contain drop-shadow-[0_10px_14px_rgba(107,68,38,0.28)] transition-transform duration-300 group-hover:scale-110 sm:h-28 sm:w-28"
+            />
+          </div>
+
+          {/* Soft Ground/Air Shadow Synced to Float */}
+          <span className="paimon-shadow -mt-1 h-2.5 w-14 rounded-full bg-[#6B4426]/35 blur-[3px]" />
         </button>
       )}
 

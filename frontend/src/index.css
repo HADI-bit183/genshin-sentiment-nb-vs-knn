@@ -119,3 +119,30 @@
 .fade-up {
   animation: fadeUp 0.28s ease-out both;
 }
+
+@keyframes paimonFloat {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50% { transform: translateY(-11px) rotate(2.5deg); }
+}
+.paimon-float {
+  animation: paimonFloat 3.2s ease-in-out infinite;
+}
+
+@keyframes paimonShadow {
+  0%, 100% { transform: scale(1); opacity: 0.28; }
+  50% { transform: scale(0.76); opacity: 0.14; }
+}
+.paimon-shadow {
+  animation: paimonShadow 3.2s ease-in-out infinite;
+}
+
+@keyframes twinkleStar {
+  0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.45; }
+  50% { transform: scale(1.2) rotate(18deg); opacity: 1; }
+}
+.paimon-sparkle {
+  animation: twinkleStar 2.2s ease-in-out infinite;
+}
+.paimon-sparkle-delay {
+  animation: twinkleStar 2.6s ease-in-out 0.9s infinite;
+}
