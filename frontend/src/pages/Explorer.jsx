@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { Search, RotateCcw, LayoutGrid, List, X } from 'lucide-react'
-import { PageHead, KpiTile, LabelChip, Loading, ErrorBox, Stars, Pager } from '../components/ui'
+import { PageHero, LabelChip, Loading, ErrorBox, Stars, Pager } from '../components/ui'
 import { getReviews, getErrors, errMsg } from '../api'
 import { num, fmtDate } from '../lib/format'
 
@@ -22,7 +22,7 @@ const Highlight = ({ text }) => (
         w.startsWith('neg_') ? (
           <mark
             key={i}
-            className="mr-1 inline-block rounded bg-rose-100 px-1.5 py-0.5 font-mono text-xs font-semibold text-rose-800 dark:bg-rose-500/20 dark:text-rose-300"
+            className="mr-1 inline-block rounded-full bg-rose-100 px-2 py-0.5 font-mono text-xs font-bold text-rose-800"
           >
             {w}
           </mark>
@@ -33,7 +33,6 @@ const Highlight = ({ text }) => (
   </span>
 )
 
-/* Modal Inspeksi Multi-Tab (Fitur lengkap, desain orisinal bersih) */
 function DetailModal({ row, onClose }) {
   const [mTab, setMTab] = useState('raw')
 
@@ -51,17 +50,17 @@ function DetailModal({ row, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="box fade-in flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden shadow-2xl"
+        className="fade-up flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-[28px] bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
+        <div className="hero-aurora flex items-start justify-between gap-3 border-b border-emerald-100 px-7 py-5">
           <div className="min-w-0">
-            <h3 className="truncate text-base font-bold text-zinc-900 dark:text-white">{row.userName}</h3>
-            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+            <h3 className="truncate text-lg font-bold text-[#111111]">{row.userName}</h3>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-gray-600">
               <span className="font-mono">{fmtDate(row.at)}</span>
               <span>·</span>
               <Stars n={row.score} />
@@ -69,13 +68,15 @@ function DetailModal({ row, onClose }) {
               <LabelChip label={sentLabel} />
             </div>
           </div>
-          <button onClick={onClose} className="btn-outline !p-1.5" aria-label="Tutup">
+          <button
+            onClick={onClose}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-[#111111] shadow-xs hover:bg-gray-100"
+          >
             <X size={15} />
           </button>
         </div>
 
-        {/* Sub-tab Multi-Tampilan */}
-        <div className="flex gap-5 overflow-x-auto border-b border-zinc-200 px-6 pt-3 dark:border-zinc-800">
+        <div className="flex gap-5 overflow-x-auto border-b border-gray-100 px-7 pt-3">
           {[
             ['raw', 'Ulasan Asli'],
             ['clean', 'Teks Bersih'],
@@ -84,10 +85,8 @@ function DetailModal({ row, onClose }) {
             <button
               key={id}
               onClick={() => setMTab(id)}
-              className={`whitespace-nowrap pb-2.5 text-xs font-semibold transition-colors ${
-                mTab === id
-                  ? 'border-b-2 border-teal-700 text-teal-700 dark:border-teal-400 dark:text-teal-300'
-                  : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200'
+              className={`whitespace-nowrap pb-3 text-xs font-bold transition-colors ${
+                mTab === id ? 'border-b-2 border-[#111111] text-[#111111]' : 'text-gray-400 hover:text-[#111111]'
               }`}
             >
               {label}
@@ -95,52 +94,52 @@ function DetailModal({ row, onClose }) {
           ))}
         </div>
 
-        <div className="space-y-4 overflow-y-auto p-6 scrollbar-thin">
-          <div className="grid grid-cols-3 gap-2.5 text-xs">
-            <div className="rounded-lg border border-zinc-200 bg-[#FAFAFA] p-3 dark:border-zinc-800 dark:bg-zinc-900/50">
-              <p className="text-zinc-500">Kata Asli</p>
-              <p className="mt-0.5 font-mono font-bold text-zinc-900 dark:text-white">{rawWords}</p>
+        <div className="space-y-4 overflow-y-auto p-7">
+          <div className="grid grid-cols-3 gap-3 text-xs">
+            <div className="rounded-2xl bg-[#F7F8F9] p-3.5">
+              <p className="text-gray-500">Kata Asli</p>
+              <p className="mt-0.5 font-mono text-base font-bold text-[#111111]">{rawWords}</p>
             </div>
-            <div className="rounded-lg border border-zinc-200 bg-[#FAFAFA] p-3 dark:border-zinc-800 dark:bg-zinc-900/50">
-              <p className="text-zinc-500">Token Model</p>
-              <p className="mt-0.5 font-mono font-bold text-zinc-900 dark:text-white">{modelWords}</p>
+            <div className="rounded-2xl bg-[#F7F8F9] p-3.5">
+              <p className="text-gray-500">Token Model</p>
+              <p className="mt-0.5 font-mono text-base font-bold text-[#111111]">{modelWords}</p>
             </div>
-            <div className="rounded-lg border border-zinc-200 bg-[#FAFAFA] p-3 dark:border-zinc-800 dark:bg-zinc-900/50">
-              <p className="text-zinc-500">Token Negasi</p>
-              <p className="mt-0.5 font-mono font-bold text-zinc-900 dark:text-white">
-                {String(row.teks_model).includes('neg_') ? 'Ada' : 'Tidak ada'}
+            <div className="rounded-2xl bg-[#F7F8F9] p-3.5">
+              <p className="text-gray-500">Token Negasi</p>
+              <p className="mt-0.5 font-mono text-base font-bold text-[#111111]">
+                {String(row.teks_model).includes('neg_') ? 'Ada' : 'Tidak'}
               </p>
             </div>
           </div>
 
           {mTab === 'raw' && (
-            <div className="rounded-lg border border-zinc-200 bg-[#FAFAFA] p-4 text-sm leading-relaxed text-zinc-800 break-words [overflow-wrap:anywhere] dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-200">
+            <div className="rounded-2xl bg-[#F7F8F9] p-4 text-sm leading-relaxed text-[#111111] break-words [overflow-wrap:anywhere]">
               {row.content}
             </div>
           )}
           {mTab === 'clean' && (
-            <div className="rounded-lg border border-zinc-200 bg-[#FAFAFA] p-4 font-mono text-xs leading-relaxed text-zinc-800 break-words [overflow-wrap:anywhere] dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-200">
-              {row.teks_bersih || '(Tidak tersedia pada sampel error)'}
+            <div className="rounded-2xl bg-[#F7F8F9] p-4 font-mono text-xs leading-relaxed text-[#111111] break-words [overflow-wrap:anywhere]">
+              {row.teks_bersih || '(Tidak tersedia pada baris error)'}
             </div>
           )}
           {mTab === 'model' && (
-            <div className="rounded-lg border border-zinc-200 bg-[#FAFAFA] p-4 font-mono text-xs leading-relaxed text-zinc-800 break-words [overflow-wrap:anywhere] dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-200">
+            <div className="rounded-2xl bg-[#EEFDF6] p-4 font-mono text-xs leading-relaxed text-[#111111] break-words [overflow-wrap:anywhere]">
               <Highlight text={row.teks_model} />
             </div>
           )}
 
           {row.pred_nb && (
-            <div className="grid grid-cols-3 gap-2.5 border-t border-zinc-200 pt-4 text-xs dark:border-zinc-800">
+            <div className="grid grid-cols-3 gap-3 border-t border-gray-100 pt-4 text-xs">
               <div>
-                <p className="text-zinc-500">Label Aktual</p>
+                <p className="text-gray-500">Aktual</p>
                 <div className="mt-1"><LabelChip label={row.actual_label} /></div>
               </div>
               <div>
-                <p className="text-zinc-500">Prediksi NB</p>
+                <p className="text-gray-500">Prediksi NB</p>
                 <div className="mt-1"><LabelChip label={row.pred_nb} /></div>
               </div>
               <div>
-                <p className="text-zinc-500">Prediksi KNN</p>
+                <p className="text-gray-500">Prediksi KNN</p>
                 <div className="mt-1"><LabelChip label={row.pred_knn} /></div>
               </div>
             </div>
@@ -192,25 +191,25 @@ export default function Explorer({ summary }) {
   }
 
   return (
-    <div className="space-y-6">
-      <PageHead
-        tag="Korpus & Error Analysis"
-        title="Eksplorasi 7.973 Ulasan Bersih & 195 Galat Bersama"
-        desc="Telusuri ulasan dalam mode kartu maupun tabel, gunakan filter cepat, dan klik rincian untuk membandingkan teks mentah hingga representasi model."
+    <div className="space-y-8">
+      <PageHero
+        badge="Korpus Bersih & Error Analysis"
+        title="Eksplorasi 7.973 Ulasan & 195 Galat Bersama"
+        desc="Cari ulasan, saring berdasarkan sentimen atau skor bintang, beralih antara mode kartu dan tabel, serta bandingkan teks mentah terhadap representasi model."
         right={
-          <div className="inline-flex rounded-lg border border-zinc-200 bg-white p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
+          <div className="inline-flex rounded-full border border-gray-200 bg-white p-1 shadow-xs">
             <button
               onClick={() => setViewType('cards')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold ${
-                viewType === 'cards' ? 'bg-zinc-900 text-white dark:bg-teal-600' : 'text-zinc-500'
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                viewType === 'cards' ? 'bg-[#111111] text-white' : 'text-gray-500'
               }`}
             >
               <LayoutGrid size={13} /> Kartu
             </button>
             <button
               onClick={() => setViewType('table')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold ${
-                viewType === 'table' ? 'bg-zinc-900 text-white dark:bg-teal-600' : 'text-zinc-500'
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                viewType === 'table' ? 'bg-[#111111] text-white' : 'text-gray-500'
               }`}
             >
               <List size={13} /> Tabel
@@ -219,21 +218,21 @@ export default function Explorer({ summary }) {
         }
       />
 
-      {/* Panel Pencarian & Filter Cepat */}
-      <div className="box p-4 sm:p-5">
+      {/* Search & Quick Filter Pills */}
+      <div className="white-card !p-5">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
           <div className="relative md:col-span-6">
-            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
+            <Search size={15} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
             <input
-              className="field pl-9"
-              placeholder={mode === 'data' ? 'Cari teks ulasan, nama pengguna, atau token…' : 'Cari dalam 195 ulasan galat…'}
+              className="input-soft pl-10"
+              placeholder={mode === 'data' ? 'Cari ulasan, nama pemain, atau token bersih…' : 'Cari dalam 195 ulasan galat…'}
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
           </div>
           <div className="md:col-span-4">
             <select
-              className="field"
+              className="input-soft"
               value={score}
               disabled={mode === 'errors'}
               onChange={(e) => setScore(e.target.value)}
@@ -245,14 +244,13 @@ export default function Explorer({ summary }) {
             </select>
           </div>
           <div className="md:col-span-2">
-            <button onClick={resetAll} className="btn-outline w-full">
+            <button onClick={resetAll} className="btn-white w-full">
               <RotateCcw size={13} /> Reset
             </button>
           </div>
         </div>
 
-        <div className="mt-3.5 flex flex-wrap items-center gap-1.5 border-t border-zinc-200 pt-3.5 dark:border-zinc-800">
-          <span className="mr-1 text-[11px] font-semibold text-zinc-400">Filter cepat:</span>
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-4">
           {[
             { id: 'all', text: `Semua (${num(summary.dataset.rows)})`, on: mode === 'data' && !label && !q, fn: () => { setMode('data'); setLabel(''); setQ('') } },
             { id: 'pos', text: 'Positif (3.028)', on: mode === 'data' && label === 'positif', fn: () => { setMode('data'); setLabel('positif') } },
@@ -263,11 +261,7 @@ export default function Explorer({ summary }) {
             <button
               key={c.id}
               onClick={c.fn}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                c.on
-                  ? 'bg-zinc-900 text-white dark:bg-teal-600'
-                  : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300'
-              }`}
+              className={c.on ? 'btn-ink !py-1.5 !px-3.5 text-xs' : 'btn-white !py-1.5 !px-3.5 text-xs'}
             >
               {c.text}
             </button>
@@ -276,11 +270,27 @@ export default function Explorer({ summary }) {
       </div>
 
       {mode === 'errors' && data?.pattern_counts && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <KpiTile label="Total Galat Bersama" value={data.total_all} sub="12,2% dari 1.595 data uji" />
-          <KpiTile label="Sentimen Campuran" value={data.pattern_counts['Sentimen campuran'] || 0} sub="Pujian sekaligus keluhan" />
-          <KpiTile label="Cakupan Negasi" value={data.pattern_counts.Negasi || 0} sub="Negasi kompleks" />
-          <KpiTile label="Sarkasme / Kontradiksi" value={data.pattern_counts['Sarkasme/rating kontradiktif'] || 0} sub="Teks vs rating berlawanan" />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="mint-card-glow rounded-3xl p-5">
+            <p className="text-xs text-gray-600">Total Galat Bersama</p>
+            <p className="mt-1 font-mono text-3xl font-bold text-[#111111]">{data.total_all}</p>
+            <p className="mt-1 text-xs text-gray-600">12,2% dari 1.595 uji</p>
+          </div>
+          <div className="soft-card !p-5">
+            <p className="text-xs text-gray-500">Sentimen Campuran</p>
+            <p className="mt-1 font-mono text-3xl font-bold text-[#111111]">{data.pattern_counts['Sentimen campuran'] || 0}</p>
+            <p className="mt-1 text-xs text-gray-500">Pujian &amp; keluhan sekaligus</p>
+          </div>
+          <div className="soft-card !p-5">
+            <p className="text-xs text-gray-500">Cakupan Negasi</p>
+            <p className="mt-1 font-mono text-3xl font-bold text-[#111111]">{data.pattern_counts.Negasi || 0}</p>
+            <p className="mt-1 text-xs text-gray-500">Pergeseran makna negasi</p>
+          </div>
+          <div className="soft-card !p-5">
+            <p className="text-xs text-gray-500">Sarkasme / Kontradiksi</p>
+            <p className="mt-1 font-mono text-3xl font-bold text-[#111111]">{data.pattern_counts['Sarkasme/rating kontradiktif'] || 0}</p>
+            <p className="mt-1 text-xs text-gray-500">Teks vs skor berlawanan</p>
+          </div>
         </div>
       )}
 
@@ -290,39 +300,43 @@ export default function Explorer({ summary }) {
       {data && (
         <div className={loading ? 'opacity-50 transition-opacity' : ''}>
           {viewType === 'cards' ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {data.items.map((r) => {
                 const lab = r.label || r.actual_label
                 const tokCount = String(r.teks_model || '').split(/\s+/).filter(Boolean).length
                 return (
-                  <article key={r.reviewId} className="box flex flex-col justify-between p-4 transition-colors hover:border-zinc-300 dark:hover:border-zinc-700">
+                  <article
+                    key={r.reviewId}
+                    className="soft-card flex flex-col justify-between !p-5 hover:bg-white hover:shadow-md hover:ring-1 hover:ring-gray-200"
+                  >
                     <div>
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-zinc-900 dark:text-white">{r.userName}</p>
-                          <p className="font-mono text-[11px] text-zinc-400">{fmtDate(r.at)}</p>
+                          <p className="truncate text-sm font-bold text-[#111111]">{r.userName}</p>
+                          <p className="font-mono text-[11px] text-gray-400">{fmtDate(r.at)}</p>
                         </div>
                         <Stars n={r.score} />
                       </div>
 
-                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      <div className="mt-3 flex flex-wrap gap-1.5">
                         <LabelChip label={lab} />
                         {mode === 'errors' && (
-                          <span className="badge bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                            NB: {r.pred_nb} · KNN: {r.pred_knn}
-                          </span>
+                          <span className="chip-amber">NB: {r.pred_nb} · KNN: {r.pred_knn}</span>
                         )}
                       </div>
 
-                      <p className="mt-3 line-clamp-3 break-words text-xs leading-relaxed text-zinc-600 [overflow-wrap:anywhere] dark:text-zinc-300">
+                      <p className="mt-3 line-clamp-3 break-words text-xs leading-relaxed text-gray-600 [overflow-wrap:anywhere]">
                         {r.content}
                       </p>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-zinc-100 pt-3 text-xs dark:border-zinc-800">
-                      <span className="font-mono text-[11px] text-zinc-400">{tokCount} token model</span>
-                      <button onClick={() => setSel(r)} className="font-semibold text-teal-700 hover:underline dark:text-teal-400">
-                        Bandingkan teks →
+                    <div className="mt-5 flex items-center justify-between border-t border-gray-200/70 pt-3.5 text-xs">
+                      <span className="font-mono text-[11px] text-gray-400">{tokCount} token</span>
+                      <button
+                        onClick={() => setSel(r)}
+                        className="font-bold text-[#111111] hover:text-emerald-700"
+                      >
+                        Bandingkan Teks →
                       </button>
                     </div>
                   </article>
@@ -330,41 +344,39 @@ export default function Explorer({ summary }) {
               })}
             </div>
           ) : (
-            <div className="box overflow-hidden">
+            <div className="overflow-hidden rounded-3xl border border-gray-200/80 bg-white">
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[820px]">
                   <thead>
                     <tr>
-                      <th className="th">Pengguna</th>
-                      <th className="th">Ulasan</th>
-                      <th className="th">Rating</th>
-                      <th className="th">Label</th>
-                      {mode === 'errors' && <th className="th">NB / KNN</th>}
-                      <th className="th text-right">Aksi</th>
+                      <th className="th-clean">Pengguna</th>
+                      <th className="th-clean">Ulasan</th>
+                      <th className="th-clean">Rating</th>
+                      <th className="th-clean">Label</th>
+                      {mode === 'errors' && <th className="th-clean">NB / KNN</th>}
+                      <th className="th-clean text-right">Detail</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
+                  <tbody className="divide-y divide-gray-100">
                     {data.items.map((r) => (
-                      <tr key={r.reviewId} className="hover:bg-[#FAFAFA] dark:hover:bg-zinc-900/40">
-                        <td className="td max-w-[150px]">
-                          <p className="truncate font-medium text-zinc-900 dark:text-white">{r.userName}</p>
-                          <p className="font-mono text-[10px] text-zinc-400">{fmtDate(r.at)}</p>
+                      <tr key={r.reviewId} className="hover:bg-[#F7F8F9]/60">
+                        <td className="td-clean max-w-[150px]">
+                          <p className="truncate font-semibold text-[#111111]">{r.userName}</p>
+                          <p className="font-mono text-[10px] text-gray-400">{fmtDate(r.at)}</p>
                         </td>
-                        <td className="td max-w-md">
-                          <p className="line-clamp-2 break-words text-xs text-zinc-600 [overflow-wrap:anywhere] dark:text-zinc-300">
-                            {r.content}
-                          </p>
+                        <td className="td-clean max-w-md">
+                          <p className="line-clamp-2 break-words text-xs text-gray-600 [overflow-wrap:anywhere]">{r.content}</p>
                         </td>
-                        <td className="td whitespace-nowrap"><Stars n={r.score} /></td>
-                        <td className="td whitespace-nowrap"><LabelChip label={r.label || r.actual_label} /></td>
+                        <td className="td-clean whitespace-nowrap"><Stars n={r.score} /></td>
+                        <td className="td-clean whitespace-nowrap"><LabelChip label={r.label || r.actual_label} /></td>
                         {mode === 'errors' && (
-                          <td className="td whitespace-nowrap font-mono text-xs text-rose-600">
+                          <td className="td-clean whitespace-nowrap font-mono text-xs text-rose-600">
                             {r.pred_nb} / {r.pred_knn}
                           </td>
                         )}
-                        <td className="td whitespace-nowrap text-right">
-                          <button onClick={() => setSel(r)} className="btn-outline !py-1 !px-2.5 text-xs">
-                            Rincian
+                        <td className="td-clean whitespace-nowrap text-right">
+                          <button onClick={() => setSel(r)} className="btn-white !py-1.5 !px-3 text-xs">
+                            Lihat
                           </button>
                         </td>
                       </tr>

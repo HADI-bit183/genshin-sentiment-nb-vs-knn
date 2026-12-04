@@ -1,8 +1,5 @@
 import { useEffect, useState, useCallback } from 'react'
-import {
-  LayoutDashboard, GitBranch, BarChart3, Scale, Database, FlaskConical,
-  Menu, X, Moon, Sun, Users, PanelLeftClose, PanelLeftOpen,
-} from 'lucide-react'
+import { X, ArrowUpRight } from 'lucide-react'
 import { ThemeCtx, Loading, ErrorBox } from './components/ui'
 import { getSummary, errMsg } from './api'
 import Overview from './pages/Overview'
@@ -13,12 +10,12 @@ import Explorer from './pages/Explorer'
 import Playground from './pages/Playground'
 
 const NAV = [
-  { id: 'overview', label: 'Ringkasan Riset', icon: LayoutDashboard, el: Overview },
-  { id: 'method', label: 'Metodologi & Pipeline', icon: GitBranch, el: Methodology },
-  { id: 'eda', label: 'Eksplorasi & Validasi', icon: BarChart3, el: EDA },
-  { id: 'compare', label: 'Komparasi Model', icon: Scale, el: Comparison },
-  { id: 'explorer', label: 'Korpus & 195 Galat', icon: Database, el: Explorer },
-  { id: 'playground', label: 'Uji Sentimen Live', icon: FlaskConical, el: Playground },
+  { id: 'overview', label: 'Beranda', el: Overview },
+  { id: 'method', label: 'Metodologi', el: Methodology },
+  { id: 'eda', label: 'EDA & Validasi', el: EDA },
+  { id: 'compare', label: 'Komparasi', el: Comparison },
+  { id: 'explorer', label: 'Korpus & Galat', el: Explorer },
+  { id: 'playground', label: 'Uji Sentimen', el: Playground },
 ]
 
 function AuthorsModal({ open, onClose, summary }) {
@@ -33,47 +30,47 @@ function AuthorsModal({ open, onClose, summary }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="box fade-in w-full max-w-xl overflow-hidden shadow-xl"
+        className="fade-up w-full max-w-xl overflow-hidden rounded-[28px] bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
+        <div className="hero-aurora flex items-start justify-between gap-3 border-b border-emerald-100 px-7 py-6">
           <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-teal-700 dark:text-teal-400">
-              Identitas Penelitian
-            </p>
-            <h3 className="mt-1 text-base font-bold leading-snug text-zinc-900 dark:text-white">
+            <span className="inline-block rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-emerald-800 shadow-xs">
+              Tim Peneliti · Universitas Teknokrat Indonesia
+            </span>
+            <h3 className="mt-3 text-lg font-bold leading-snug text-[#111111]">
               {P.meta.title}
             </h3>
           </div>
-          <button onClick={onClose} className="btn-outline !p-1.5" aria-label="Tutup">
+          <button
+            onClick={onClose}
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-[#111111] shadow-xs hover:bg-gray-100"
+            aria-label="Tutup"
+          >
             <X size={15} />
           </button>
         </div>
 
-        <div className="space-y-4 p-6">
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            {P.meta.authors.map((a, idx) => (
-              <div
-                key={a}
-                className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-[#FAFAFA] p-3 dark:border-zinc-800 dark:bg-zinc-900/60"
-              >
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-zinc-900 font-mono text-xs font-bold text-white dark:bg-teal-600">
-                  {idx + 1}
+        <div className="space-y-4 p-7">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {P.meta.authors.map((a) => (
+              <div key={a} className="flex items-center gap-3 rounded-2xl bg-[#F7F8F9] p-3.5">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#111111] text-xs font-bold text-white">
+                  {a.split(' ').map((w) => w[0]).slice(0, 2).join('')}
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-zinc-900 dark:text-white">{a}</p>
-                  <p className="text-[11px] text-zinc-500">S1 Informatika · FTIK</p>
+                  <p className="truncate text-xs font-bold text-[#111111]">{a}</p>
+                  <p className="text-[11px] text-gray-500">S1 Informatika · FTIK</p>
                 </div>
               </div>
             ))}
           </div>
-
-          <p className="rounded-lg border border-zinc-200 bg-[#FAFAFA] p-3.5 text-xs leading-relaxed text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-400">
-            <b>Institusi:</b> {P.meta.institution}
+          <p className="rounded-2xl bg-[#F7F8F9] p-4 text-xs leading-relaxed text-gray-600">
+            <b>Afiliasi:</b> {P.meta.institution}
           </p>
         </div>
       </div>
@@ -82,24 +79,16 @@ function AuthorsModal({ open, onClose, summary }) {
 }
 
 export default function App() {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
   const [page, setPage] = useState(() => location.hash.slice(1) || 'overview')
-  const [open, setOpen] = useState(false)
-  const [collapsed, setCollapsed] = useState(false)
-  const [authorsOpen, setAuthorsOpen] = useState(false)
   const [summary, setSummary] = useState(null)
   const [error, setError] = useState(null)
+  const [authorsOpen, setAuthorsOpen] = useState(false)
 
   const load = useCallback(() => {
     setError(null)
     getSummary().then(setSummary).catch((e) => setError(errMsg(e)))
   }, [])
   useEffect(load, [load])
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark)
-    localStorage.setItem('theme', dark ? 'dark' : 'light')
-  }, [dark])
 
   useEffect(() => {
     const onHash = () => setPage(location.hash.slice(1) || 'overview')
@@ -110,7 +99,6 @@ export default function App() {
   const go = (id) => {
     location.hash = id
     setPage(id)
-    setOpen(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -118,142 +106,92 @@ export default function App() {
   const Page = current.el
 
   return (
-    <ThemeCtx.Provider value={{ dark }}>
-      <div className="min-h-screen lg:flex">
-        {open && (
-          <div
-            className="fixed inset-0 z-40 bg-black/40 lg:hidden"
-            onClick={() => setOpen(false)}
-          />
-        )}
-
-        {/* Sidebar Navigasi Kiri Orisinal */}
-        <aside
-          className={`fixed inset-y-0 left-0 z-50 flex flex-col border-r border-zinc-200 bg-white transition-all duration-200 dark:border-zinc-800 dark:bg-[#12151B] lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
-            collapsed ? 'lg:w-16' : 'lg:w-60'
-          } w-64 ${open ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}`}
-        >
-          <div className={`flex h-14 items-center border-b border-zinc-200 px-4 dark:border-zinc-800 ${collapsed ? 'lg:justify-center lg:px-2' : 'justify-between gap-2'}`}>
-            <button onClick={() => go('overview')} className="flex min-w-0 items-center gap-2.5 text-left">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-teal-700 font-mono text-xs font-bold text-white">
-                GI
-              </span>
-              <div className={`min-w-0 ${collapsed ? 'lg:hidden' : ''}`}>
-                <p className="truncate text-[13px] font-bold text-zinc-900 dark:text-white">Sentimen Genshin</p>
-                <p className="truncate text-[10px] text-zinc-500">Naive Bayes vs KNN</p>
-              </div>
-            </button>
-            <button onClick={() => setOpen(false)} className="text-zinc-500 lg:hidden" aria-label="Tutup">
-              <X size={16} />
-            </button>
-          </div>
-
-          <nav className="flex-1 space-y-1 overflow-y-auto px-2.5 py-4 scrollbar-thin">
-            {NAV.map((n) => {
-              const active = n.id === current.id
-              return (
-                <button
-                  key={n.id}
-                  onClick={() => go(n.id)}
-                  title={collapsed ? n.label : undefined}
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] transition-colors ${
-                    collapsed ? 'lg:justify-center lg:px-0' : ''
-                  } ${
-                    active
-                      ? 'bg-zinc-900 font-semibold text-white dark:bg-teal-600'
-                      : 'font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/70 dark:hover:text-zinc-100'
-                  }`}
-                >
-                  <n.icon size={16} className="shrink-0" />
-                  <span className={`truncate ${collapsed ? 'lg:hidden' : ''}`}>{n.label}</span>
-                </button>
-              )
-            })}
-          </nav>
-
-          <div className="space-y-1.5 border-t border-zinc-200 p-3 dark:border-zinc-800">
+    <ThemeCtx.Provider value={{ dark: false }}>
+      <div className="flex min-h-screen flex-col bg-white text-[#111111]">
+        {/* Top Clean Navbar (NO Left Sidebar — Matching Uploaded Reference) */}
+        <header className="sticky top-0 z-40 border-b border-gray-100 bg-white/85 backdrop-blur-md">
+          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
             <button
-              onClick={() => setAuthorsOpen(true)}
-              title={collapsed ? 'Tim Peneliti' : undefined}
-              className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800/70 ${
-                collapsed ? 'lg:justify-center lg:px-0' : ''
-              }`}
+              onClick={() => go('overview')}
+              className="shrink-0 text-lg font-extrabold tracking-tight text-[#111111]"
             >
-              <Users size={15} className="shrink-0" />
-              <span className={collapsed ? 'lg:hidden' : ''}>Tim Peneliti</span>
+              SENTIMEN<span className="text-emerald-500">.</span>
             </button>
-            <button
-              onClick={() => setDark((d) => !d)}
-              title={collapsed ? 'Ubah tema' : undefined}
-              className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800/70 ${
-                collapsed ? 'lg:justify-center lg:px-0' : ''
-              }`}
-            >
-              {dark ? <Sun size={15} className="shrink-0" /> : <Moon size={15} className="shrink-0" />}
-              <span className={collapsed ? 'lg:hidden' : ''}>{dark ? 'Mode Terang' : 'Mode Gelap'}</span>
-            </button>
-            <div className={`flex items-center gap-2 px-2.5 pt-1 font-mono text-[10px] text-zinc-400 ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}>
-              <span className={`h-2 w-2 shrink-0 rounded-full ${summary ? 'bg-teal-600' : 'bg-amber-500'}`} />
-              <span className={`truncate ${collapsed ? 'lg:hidden' : ''}`}>
-                {summary ? `${summary.dataset.rows.toLocaleString('id-ID')} ulasan` : 'Memuat…'}
-              </span>
-            </div>
-          </div>
-        </aside>
 
-        {/* Area Konten Utama */}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-zinc-200 bg-white/90 px-4 backdrop-blur-sm dark:border-zinc-800 dark:bg-[#12151B]/90 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <button onClick={() => setOpen(true)} className="btn-outline !p-1.5 lg:hidden" aria-label="Menu">
-                <Menu size={16} />
+            <nav className="no-scrollbar flex items-center gap-1 overflow-x-auto sm:gap-2">
+              {NAV.map((n) => {
+                const active = n.id === current.id
+                return (
+                  <button
+                    key={n.id}
+                    onClick={() => go(n.id)}
+                    className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-colors sm:text-[13px] ${
+                      active
+                        ? 'bg-[#EEFDF6] font-bold text-[#111111]'
+                        : 'text-gray-500 hover:text-[#111111]'
+                    }`}
+                  >
+                    {n.label}
+                  </button>
+                )
+              })}
+            </nav>
+
+            <div className="hidden shrink-0 items-center gap-2 md:flex">
+              <button
+                onClick={() => setAuthorsOpen(true)}
+                className="btn-white !py-2 !px-4 text-xs"
+              >
+                Tim Peneliti
               </button>
               <button
-                onClick={() => setCollapsed((c) => !c)}
-                className="btn-outline hidden !p-1.5 lg:inline-flex"
-                title={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
+                onClick={() => go('playground')}
+                className="btn-ink !py-2 !px-4 text-xs"
               >
-                {collapsed ? <PanelLeftOpen size={15} /> : <PanelLeftClose size={15} />}
+                Uji Live
               </button>
-              <span className="truncate text-xs font-semibold text-zinc-700 dark:text-zinc-200">
-                {current.label}
-              </span>
             </div>
+          </div>
+        </header>
 
-            <div className="flex items-center gap-2">
-              <span className="hidden font-mono text-[11px] text-zinc-400 sm:inline">
-                Universitas Teknokrat Indonesia
-              </span>
-              {page !== 'playground' && (
-                <button onClick={() => go('playground')} className="btn-primary !py-1.5 !px-3 text-xs">
-                  Uji Sentimen
+        {/* Main View */}
+        <main className="flex-1">
+          {error && (
+            <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+              <ErrorBox msg={error} onRetry={load} />
+            </div>
+          )}
+          {!summary && !error && <Loading />}
+          {summary && (
+            <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+              <Page key={current.id} summary={summary} go={go} onOpenAuthors={() => setAuthorsOpen(true)} />
+            </div>
+          )}
+        </main>
+
+        {/* Clean Light Editorial Footer */}
+        <footer className="mt-20 border-t border-gray-100 bg-[#F7F8F9] py-10">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
+              <div>
+                <p className="text-base font-extrabold tracking-tight text-[#111111]">
+                  SENTIMEN<span className="text-emerald-500">.</span>
+                </p>
+                <p className="mt-1.5 max-w-xl text-xs leading-relaxed text-gray-500">
+                  Analisis Komparasi Algoritma Naive Bayes dan KNN pada Sentimen Pemain Game Genshin Impact — Hadi Priono, Muhammad Ba&apos;asith Zaurdhan, Ukhvi Khilwa Salma, Noni Fifit Wardani.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <button onClick={() => setAuthorsOpen(true)} className="btn-white !py-2 !px-4 text-xs">
+                  Afiliasi Universitas Teknokrat Indonesia <ArrowUpRight size={13} />
                 </button>
-              )}
+              </div>
             </div>
-          </header>
+          </div>
+        </footer>
 
-          <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-            <div className="mx-auto max-w-6xl">
-              {error && (
-                <div className="mb-5">
-                  <ErrorBox msg={error} onRetry={load} />
-                </div>
-              )}
-              {!summary && !error && <Loading />}
-              {summary && <Page key={current.id} summary={summary} go={go} onOpenAuthors={() => setAuthorsOpen(true)} />}
-
-              <footer className="mt-12 flex flex-col justify-between gap-2 border-t border-zinc-200 pt-4 text-[11px] text-zinc-500 sm:flex-row dark:border-zinc-800 dark:text-zinc-400">
-                <span>
-                  Hadi Priono, Muhammad Ba&apos;asith Zaurdhan, Ukhvi Khilwa Salma, Noni Fifit Wardani
-                </span>
-                <span>Program Studi Informatika · FTIK · Universitas Teknokrat Indonesia</span>
-              </footer>
-            </div>
-          </main>
-        </div>
+        <AuthorsModal open={authorsOpen} onClose={() => setAuthorsOpen(false)} summary={summary} />
       </div>
-
-      <AuthorsModal open={authorsOpen} onClose={() => setAuthorsOpen(false)} summary={summary} />
     </ThemeCtx.Provider>
   )
 }

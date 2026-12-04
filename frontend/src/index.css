@@ -4,59 +4,66 @@
 
 @layer base {
   html {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
   }
   body {
-    @apply bg-[#F7F7F5] text-zinc-900 antialiased selection:bg-teal-100 selection:text-teal-900 dark:bg-[#0D0F12] dark:text-zinc-100 dark:selection:bg-teal-900 dark:selection:text-teal-100;
+    @apply bg-white text-[#111111] antialiased selection:bg-[#D3FAEA] selection:text-[#065F46];
   }
 }
 
+/* Luminous Mint-Aurora Hero Background matching the uploaded reference */
+.hero-aurora {
+  background:
+    radial-gradient(ellipse 65% 55% at 15% 15%, rgba(167, 243, 208, 0.62) 0%, rgba(255, 255, 255, 0) 68%),
+    radial-gradient(ellipse 55% 60% at 88% 22%, rgba(153, 246, 228, 0.58) 0%, rgba(255, 255, 255, 0) 65%),
+    radial-gradient(ellipse 50% 45% at 52% 88%, rgba(209, 250, 229, 0.42) 0%, rgba(255, 255, 255, 0) 70%),
+    #ffffff;
+}
+
+.mint-card-glow {
+  background: linear-gradient(180deg, #F7F8F9 0%, #ECFEF5 62%, #CCF7E4 100%);
+}
+
 @layer components {
-  .box {
-    @apply rounded-xl border border-zinc-200/90 bg-white dark:border-zinc-800 dark:bg-[#15181E];
+  .soft-card {
+    @apply rounded-3xl bg-[#F7F8F9] p-6 sm:p-7 transition-all;
   }
-  .box-pad {
-    @apply p-5 sm:p-6;
+  .white-card {
+    @apply rounded-3xl border border-gray-200/80 bg-white p-6 sm:p-7 shadow-[0_6px_28px_-12px_rgba(17,17,17,0.06)];
   }
-  .title-sec {
-    @apply text-[15px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-100;
+  .btn-pill {
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-xs sm:text-[13px] font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-45;
   }
-  .sub {
-    @apply text-xs leading-relaxed text-zinc-500 dark:text-zinc-400;
+  .btn-ink {
+    @apply btn-pill bg-[#111111] text-white hover:bg-[#2A2A2A];
   }
-  .badge {
-    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-medium;
+  .btn-white {
+    @apply btn-pill border border-gray-200 bg-white text-[#111111] hover:bg-[#F7F8F9];
   }
-  .badge-pos {
-    @apply badge bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-700/20 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-400/25;
+  .chip {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold;
   }
-  .badge-neg {
-    @apply badge bg-rose-50 text-rose-800 ring-1 ring-inset ring-rose-700/20 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/25;
+  .chip-pos {
+    @apply chip bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200;
   }
-  .badge-nb {
-    @apply badge bg-teal-50 text-teal-800 ring-1 ring-inset ring-teal-700/20 dark:bg-teal-500/15 dark:text-teal-300;
+  .chip-neg {
+    @apply chip bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200;
   }
-  .badge-knn {
-    @apply badge bg-orange-50 text-orange-800 ring-1 ring-inset ring-orange-700/20 dark:bg-orange-500/15 dark:text-orange-300;
+  .chip-ink {
+    @apply chip bg-[#111111] text-white;
   }
-  .btn {
-    @apply inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  .chip-amber {
+    @apply chip bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200;
   }
-  .btn-primary {
-    @apply btn bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-teal-600 dark:hover:bg-teal-500;
+  .input-soft {
+    @apply w-full rounded-2xl border border-gray-200/90 bg-[#F7F8F9] px-4 py-2.5 text-xs sm:text-sm text-[#111111] outline-none transition placeholder:text-gray-400 focus:border-[#111111] focus:bg-white;
   }
-  .btn-outline {
-    @apply btn border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800;
+  .th-clean {
+    @apply whitespace-nowrap border-b border-gray-200 bg-[#F7F8F9] px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500;
   }
-  .field {
-    @apply w-full rounded-lg border border-zinc-200 bg-[#FAFAFA] px-3 py-2 text-xs sm:text-[13px] text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-teal-700 focus:bg-white focus:ring-1 focus:ring-teal-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-500 dark:focus:border-teal-400;
-  }
-  .th {
-    @apply whitespace-nowrap border-b border-zinc-200 bg-[#FAFAFA] px-4 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900/60 dark:text-zinc-400;
-  }
-  .td {
-    @apply px-4 py-3 align-middle text-[13px] tabular-nums text-zinc-700 dark:text-zinc-200;
+  .td-clean {
+    @apply px-4 py-3.5 align-middle text-[13px] tabular-nums text-gray-700;
   }
 }
 
@@ -64,23 +71,23 @@
   font-variant-numeric: tabular-nums;
 }
 
-.scrollbar-thin::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
-.scrollbar-thin::-webkit-scrollbar-thumb {
-  background: rgba(113, 113, 122, 0.35);
-  border-radius: 9999px;
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
+
 .recharts-wrapper:focus,
 .recharts-surface:focus {
   outline: none;
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
-.fade-in {
-  animation: fadeIn 0.2s ease-out both;
+.fade-up {
+  animation: fadeUp 0.25s ease-out both;
 }

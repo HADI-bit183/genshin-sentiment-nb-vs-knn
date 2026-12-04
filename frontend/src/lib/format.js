@@ -3,13 +3,14 @@ export const num = (v, d = 0) =>
   Number(v).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d })
 export const pct = (v, d = 2) => `${num(v, d)}%`
 
-// Palet orisinal: Deep Teal (Naive Bayes / Positif), Burnt Terracotta (KNN), Crimson (Negatif)
+// Palet Mint-Aurora + Ink + Warm Amber + Coral Rose
 export const COLORS = {
-  nb: '#0F766E',
-  knn: '#C2410C',
-  pos: '#0F766E',
-  neg: '#BE123C',
-  slate: '#71717A',
+  nb: '#111111',
+  nbMint: '#10B981',
+  knn: '#F59E0B',
+  pos: '#10B981',
+  neg: '#EF4444',
+  slate: '#9CA3AF',
 }
 
 export const fmtDate = (iso) => {
