@@ -237,6 +237,14 @@ function buildReply(rawText, summary) {
   }
 }
 
+const PAIMON_LINES = [
+  'Halo Traveler! ✦',
+  'Tanya hasil NB vs KNN?',
+  'Mau uji ulasan live? ✨',
+  'Ehe~ klik Paimon!',
+  'Naive Bayes 82,45%! ★',
+]
+
 export default function PaimonBot({ summary, go, open, setOpen }) {
   const [messages, setMessages] = useState([
     {
@@ -247,7 +255,16 @@ export default function PaimonBot({ summary, go, open, setOpen }) {
   ])
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
+  const [lineIdx, setLineIdx] = useState(0)
   const listRef = useRef(null)
+
+  useEffect(() => {
+    if (open) return
+    const timer = setInterval(() => {
+      setLineIdx((i) => (i + 1) % PAIMON_LINES.length)
+    }, 4200)
+    return () => clearInterval(timer)
+  }, [open])
 
   useEffect(() => {
     if (listRef.current) {
@@ -325,7 +342,7 @@ export default function PaimonBot({ summary, go, open, setOpen }) {
 
   return (
     <>
-      {/* Floating Animated Chibi Paimon Cutout (No Heavy Pill Button) */}
+      {/* Living Animated Chibi Paimon Cutout (Breathing, Figure-8 Float, Orbiting Stars & Rotating Dialogue) */}
       {!open && (
         <button
           onClick={() => setOpen(true)}
@@ -333,31 +350,40 @@ export default function PaimonBot({ summary, go, open, setOpen }) {
           aria-label="Buka Chatbot Paimon"
           title="Klik Paimon untuk bertanya!"
         >
-          {/* Cute Mini Speech Bubble */}
-          <span className="mb-1 rounded-full border-2 border-[#C79F79] bg-[#FFFDF8]/95 px-2.5 py-0.5 font-genshin text-[11px] font-bold text-[#C86D2D] shadow-sm transition-transform group-hover:scale-105">
-            Tanya Paimon! ✦
+          {/* Dynamic Rotating Paimon Speech Bubble */}
+          <span
+            key={lineIdx}
+            className="bubble-pop relative mb-1.5 rounded-full border-2 border-[#7C8CF8]/60 bg-[#FFFDF8]/95 px-3 py-1 font-genshin text-[11px] font-bold text-[#2D45B8] shadow-[0_6px_16px_rgba(91,80,230,0.16)] transition-transform group-hover:scale-105"
+          >
+            {PAIMON_LINES[lineIdx]}
+            <span className="absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-b-2 border-r-2 border-[#7C8CF8]/60 bg-[#FFFDF8]" />
           </span>
 
-          {/* Floating Paimon Sprite + Twinkling Stars */}
-          <div className="relative">
-            <span className="paimon-sparkle pointer-events-none absolute -left-2 top-2 text-sm text-[#E5A726]">
-              ✦
-            </span>
-            <span className="paimon-sparkle-delay pointer-events-none absolute -right-1 top-6 text-xs text-[#26A68A]">
-              ✦
-            </span>
-            <span className="paimon-sparkle pointer-events-none absolute bottom-3 -left-1 text-[10px] text-[#E5A726]">
-              ✧
-            </span>
+          {/* Floating Paimon Sprite + Magic Aura + Orbiting Stardust */}
+          <div className="relative flex items-center justify-center">
+            {/* Soft breathing Miliastra sky-violet magic halo behind Paimon */}
+            <span
+              className="paimon-halo pointer-events-none absolute h-20 w-20 rounded-full blur-md"
+              style={{
+                background: 'radial-gradient(circle, rgba(134,215,255,0.55) 0%, rgba(167,139,250,0.35) 55%, transparent 75%)',
+              }}
+            />
+
+            {/* Orbiting Stardust Particles */}
+            <span className="paimon-orbit-1 pointer-events-none absolute text-sm text-[#E5A726]">✦</span>
+            <span className="paimon-orbit-2 pointer-events-none absolute text-xs text-[#38BDF8]">✧</span>
+            <span className="paimon-sparkle pointer-events-none absolute -left-2 top-2 text-xs text-[#7C6CE6]">✦</span>
+            <span className="paimon-sparkle-delay pointer-events-none absolute -right-1 bottom-4 text-xs text-[#E5A726]">⋆</span>
+
             <img
               src={assetUrl('images/paimon-float.png')}
               alt="Paimon Melayang"
-              className="paimon-float h-24 w-24 object-contain drop-shadow-[0_10px_14px_rgba(107,68,38,0.28)] transition-transform duration-300 group-hover:scale-110 sm:h-28 sm:w-28"
+              className="paimon-float relative z-10 h-24 w-24 object-contain drop-shadow-[0_12px_16px_rgba(45,69,184,0.22)] sm:h-28 sm:w-28"
             />
           </div>
 
           {/* Soft Ground/Air Shadow Synced to Float */}
-          <span className="paimon-shadow -mt-1 h-2.5 w-14 rounded-full bg-[#6B4426]/35 blur-[3px]" />
+          <span className="paimon-shadow -mt-1 h-2.5 w-14 rounded-full bg-[#3B4BA8]/25 blur-[3px]" />
         </button>
       )}
 

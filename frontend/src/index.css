@@ -139,19 +139,65 @@
 }
 
 @keyframes paimonFloat {
-  0%, 100% { transform: translateY(0px) rotate(-2deg); }
-  50% { transform: translateY(-11px) rotate(2.5deg); }
+  0%   { transform: translate(0px, 0px) rotate(-2deg) scale(1, 1); }
+  20%  { transform: translate(3px, -9px) rotate(2.5deg) scale(1.02, 0.985); }
+  45%  { transform: translate(-2px, -13px) rotate(-1.5deg) scale(0.99, 1.025); }
+  65%  { transform: translate(-4px, -5px) rotate(-3deg) scale(1.015, 0.99); }
+  80%  { transform: translate(2px, -11px) rotate(4deg) scale(1.03, 0.98); }
+  90%  { transform: translate(0px, -2px) rotate(-2deg) scale(0.985, 1.02); }
+  100% { transform: translate(0px, 0px) rotate(-2deg) scale(1, 1); }
 }
 .paimon-float {
-  animation: paimonFloat 3.2s ease-in-out infinite;
+  transform-origin: center 75%;
+  animation: paimonFloat 5.2s ease-in-out infinite;
+}
+
+@keyframes paimonExcited {
+  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+  25% { transform: translateY(-10px) scale(1.08, 0.95) rotate(-6deg); }
+  55% { transform: translateY(-14px) scale(0.96, 1.07) rotate(6deg); }
+  80% { transform: translateY(-4px) scale(1.04, 0.97) rotate(-3deg); }
+}
+.group:hover .paimon-float {
+  animation: paimonExcited 0.85s ease-in-out infinite;
+}
+
+@keyframes paimonHaloPulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.45; }
+  50% { transform: scale(1.16); opacity: 0.85; }
+}
+.paimon-halo {
+  animation: paimonHaloPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes paimonOrbit {
+  0%   { transform: rotate(0deg) translateX(46px) rotate(0deg); opacity: 0.95; }
+  50%  { transform: rotate(180deg) translateX(46px) rotate(-180deg); opacity: 0.4; }
+  100% { transform: rotate(360deg) translateX(46px) rotate(-360deg); opacity: 0.95; }
+}
+.paimon-orbit-1 {
+  animation: paimonOrbit 6.5s linear infinite;
+}
+.paimon-orbit-2 {
+  animation: paimonOrbit 8.5s linear -3.2s infinite reverse;
 }
 
 @keyframes paimonShadow {
   0%, 100% { transform: scale(1); opacity: 0.28; }
-  50% { transform: scale(0.76); opacity: 0.14; }
+  45% { transform: scale(0.72); opacity: 0.13; }
+  80% { transform: scale(0.8); opacity: 0.17; }
 }
 .paimon-shadow {
-  animation: paimonShadow 3.2s ease-in-out infinite;
+  animation: paimonShadow 5.2s ease-in-out infinite;
+}
+
+@keyframes bubblePop {
+  0% { opacity: 0; transform: translateY(5px) scale(0.92); }
+  15% { opacity: 1; transform: translateY(0px) scale(1); }
+  100% { opacity: 1; transform: translateY(0px) scale(1); }
+}
+.bubble-pop {
+  animation: bubblePop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes twinkleStar {
