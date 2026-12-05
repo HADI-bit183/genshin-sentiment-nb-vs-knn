@@ -90,7 +90,7 @@ function ResultCard({ title, tag, r, note, mint, avatar }) {
           )}
           <div>
             <span className={tag === 'NB' ? 'chip-pos' : 'chip-amber'}>
-              {tag === 'NB' ? 'AETHER · Model Utama (MNB)' : 'LUMINE · Pembanding (KNN)'}
+              {tag === 'NB' ? 'VENTI · Model Utama (MNB)' : 'FISCHL · Pembanding (KNN)'}
             </span>
             <h3 className="font-genshin mt-1.5 text-lg font-bold text-[#4A3423]">{title}</h3>
           </div>
@@ -178,8 +178,8 @@ export default function Playground() {
         desc="Pilih skenario contoh atau ketik ulasan pemain Genshin Impact untuk mengamati tahapan preprocessing real-time dan membandingkan prediksi Naive Bayes vs KNN."
         character={{
           img: 'images/char-guide.jpg',
-          name: 'Paimon · Guide',
-          element: 'SKY · LIVE AI',
+          name: 'Barbara · Mondstadt',
+          element: 'HYDRO · LIVE AI',
           role: 'Inferensi 100% di Browser',
         }}
       />

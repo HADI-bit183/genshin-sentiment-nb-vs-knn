@@ -70,9 +70,9 @@ export default function EDA({ summary }) {
         desc="Distribusi kelas sentimen IndoRoBERTa, histogram panjang kata, skor bintang 1–5, tren waktu ulasan, validasi silang, serta Top 15 kata terpopuler."
         character={{
           img: 'images/char-pyro.jpg',
-          name: 'Archivist Chibi',
+          name: 'Klee · Mondstadt',
           element: 'PYRO · KORPUS EDA',
-          role: 'Penjaga 7.973 Ulasan',
+          role: 'Penjelajah 7.973 Ulasan',
         }}
       />
 

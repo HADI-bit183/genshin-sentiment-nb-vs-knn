@@ -81,8 +81,8 @@ export default function Methodology({ summary }) {
         desc="Klik setiap tahap penelitian untuk melihat detail preprocessing, penyusutan korpus data, dan hasil pencarian hyperparameter GridSearchCV 5-Fold."
         character={{
           img: 'images/char-guide.jpg',
-          name: 'Paimon · Guide',
-          element: 'SKY · PIPELINE',
+          name: 'Barbara · Mondstadt',
+          element: 'HYDRO · PIPELINE',
           role: 'Pemandu 10 Tahap Riset',
         }}
       />

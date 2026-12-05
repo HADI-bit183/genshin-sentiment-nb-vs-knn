@@ -171,7 +171,7 @@ export default function Comparison({ summary }) {
         }
         character={{
           img: 'images/char-anemo.jpg',
-          name: 'Aether · Anemo',
+          name: 'Venti · Mondstadt',
           element: 'ANEMO · MODEL TERBAIK',
           role: 'Naive Bayes 82,45% Akurasi',
         }}
@@ -320,13 +320,13 @@ export default function Comparison({ summary }) {
         <div className="grid gap-6 lg:grid-cols-2">
           <ConfusionCard
             title="Multinomial Naive Bayes"
-            element="AETHER · MODEL TERBAIK"
+            element="VENTI · MODEL TERBAIK"
             avatar="images/char-anemo.jpg"
             cm={NB.confusion_matrix}
           />
           <ConfusionCard
             title="K-Nearest Neighbors (K = 9)"
-            element="LUMINE · PEMBANDING"
+            element="FISCHL · PEMBANDING"
             avatar="images/char-electro.jpg"
             cm={KNN.confusion_matrix}
           />

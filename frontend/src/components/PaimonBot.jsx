@@ -369,9 +369,9 @@ export default function PaimonBot({ summary, go, open, setOpen }) {
             <div className="flex items-center gap-2.5">
               <div className="relative">
                 <img
-                  src={assetUrl('images/char-guide.jpg')}
+                  src={assetUrl('images/paimon-float.png')}
                   alt="Paimon"
-                  className="h-10 w-10 rounded-full border-2 border-[#D9A73E] bg-white object-cover"
+                  className="h-10 w-10 rounded-full border-2 border-[#D9A73E] bg-[#FFF8EB] object-contain p-0.5"
                 />
                 <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#26A68A]" />
               </div>

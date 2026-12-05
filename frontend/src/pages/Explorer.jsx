@@ -242,7 +242,7 @@ export default function Explorer({ summary }) {
         }
         character={{
           img: 'images/char-pyro.jpg',
-          name: 'Archivist Chibi',
+          name: 'Klee · Mondstadt',
           element: 'PYRO · KORPUS',
           role: 'Inspektor 195 Galat Model',
         }}
