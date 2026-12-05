@@ -4,7 +4,7 @@
 
 @layer base {
   html {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family: 'Philosopher', system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
     color-scheme: light;
   }
@@ -20,7 +20,8 @@
 }
 
 .font-genshin {
-  font-family: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-family: 'Philosopher', Georgia, system-ui, sans-serif;
+  letter-spacing: 0.015em;
 }
 
 /* Bright HoYoFEST Sketchbook & Sunny Sky Banner */
