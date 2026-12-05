@@ -208,13 +208,20 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
             if (isCape) {
               capeW[i] = smoothstep(6.4, 2.6, y)
             } else if (isBody && !isHalo) {
-              if (y > 4.0 && y < 6.65 && z > -0.95) {
-                if (x > 0.72) {
-                  rArmW[i] = smoothstep(0.72, 1.25, x)
-                  rForeW[i] = smoothstep(1.65, 2.25, x)
-                } else if (x < -0.72) {
-                  lArmW[i] = smoothstep(0.72, 1.25, -x)
-                  lForeW[i] = smoothstep(1.65, 2.25, -x)
+              // Exact diagonal torso/skirt boundary so flared skirt hem (|X|<=1.26 at Y<5.2) NEVER lifts with arms!
+              if (y > 4.08 && y < 6.65 && z > -0.95) {
+                const armMinX = 0.86 + Math.max(0, 6.0 - y) * 0.44
+                const ax = Math.abs(x)
+                if (ax > armMinX) {
+                  const armW = smoothstep(armMinX, armMinX + 0.45, ax)
+                  const foreW = smoothstep(1.8, 2.35, ax)
+                  if (x > 0) {
+                    rArmW[i] = armW
+                    rForeW[i] = foreW
+                  } else {
+                    lArmW[i] = armW
+                    lForeW[i] = foreW
+                  }
                 }
               }
               if (y < 3.75 && Math.abs(x) < 1.35) {
