@@ -349,85 +349,85 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
       let tHeadYaw = mouse.x * 0.26
       let tHeadPitch = -mouse.y * 0.12
       let tHeadRoll = Math.sin(t * 1.5) * 0.09
-      // Default arms lowered naturally down from T-pose (-1.05 / +1.05 rad)
-      let tRShZ = -1.05, tRShY = 0.22, tRElY = 0.28
-      let tLShZ = 1.05, tLShY = -0.22, tLElY = -0.28
+      // Default relaxed chibi arm pose (gentle, zero sleeve/tunic seam stretching!)
+      let tRShZ = -0.32, tRShY = 0.24, tRElY = 0.22
+      let tLShZ = 0.32, tLShY = -0.24, tLElY = -0.22
       let tRHipX = -0.22 + Math.sin(t * 2.6) * 0.16
       let tRKneeX = 0.62 + Math.sin(t * 2.6 - 0.5) * 0.18
       let tLHipX = 0.12 + Math.sin(t * 2.6 + Math.PI) * 0.16
       let tLKneeX = 0.34 + Math.sin(t * 2.6 + Math.PI - 0.5) * 0.16
 
       if (cur === 'cheerful_wave') {
-        // 1. High cheerful wave (right arm lifted HIGH near head, left arm lowered naturally)
-        tRShZ = 0.92 + Math.sin(t * 9.0) * 0.22
-        tRShY = 0.16
-        tRElY = 0.24 + Math.sin(t * 9.0 + 0.5) * 0.16
-        tLShZ = 1.08
-        tLShY = -0.2
-        tLElY = -0.26
+        // 1. Cheerful wave (natural elbow/wrist wave without over-stretching the bell sleeve seam!)
+        tRShZ = 0.16 + Math.sin(t * 9.0) * 0.12
+        tRShY = 0.32
+        tRElY = 0.28 + Math.sin(t * 9.0 + 0.5) * 0.22
+        tLShZ = 0.36
+        tLShY = -0.22
+        tLElY = -0.22
         tHeadRoll = 0.16 + Math.sin(t * 4.5) * 0.05
-        tRootRotZ = -0.08
+        tRootRotZ = -0.07
       } else if (cur === 'curious_peek') {
-        // 2. Iconic Genshin Paimon floating & curious head-tilt pose (arms tucked down-forward, knees tucked)
+        // 2. Iconic Genshin Paimon floating & curious head-tilt pose
         tRootRotX = 0.14
         tRootY = 0.05 + Math.sin(t * 3.0) * 0.08
         tHeadRoll = Math.sin(u * Math.PI * 2) * 0.26
         tHeadYaw = Math.sin(u * Math.PI * 2) * 0.24
-        tRShZ = -0.96 + Math.sin(t * 4.5) * 0.1
-        tRShY = 0.3
-        tRElY = 0.36
-        tLShZ = 0.96 - Math.sin(t * 4.5) * 0.1
-        tLShY = -0.3
-        tLElY = -0.36
+        tRShZ = -0.36 + Math.sin(t * 4.5) * 0.08
+        tRShY = 0.32
+        tRElY = 0.28
+        tLShZ = 0.36 - Math.sin(t * 4.5) * 0.08
+        tLShY = -0.32
+        tLElY = -0.28
         tRHipX = -0.34
         tRKneeX = 0.85
         tLHipX = -0.1
         tLKneeX = 0.52
       } else if (cur === 'ballet_twirl') {
-        // 3. Silky-smooth 360° fairy spin (arms lowered neatly at 45°, NEVER T-pose!)
+        // 3. Silky-smooth 360° fairy spin with clean silhouette
         const eased = easeInOutCubic(u)
         const lift = Math.sin(u * Math.PI)
         tRootRotY = eased * Math.PI * 2
         tRootY = lift * 0.26
         tRootRotZ = -lift * 0.18
         tRootRotX = lift * 0.12
-        tRShZ = -0.82
-        tRShY = 0.25
-        tRElY = 0.25
-        tLShZ = 0.82
-        tLShY = -0.25
-        tLElY = -0.25
+        tRShZ = -0.28
+        tRShY = 0.28
+        tRElY = 0.22
+        tLShZ = 0.28
+        tLShY = -0.28
+        tLElY = -0.22
         tRHipX = -0.32 * lift
         tRKneeX = 0.8 * lift + 0.3
         tLKneeX = 0.5 * lift + 0.22
       } else if (cur === 'happy_bounce') {
-        // 4. Joyful V-cheer bounce (BOTH arms raised HIGH above shoulders + bouncy hops!)
+        // 4. Joyful bouncing cheer (clean natural arm lift + energetic hops!)
         const hop = Math.abs(Math.sin(t * (excited ? 6.8 : 5.4)))
         tRootY = hop * 0.28 - 0.04
         tRootRotZ = Math.sin(t * 5.4) * 0.11
-        tRShZ = 0.95 + hop * 0.18
-        tRShY = 0.14
-        tRElY = 0.2
-        tLShZ = -0.95 - hop * 0.18
-        tLShY = -0.14
-        tLElY = -0.2
+        tRShZ = 0.12 + hop * 0.14
+        tRShY = 0.26
+        tRElY = 0.24
+        tLShZ = -0.12 - hop * 0.14
+        tLShY = -0.26
+        tLElY = -0.24
         tHeadPitch = -0.12 * hop
         tRHipX = -0.34 * hop
         tLHipX = -0.34 * hop
         tRKneeX = 0.82 * hop + 0.22
         tLKneeX = 0.82 * hop + 0.22
       } else if (cur === 'proud_pose') {
-        // 5. Paimon proud pose (body angled proudly, hands lowered at hips, cheerful head nod)
+        // 5. Paimon proud pose (body angled proudly, gentle lowered arms, cheerful head nod)
         tRootRotX = -0.1
         tRootRotY = -0.26 + Math.sin(t * 1.6) * 0.14
         tHeadPitch = -0.08 + Math.sin(t * 4.2) * 0.1
         tHeadRoll = -0.14
-        tRShZ = -1.12
-        tRShY = 0.2
-        tRElY = 0.34
-        tLShZ = 1.12
-        tLShY = -0.2
-        tLElY = -0.34
+        tRShZ = -0.44
+        tRShY = 0.22
+        tRElY = 0.26
+        tLShZ = 0.44
+        tLShY = -0.22
+        tLElY = -0.26
         tRHipX = -0.28
         tRKneeX = 0.68
         tLHipX = 0.12
