@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { assetUrl, VisionStar } from './ui'
 
 const ELEMENTS = [
-  { name: 'Pyro', color: '#E05D5D', icon: 'M12 2.5C12 2.5 17 7.5 17 12.2A5 5 0 0 1 7 12.2C7 9.8 8.3 7.6 9.8 6C9.6 7.8 10.6 8.8 11.4 8.6C10.9 6.6 12 2.5 12 2.5Z' },
-  { name: 'Hydro', color: '#38BDF8', icon: 'M12 2.5C12 2.5 17.5 9.2 17.5 13.5A5.5 5.5 0 0 1 6.5 13.5C6.5 9.2 12 2.5 12 2.5Z' },
-  { name: 'Anemo', color: '#26A68A', icon: 'M5 9.5C7 6.8 11.5 6.5 14 8.5C16.2 10.2 15.8 13.5 13.5 14.5C11.5 15.4 9.5 14 9.8 12.2C10.1 10.6 12 10.4 12.6 11.5M4 15.5C7 17.5 13.5 18 17.5 15' },
-  { name: 'Electro', color: '#7C6CE6', icon: 'M13.2 2.5L6.5 12.8H11.5L10.3 21.5L17.5 10.8H12.4L13.2 2.5Z' },
-  { name: 'Dendro', color: '#5DBB63', icon: 'M12 3C7.5 5.5 5.5 10.2 7.5 14.8C9.2 18.5 12 20.5 12 20.5C12 20.5 14.8 18.5 16.5 14.8C18.5 10.2 16.5 5.5 12 3ZM12 8V17' },
-  { name: 'Cryo', color: '#56C4E8', icon: 'M12 2.5V21.5M3.8 7.2L20.2 16.8M20.2 7.2L3.8 16.8' },
-  { name: 'Geo', color: '#D9A036', icon: 'M12 2.5L19.5 12L12 21.5L4.5 12L12 2.5ZM12 7.2L15.8 12L12 16.8L8.2 12L12 7.2Z' },
+  { name: 'Pyro', color: '#E86432', img: 'images/elements/pyro.svg' },
+  { name: 'Hydro', color: '#2FAEEB', img: 'images/elements/hydro.svg' },
+  { name: 'Anemo', color: '#3AB394', img: 'images/elements/anemo.svg' },
+  { name: 'Electro', color: '#9366D9', img: 'images/elements/electro.svg' },
+  { name: 'Dendro', color: '#7AB82E', img: 'images/elements/dendro.svg' },
+  { name: 'Cryo', color: '#4EBDE0', img: 'images/elements/cryo.svg' },
+  { name: 'Geo', color: '#E3A124', img: 'images/elements/geo.svg' },
 ]
 
 export default function SplashIntro({ onDone }) {
@@ -109,31 +109,25 @@ export default function SplashIntro({ onDone }) {
           Memuat Gerbang Analisis Naive Bayes &amp; KNN…
         </p>
 
-        {/* Iconic 7 Genshin Impact Elemental Symbols Loading Row */}
+        {/* Iconic 7 Official Genshin Impact Elemental Symbols Loading Row */}
         <div className="mt-6 flex items-center justify-center gap-3 sm:gap-4">
           {ELEMENTS.map((el, i) => {
             const active = i < litCount
             return (
               <div
                 key={el.name}
-                className={`grid h-9 w-9 place-items-center rounded-full border-2 transition-all duration-300 ${
+                className={`grid h-10 w-10 place-items-center rounded-full border-2 transition-all duration-300 ${
                   active
                     ? 'scale-110 border-[#E3BE5B] bg-white shadow-[0_0_16px_rgba(227,190,91,0.55)]'
-                    : 'scale-95 border-[#E6D3B8] bg-[#FFF8EB]/70 opacity-45'
+                    : 'scale-95 border-[#E6D3B8] bg-[#FFF8EB]/70 opacity-35 grayscale'
                 }`}
                 title={el.name}
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-4 w-4"
-                  fill={el.name === 'Anemo' || el.name === 'Cryo' ? 'none' : active ? el.color : '#C7B299'}
-                  stroke={active ? el.color : '#C7B299'}
-                  strokeWidth={el.name === 'Anemo' || el.name === 'Cryo' ? '2.2' : '1.4'}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d={el.icon} />
-                </svg>
+                <img
+                  src={assetUrl(el.img)}
+                  alt={el.name}
+                  className="h-5 w-5 object-contain"
+                />
               </div>
             )
           })}
