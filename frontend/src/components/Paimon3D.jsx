@@ -82,16 +82,16 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
     container.innerHTML = ''
     container.appendChild(renderer.domElement)
 
-    // Balanced anime lighting (rich colors, zero washed-out pale overexposure)
-    scene.add(new THREE.AmbientLight(0xfff5ec, 0.88))
-    scene.add(new THREE.HemisphereLight(0xf0f6ff, 0xffe4c4, 0.28))
+    // Crisp Genshin Impact anime lighting (bright, vivid, never dim or washed-out)
+    scene.add(new THREE.AmbientLight(0xffffff, 1.05))
+    scene.add(new THREE.HemisphereLight(0xf6fbff, 0xfff0d8, 0.35))
 
-    const keyLight = new THREE.DirectionalLight(0xfff4e0, 0.55)
-    keyLight.position.set(2.4, 3.8, 4.6)
+    const keyLight = new THREE.DirectionalLight(0xfffaf0, 0.48)
+    keyLight.position.set(2.2, 3.6, 5.0)
     scene.add(keyLight)
 
-    const rimLight = new THREE.DirectionalLight(0x7cc8ff, 0.32)
-    rimLight.position.set(-2.8, 2.2, -3.2)
+    const rimLight = new THREE.DirectionalLight(0xa5dcff, 0.35)
+    rimLight.position.set(-2.5, 2.4, -3.0)
     scene.add(rimLight)
 
     const paimonRoot = new THREE.Group()
@@ -130,27 +130,26 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
         mat.side = THREE.DoubleSide
         if (mat.map) {
           mat.map.colorSpace = THREE.SRGBColorSpace
+          // Genshin-style self-lit cel glow so Paimon is always bright & vibrant like the light website!
+          mat.emissive = new THREE.Color(0xffffff)
+          mat.emissiveMap = mat.map
+          mat.emissiveIntensity = 0.42
         }
-        // Rich, warm, non-pale anime color balance
         if (mat.color) {
-          if (mat.name === '$Material_2' || mat.name === '$Material_0') {
-            mat.color.setRGB(1.0, 0.94, 0.90) // warm healthy peach skin
-          } else if (mat.name === '$Material_3' || mat.name === '$Material_4') {
-            mat.color.setRGB(1.0, 0.96, 0.92) // rich ivory & gold trim
-          } else if (mat.name === '$Material_6') {
-            mat.color.setRGB(0.88, 0.92, 1.0) // vivid deep midnight galaxy cape
-            mat.transparent = true
-            mat.opacity = 0.96
-          } else {
-            mat.color.setRGB(0.98, 0.98, 1.0)
-          }
+          mat.color.setRGB(1.0, 0.99, 0.98)
+        }
+        if (mat.name === '$Material_6') {
+          mat.transparent = true
+          mat.opacity = 0.96
+          mat.emissiveIntensity = 0.32
         }
         if (mat.name === 'en') {
           mat.transparent = true
           mat.alphaTest = 0.08
           mat.depthWrite = false
+          mat.emissiveIntensity = 0.3
         }
-        if (mat.specular) mat.specular.setRGB(0.04, 0.04, 0.04)
+        if (mat.specular) mat.specular.setRGB(0.03, 0.03, 0.03)
         mat.needsUpdate = true
       })
 
@@ -334,95 +333,98 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
       const u = Math.min(1, stateTime / dur)
       const blend = Math.min(1, dt * 7.5)
 
-      // Compute target pose for each of the 5 distinct animations (all arms stay cleanly outside torso!)
-      let tRootY = Math.sin(t * 2.4) * 0.08
-      let tRootX = Math.sin(t * 1.1) * 0.05
-      let tRootRotY = mouse.x * 0.2 + Math.sin(t * 0.8) * 0.08
-      let tRootRotX = 0.03
-      let tRootRotZ = Math.sin(t * 1.2) * 0.04
-      let tHeadYaw = mouse.x * 0.25
+      // Compute target pose for each of the 5 Genshin Paimon Menu animations (ZERO T-pose!)
+      let tRootY = Math.sin(t * 2.4) * 0.09
+      let tRootX = Math.sin(t * 1.1) * 0.06
+      let tRootRotY = mouse.x * 0.22 + Math.sin(t * 0.9) * 0.1
+      let tRootRotX = 0.04
+      let tRootRotZ = Math.sin(t * 1.3) * 0.06
+      let tHeadYaw = mouse.x * 0.26
       let tHeadPitch = -mouse.y * 0.12
-      let tHeadRoll = Math.sin(t * 1.5) * 0.08
-      let tRShZ = -0.62, tRShY = 0.22, tRElY = 0.3
-      let tLShZ = 0.62, tLShY = -0.22, tLElY = -0.3
-      let tRHipX = -0.18 + Math.sin(t * 2.6) * 0.14
-      let tRKneeX = 0.48 + Math.sin(t * 2.6 - 0.5) * 0.16
-      let tLHipX = 0.1 + Math.sin(t * 2.6 + Math.PI) * 0.14
+      let tHeadRoll = Math.sin(t * 1.5) * 0.09
+      // Default arms lowered naturally down from T-pose (-1.05 / +1.05 rad)
+      let tRShZ = -1.05, tRShY = 0.22, tRElY = 0.28
+      let tLShZ = 1.05, tLShY = -0.22, tLElY = -0.28
+      let tRHipX = -0.22 + Math.sin(t * 2.6) * 0.16
+      let tRKneeX = 0.62 + Math.sin(t * 2.6 - 0.5) * 0.18
+      let tLHipX = 0.12 + Math.sin(t * 2.6 + Math.PI) * 0.16
       let tLKneeX = 0.34 + Math.sin(t * 2.6 + Math.PI - 0.5) * 0.16
 
       if (cur === 'cheerful_wave') {
-        // 1. Cheerful greeting wave with right arm raised outward & waving smoothly
-        tRShZ = 0.42 + Math.sin(t * 8.5) * 0.22
-        tRShY = 0.18
-        tRElY = 0.28 + Math.sin(t * 8.5 + 0.4) * 0.18
-        tLShZ = 0.68
-        tLShY = -0.24
-        tLElY = -0.38
-        tHeadRoll = 0.14 + Math.sin(t * 4.2) * 0.05
-        tRootRotZ = -0.06
+        // 1. High cheerful wave (right arm lifted HIGH near head, left arm lowered naturally)
+        tRShZ = 0.92 + Math.sin(t * 9.0) * 0.22
+        tRShY = 0.16
+        tRElY = 0.24 + Math.sin(t * 9.0 + 0.5) * 0.16
+        tLShZ = 1.08
+        tLShY = -0.2
+        tLElY = -0.26
+        tHeadRoll = 0.16 + Math.sin(t * 4.5) * 0.05
+        tRootRotZ = -0.08
       } else if (cur === 'curious_peek') {
-        // 2. Curious lean-in + alternating cute head tilt left & right + gentle hand flutter
+        // 2. Iconic Genshin Paimon floating & curious head-tilt pose (arms tucked down-forward, knees tucked)
         tRootRotX = 0.14
-        tRootY = 0.04 + Math.sin(t * 3.0) * 0.06
-        tHeadRoll = Math.sin(u * Math.PI * 2) * 0.24
-        tHeadYaw = Math.sin(u * Math.PI * 2) * 0.22
-        tRShZ = -0.42 + Math.sin(t * 4.5) * 0.12
-        tRShY = 0.35
-        tRElY = 0.45
-        tLShZ = 0.42 - Math.sin(t * 4.5) * 0.12
-        tLShY = -0.35
-        tLElY = -0.45
-        tRKneeX = 0.68
-        tLKneeX = 0.58
+        tRootY = 0.05 + Math.sin(t * 3.0) * 0.08
+        tHeadRoll = Math.sin(u * Math.PI * 2) * 0.26
+        tHeadYaw = Math.sin(u * Math.PI * 2) * 0.24
+        tRShZ = -0.96 + Math.sin(t * 4.5) * 0.1
+        tRShY = 0.3
+        tRElY = 0.36
+        tLShZ = 0.96 - Math.sin(t * 4.5) * 0.1
+        tLShY = -0.3
+        tLElY = -0.36
+        tRHipX = -0.34
+        tRKneeX = 0.85
+        tLHipX = -0.1
+        tLKneeX = 0.52
       } else if (cur === 'ballet_twirl') {
-        // 3. Silky-smooth 360° fairy twirl with graceful open-ballet arms & upward float
+        // 3. Silky-smooth 360° fairy spin (arms lowered neatly at 45°, NEVER T-pose!)
         const eased = easeInOutCubic(u)
         const lift = Math.sin(u * Math.PI)
         tRootRotY = eased * Math.PI * 2
-        tRootY = lift * 0.24
-        tRootRotZ = -lift * 0.16
-        tRootRotX = lift * 0.1
-        tRShZ = -0.25 + lift * 0.35
-        tRShY = 0.28
-        tRElY = 0.22
-        tLShZ = 0.25 - lift * 0.35
-        tLShY = -0.28
-        tLElY = -0.22
-        tRHipX = -0.28 * lift
-        tRKneeX = 0.72 * lift + 0.25
-        tLKneeX = 0.45 * lift + 0.2
+        tRootY = lift * 0.26
+        tRootRotZ = -lift * 0.18
+        tRootRotX = lift * 0.12
+        tRShZ = -0.82
+        tRShY = 0.25
+        tRElY = 0.25
+        tLShZ = 0.82
+        tLShY = -0.25
+        tLElY = -0.25
+        tRHipX = -0.32 * lift
+        tRKneeX = 0.8 * lift + 0.3
+        tLKneeX = 0.5 * lift + 0.22
       } else if (cur === 'happy_bounce') {
-        // 4. Excited double-hop cheer with BOTH arms raised happily!
-        const hop = Math.abs(Math.sin(t * (excited ? 6.5 : 5.2)))
-        tRootY = hop * 0.26 - 0.04
-        tRootRotZ = Math.sin(t * 5.2) * 0.1
-        tRShZ = 0.48 + hop * 0.22
-        tRShY = 0.15
-        tRElY = 0.22
-        tLShZ = -0.48 - hop * 0.22
-        tLShY = -0.15
-        tLElY = -0.22
-        tHeadPitch = -0.1 * hop
-        tRHipX = -0.3 * hop
-        tLHipX = -0.3 * hop
-        tRKneeX = 0.75 * hop + 0.2
-        tLKneeX = 0.75 * hop + 0.2
+        // 4. Joyful V-cheer bounce (BOTH arms raised HIGH above shoulders + bouncy hops!)
+        const hop = Math.abs(Math.sin(t * (excited ? 6.8 : 5.4)))
+        tRootY = hop * 0.28 - 0.04
+        tRootRotZ = Math.sin(t * 5.4) * 0.11
+        tRShZ = 0.95 + hop * 0.18
+        tRShY = 0.14
+        tRElY = 0.2
+        tLShZ = -0.95 - hop * 0.18
+        tLShY = -0.14
+        tLElY = -0.2
+        tHeadPitch = -0.12 * hop
+        tRHipX = -0.34 * hop
+        tLHipX = -0.34 * hop
+        tRKneeX = 0.82 * hop + 0.22
+        tLKneeX = 0.82 * hop + 0.22
       } else if (cur === 'proud_pose') {
-        // 5. Cute proud "Hmph! Paimon knows best!" pose (hands angled at hips, proud head nod)
-        tRootRotX = -0.09
-        tRootRotY = -0.22 + Math.sin(t * 1.5) * 0.12
-        tHeadPitch = -0.06 + Math.sin(t * 4.0) * 0.09
-        tHeadRoll = -0.12
-        tRShZ = -0.78
-        tRShY = 0.18
-        tRElY = 0.42
-        tLShZ = 0.78
-        tLShY = -0.18
-        tLElY = -0.42
-        tRHipX = -0.22
-        tRKneeX = 0.55
-        tLHipX = 0.14
-        tLKneeX = 0.2
+        // 5. Paimon proud pose (body angled proudly, hands lowered at hips, cheerful head nod)
+        tRootRotX = -0.1
+        tRootRotY = -0.26 + Math.sin(t * 1.6) * 0.14
+        tHeadPitch = -0.08 + Math.sin(t * 4.2) * 0.1
+        tHeadRoll = -0.14
+        tRShZ = -1.12
+        tRShY = 0.2
+        tRElY = 0.34
+        tLShZ = 1.12
+        tLShY = -0.2
+        tLElY = -0.34
+        tRHipX = -0.28
+        tRKneeX = 0.68
+        tLHipX = 0.12
+        tLKneeX = 0.22
       }
 
       // Smoothly interpolate all joints (except direct 360° spin angle)
@@ -573,7 +575,7 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
       )}
       <div
         ref={mountRef}
-        style={{ width: size, height: size }}
+        style={{ width: size, height: size, filter: 'saturate(1.22) brightness(1.06) contrast(1.04)' }}
         className={`transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
       />
     </div>
