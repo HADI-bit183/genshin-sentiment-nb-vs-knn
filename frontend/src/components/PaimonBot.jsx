@@ -371,7 +371,7 @@ export default function PaimonBot({ summary, go, open, setOpen }) {
                 background: 'radial-gradient(circle, rgba(134,215,255,0.5) 0%, rgba(167,139,250,0.3) 55%, transparent 75%)',
               }}
             />
-            <Paimon3D size={148} hovered={paimonHover} className="relative z-10" />
+            <Paimon3D size={168} hovered={paimonHover} className="relative z-10" />
           </div>
 
           {/* Soft Ground/Air Shadow Synced to Float */}
