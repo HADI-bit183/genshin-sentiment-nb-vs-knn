@@ -36,15 +36,18 @@ function rotZ(x, y, z, px, py, a) {
   return [px + dx * c - dy * s, py + dx * s + dy * c, z]
 }
 
+// 5 distinct expressive Paimon animation states
+const STATES = ['cheerful_wave', 'curious_peek', 'ballet_twirl', 'happy_bounce', 'proud_pose']
+
 export default function Paimon3D({ size = 168, hovered = false, className = '' }) {
   const mountRef = useRef(null)
   const hoveredRef = useRef(hovered)
-  const triggerSpinRef = useRef(false)
+  const triggerHoverActionRef = useRef(false)
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
     if (hovered && !hoveredRef.current) {
-      triggerSpinRef.current = true
+      triggerHoverActionRef.current = true
     }
     hoveredRef.current = hovered
   }, [hovered])
@@ -74,55 +77,43 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
     renderer.setSize(width, height)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     renderer.outputColorSpace = THREE.SRGBColorSpace
-    renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.1
+    // NoToneMapping preserves crisp, vibrant, true Genshin anime texture colors without washing them out!
+    renderer.toneMapping = THREE.NoToneMapping
     container.innerHTML = ''
     container.appendChild(renderer.domElement)
 
-    // Bright anime studio lighting
-    scene.add(new THREE.AmbientLight(0xffffff, 1.65))
-    scene.add(new THREE.HemisphereLight(0xeef8ff, 0xfff3de, 0.85))
+    // Balanced anime lighting (rich colors, zero washed-out pale overexposure)
+    scene.add(new THREE.AmbientLight(0xfff5ec, 0.88))
+    scene.add(new THREE.HemisphereLight(0xf0f6ff, 0xffe4c4, 0.28))
 
-    const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.2)
-    keyLight.position.set(2.5, 4.5, 5.2)
+    const keyLight = new THREE.DirectionalLight(0xfff4e0, 0.55)
+    keyLight.position.set(2.4, 3.8, 4.6)
     scene.add(keyLight)
 
-    const rimLight = new THREE.DirectionalLight(0x9be2ff, 0.85)
-    rimLight.position.set(-3.0, 2.5, -3.5)
+    const rimLight = new THREE.DirectionalLight(0x7cc8ff, 0.32)
+    rimLight.position.set(-2.8, 2.2, -3.2)
     scene.add(rimLight)
 
     const paimonRoot = new THREE.Group()
     scene.add(paimonRoot)
 
-    // Orbiting 3D Primogem sparkles
+    // Subtle orbiting 3D Primogem sparkles (wide orbit so they never block Paimon's face)
     const orbitGroup = new THREE.Group()
     scene.add(orbitGroup)
 
-    const goldMat = new THREE.MeshStandardMaterial({
-      color: 0xffe47a,
-      emissive: 0xffc83d,
-      emissiveIntensity: 0.75,
-      roughness: 0.2,
-      metalness: 0.5,
-    })
-    const skyMat = new THREE.MeshStandardMaterial({
-      color: 0x8be4ff,
-      emissive: 0x38bdf8,
-      emissiveIntensity: 0.7,
-      roughness: 0.15,
-      metalness: 0.35,
-    })
+    const goldMat = new THREE.MeshBasicMaterial({ color: 0xf5b82e })
+    const skyMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
     const makeStar = (mat, s) => {
       const g = new THREE.Group()
       const v = new THREE.Mesh(new THREE.OctahedronGeometry(s, 0), mat)
-      v.scale.set(0.5, 1.35, 0.4)
+      v.scale.set(0.48, 1.35, 0.4)
       const h = new THREE.Mesh(new THREE.OctahedronGeometry(s, 0), mat)
       h.scale.set(1.25, 0.45, 0.4)
       g.add(v, h)
       return g
     }
-    const star1 = makeStar(skyMat, 0.1)
-    const star2 = makeStar(goldMat, 0.088)
+    const star1 = makeStar(skyMat, 0.085)
+    const star2 = makeStar(goldMat, 0.075)
     orbitGroup.add(star1, star2)
 
     const riggedMeshes = []
@@ -137,17 +128,29 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
 
       Object.values(materials.materials).forEach((mat) => {
         mat.side = THREE.DoubleSide
-        if (mat.map) mat.map.colorSpace = THREE.SRGBColorSpace
+        if (mat.map) {
+          mat.map.colorSpace = THREE.SRGBColorSpace
+        }
+        // Rich, warm, non-pale anime color balance
+        if (mat.color) {
+          if (mat.name === '$Material_2' || mat.name === '$Material_0') {
+            mat.color.setRGB(1.0, 0.94, 0.90) // warm healthy peach skin
+          } else if (mat.name === '$Material_3' || mat.name === '$Material_4') {
+            mat.color.setRGB(1.0, 0.96, 0.92) // rich ivory & gold trim
+          } else if (mat.name === '$Material_6') {
+            mat.color.setRGB(0.88, 0.92, 1.0) // vivid deep midnight galaxy cape
+            mat.transparent = true
+            mat.opacity = 0.96
+          } else {
+            mat.color.setRGB(0.98, 0.98, 1.0)
+          }
+        }
         if (mat.name === 'en') {
           mat.transparent = true
           mat.alphaTest = 0.08
           mat.depthWrite = false
         }
-        if (mat.name === '$Material_6') {
-          mat.transparent = true
-          mat.opacity = 0.92
-        }
-        if (mat.specular) mat.specular.setRGB(0.06, 0.06, 0.06)
+        if (mat.specular) mat.specular.setRGB(0.04, 0.04, 0.04)
         mat.needsUpdate = true
       })
 
@@ -158,10 +161,6 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
       objLoader.load('paimon.obj', (obj) => {
         if (disposed) return
 
-        // Pre-sculpt into adorable CHIBI proportions & build multi-joint weights
-        // Anatomical pivots in original OBJ space:
-        // Neck: Y=6.92 | Shoulders: X=±0.78, Y=6.12 | Elbows: X=±1.85, Y=5.55
-        // Hips: X=±0.38, Y=3.65 | Knees: X=±0.44, Y=2.05 | Halo: Y>9.05
         obj.traverse((child) => {
           if (!child.isMesh || !child.geometry?.attributes?.position) return
           const posAttr = child.geometry.attributes.position
@@ -202,7 +201,6 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
             let y = posAttr.array[i * 3 + 1]
             let z = posAttr.array[i * 3 + 2]
 
-            // 1. Compute joint weights in original space
             const isHalo = isBody && y > 9.05
             const hw = isHeadGroup ? 1.0 : isHalo ? 1.0 : isBody ? smoothstep(6.72, 7.18, y) : 0.0
             headW[i] = hw
@@ -211,7 +209,6 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
             if (isCape) {
               capeW[i] = smoothstep(6.4, 2.6, y)
             } else if (isBody && !isHalo) {
-              // Arms (Y ~ 4.1..6.6, |X| > 0.72)
               if (y > 4.0 && y < 6.65 && z > -0.95) {
                 if (x > 0.72) {
                   rArmW[i] = smoothstep(0.72, 1.25, x)
@@ -221,7 +218,6 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
                   lForeW[i] = smoothstep(1.65, 2.25, -x)
                 }
               }
-              // Legs (Y < 3.7)
               if (y < 3.75 && Math.abs(x) < 1.35) {
                 if (x >= 0) {
                   rLegW[i] = smoothstep(3.75, 3.15, y)
@@ -233,8 +229,7 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
               }
             }
 
-            // 2. Apply ADORABLE CHIBI PROPORTION SCULPT:
-            // Bigger, rounder cute head (1.30x) + compact shorter chibi torso & legs (0.76x)!
+            // Adorable chibi proportions (bigger cute head + compact chibi body)
             const neckY = 6.92
             if (hw > 0) {
               const s = 1 + 0.30 * hw
@@ -244,9 +239,7 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
             }
             if (hw < 1) {
               const bw = 1 - hw
-              // Shorten lower body & legs gently toward neck for cute chibi ratio
               y = y + (neckY - y) * 0.24 * bw
-              // Slightly plump cute chibi torso/limbs
               x = x * (1 + 0.06 * bw)
               z = z * (1 + 0.06 * bw)
             }
@@ -280,7 +273,6 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
           })
         })
 
-        // Recompute bounds AFTER chibi sculpting and center cleanly
         const box = new THREE.Box3().setFromObject(obj)
         const center = box.getCenter(new THREE.Vector3())
         const dims = box.getSize(new THREE.Vector3())
@@ -293,7 +285,6 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
       })
     })
 
-    // Cursor tracking
     const mouse = { x: 0, y: 0 }
     const onMouseMove = (e) => {
       mouse.x = THREE.MathUtils.clamp((e.clientX / window.innerWidth) * 2 - 1, -1, 1)
@@ -301,15 +292,24 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
     }
     window.addEventListener('mousemove', onMouseMove, { passive: true })
 
-    // Choreographed Genshin Paimon Animation Loop:
-    // 1. Natural relaxed chibi pose (arms lowered & elbows bent cutely, legs playfully bent!)
-    // 2. Expressive head tilts & nods + cursor gaze
-    // 3. Cheerful wave gesture + playful arm choreography
-    // 4. Silky-smooth 360° fairy twirl with arms tucked gracefully!
+    // 5-State Choreographed Paimon Animation Machine (smoothly interpolated poses!)
     let rafId
     const clock = new THREE.Clock()
-    let spinP = -1
-    let nextSpin = 3.2
+    let stateIdx = 0
+    let stateTime = 0
+    const STATE_DUR = [3.6, 3.4, 2.2, 3.0, 3.2]
+
+    // Smoothed pose parameters for buttery cross-fades between all 5 animations
+    const pose = {
+      rootY: 0, rootX: 0, rootRotY: 0, rootRotX: 0, rootRotZ: 0,
+      headYaw: 0, headPitch: 0, headRoll: 0,
+      rShZ: -0.65, rShY: 0.25, rElY: 0.35,
+      lShZ: 0.65, lShY: -0.25, lElY: -0.35,
+      rHipX: -0.15, rKneeX: 0.45, lHipX: 0.1, lKneeX: 0.3,
+    }
+    const lerpPose = (k, target, speed) => {
+      pose[k] = THREE.MathUtils.lerp(pose[k], target, speed)
+    }
 
     const animate = () => {
       rafId = requestAnimationFrame(animate)
@@ -317,73 +317,146 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
       const t = clock.elapsedTime
       const excited = hoveredRef.current
 
-      if (triggerSpinRef.current && spinP < 0) {
-        spinP = 0
-        triggerSpinRef.current = false
-      }
-      if (spinP < 0) {
-        nextSpin -= dt
-        if (nextSpin <= 0) {
-          spinP = 0
-          nextSpin = 6.0
-        }
+      if (triggerHoverActionRef.current) {
+        stateIdx = 3 // jump immediately to happy_bounce on hover!
+        stateTime = 0
+        triggerHoverActionRef.current = false
       }
 
-      let spinAngle = 0
-      let spinLift = 0
-      let spinWeight = 0
-      if (spinP >= 0) {
-        spinP += dt / (excited ? 0.95 : 1.35)
-        if (spinP >= 1) {
-          spinP = -1
-        } else {
-          spinAngle = easeInOutCubic(spinP) * Math.PI * 2
-          spinWeight = Math.sin(spinP * Math.PI)
-          spinLift = spinWeight * 0.22
-        }
+      stateTime += dt
+      const dur = STATE_DUR[stateIdx]
+      if (stateTime >= dur) {
+        stateTime = 0
+        stateIdx = (stateIdx + 1) % STATES.length
       }
 
-      // Choreographed wave pulse every ~4.5s (or continuously when hovered!)
-      const waveCycle = excited ? 1.0 : smoothstep(0.35, 0.85, Math.sin(t * 0.85)) * (1 - spinWeight)
+      const cur = STATES[stateIdx]
+      const u = Math.min(1, stateTime / dur)
+      const blend = Math.min(1, dt * 7.5)
 
-      // Root floating motion + graceful 360° twirl
-      paimonRoot.position.y = Math.sin(t * (excited ? 4.4 : 2.2)) * 0.095 + spinLift
-      paimonRoot.position.x = Math.sin(t * 1.1) * 0.05
-      paimonRoot.rotation.y = spinAngle + mouse.x * 0.22 + Math.sin(t * 0.8) * 0.1
-      paimonRoot.rotation.z = Math.sin(t * 1.2) * 0.05 - spinWeight * 0.14
-      paimonRoot.rotation.x = 0.04 + Math.sin(t * 1.8) * 0.04 + spinWeight * 0.1
+      // Compute target pose for each of the 5 distinct animations (all arms stay cleanly outside torso!)
+      let tRootY = Math.sin(t * 2.4) * 0.08
+      let tRootX = Math.sin(t * 1.1) * 0.05
+      let tRootRotY = mouse.x * 0.2 + Math.sin(t * 0.8) * 0.08
+      let tRootRotX = 0.03
+      let tRootRotZ = Math.sin(t * 1.2) * 0.04
+      let tHeadYaw = mouse.x * 0.25
+      let tHeadPitch = -mouse.y * 0.12
+      let tHeadRoll = Math.sin(t * 1.5) * 0.08
+      let tRShZ = -0.62, tRShY = 0.22, tRElY = 0.3
+      let tLShZ = 0.62, tLShY = -0.22, tLElY = -0.3
+      let tRHipX = -0.18 + Math.sin(t * 2.6) * 0.14
+      let tRKneeX = 0.48 + Math.sin(t * 2.6 - 0.5) * 0.16
+      let tLHipX = 0.1 + Math.sin(t * 2.6 + Math.PI) * 0.14
+      let tLKneeX = 0.34 + Math.sin(t * 2.6 + Math.PI - 0.5) * 0.16
 
-      // Joint angles (in chibi sculpted space!)
-      // Head: curious tilt + nod + cursor gaze
-      const headYaw = mouse.x * 0.28 + Math.sin(t * 1.1) * 0.12
-      const headPitch = -mouse.y * 0.14 + Math.sin(t * 2.2) * 0.06
-      const headRoll = Math.sin(t * 1.45) * 0.11 + waveCycle * 0.08
+      if (cur === 'cheerful_wave') {
+        // 1. Cheerful greeting wave with right arm raised outward & waving smoothly
+        tRShZ = 0.42 + Math.sin(t * 8.5) * 0.22
+        tRShY = 0.18
+        tRElY = 0.28 + Math.sin(t * 8.5 + 0.4) * 0.18
+        tLShZ = 0.68
+        tLShY = -0.24
+        tLElY = -0.38
+        tHeadRoll = 0.14 + Math.sin(t * 4.2) * 0.05
+        tRootRotZ = -0.06
+      } else if (cur === 'curious_peek') {
+        // 2. Curious lean-in + alternating cute head tilt left & right + gentle hand flutter
+        tRootRotX = 0.14
+        tRootY = 0.04 + Math.sin(t * 3.0) * 0.06
+        tHeadRoll = Math.sin(u * Math.PI * 2) * 0.24
+        tHeadYaw = Math.sin(u * Math.PI * 2) * 0.22
+        tRShZ = -0.42 + Math.sin(t * 4.5) * 0.12
+        tRShY = 0.35
+        tRElY = 0.45
+        tLShZ = 0.42 - Math.sin(t * 4.5) * 0.12
+        tLShY = -0.35
+        tLElY = -0.45
+        tRKneeX = 0.68
+        tLKneeX = 0.58
+      } else if (cur === 'ballet_twirl') {
+        // 3. Silky-smooth 360° fairy twirl with graceful open-ballet arms & upward float
+        const eased = easeInOutCubic(u)
+        const lift = Math.sin(u * Math.PI)
+        tRootRotY = eased * Math.PI * 2
+        tRootY = lift * 0.24
+        tRootRotZ = -lift * 0.16
+        tRootRotX = lift * 0.1
+        tRShZ = -0.25 + lift * 0.35
+        tRShY = 0.28
+        tRElY = 0.22
+        tLShZ = 0.25 - lift * 0.35
+        tLShY = -0.28
+        tLElY = -0.22
+        tRHipX = -0.28 * lift
+        tRKneeX = 0.72 * lift + 0.25
+        tLKneeX = 0.45 * lift + 0.2
+      } else if (cur === 'happy_bounce') {
+        // 4. Excited double-hop cheer with BOTH arms raised happily!
+        const hop = Math.abs(Math.sin(t * (excited ? 6.5 : 5.2)))
+        tRootY = hop * 0.26 - 0.04
+        tRootRotZ = Math.sin(t * 5.2) * 0.1
+        tRShZ = 0.48 + hop * 0.22
+        tRShY = 0.15
+        tRElY = 0.22
+        tLShZ = -0.48 - hop * 0.22
+        tLShY = -0.15
+        tLElY = -0.22
+        tHeadPitch = -0.1 * hop
+        tRHipX = -0.3 * hop
+        tLHipX = -0.3 * hop
+        tRKneeX = 0.75 * hop + 0.2
+        tLKneeX = 0.75 * hop + 0.2
+      } else if (cur === 'proud_pose') {
+        // 5. Cute proud "Hmph! Paimon knows best!" pose (hands angled at hips, proud head nod)
+        tRootRotX = -0.09
+        tRootRotY = -0.22 + Math.sin(t * 1.5) * 0.12
+        tHeadPitch = -0.06 + Math.sin(t * 4.0) * 0.09
+        tHeadRoll = -0.12
+        tRShZ = -0.78
+        tRShY = 0.18
+        tRElY = 0.42
+        tLShZ = 0.78
+        tLShY = -0.18
+        tLElY = -0.42
+        tRHipX = -0.22
+        tRKneeX = 0.55
+        tLHipX = 0.14
+        tLKneeX = 0.2
+      }
 
-      // Right arm: relaxed lowered chibi pose (-0.85 rad down from T-pose),
-      // smoothly lifts into a cute cheerful wave during waveCycle!
-      const rShoulderZ = -0.82 + waveCycle * (1.25 + Math.sin(t * (excited ? 11.5 : 7.0)) * 0.24) + Math.sin(t * 2.3) * 0.08
-      const rShoulderY = 0.36 + spinWeight * 0.45 - waveCycle * 0.15
-      const rElbowBend = 0.58 + waveCycle * (0.32 + Math.sin(t * (excited ? 11.5 : 7.0) + 0.5) * 0.22) + spinWeight * 0.4
+      // Smoothly interpolate all joints (except direct 360° spin angle)
+      lerpPose('rootY', tRootY, blend)
+      lerpPose('rootX', tRootX, blend)
+      lerpPose('rootRotX', tRootRotX, blend)
+      lerpPose('rootRotZ', tRootRotZ, blend)
+      pose.rootRotY = cur === 'ballet_twirl' ? tRootRotY : THREE.MathUtils.lerp(pose.rootRotY % (Math.PI * 2), tRootRotY, blend)
 
-      // Left arm: relaxed cute chibi pose tucked gently near waist/chest, flutters playfully
-      const lShoulderZ = 0.86 - Math.sin(t * 2.3 + 0.8) * 0.12 - spinWeight * 0.2
-      const lShoulderY = -0.42 - spinWeight * 0.4
-      const lElbowBend = -0.68 - Math.sin(t * 2.6) * 0.14 - spinWeight * 0.35
+      lerpPose('headYaw', tHeadYaw, blend)
+      lerpPose('headPitch', tHeadPitch, blend)
+      lerpPose('headRoll', tHeadRoll, blend)
+      lerpPose('rShZ', tRShZ, blend)
+      lerpPose('rShY', tRShY, blend)
+      lerpPose('rElY', tRElY, blend)
+      lerpPose('lShZ', tLShZ, blend)
+      lerpPose('lShY', tLShY, blend)
+      lerpPose('lElY', tLElY, blend)
+      lerpPose('rHipX', tRHipX, blend)
+      lerpPose('rKneeX', tRKneeX, blend)
+      lerpPose('lHipX', tLHipX, blend)
+      lerpPose('lKneeX', tLKneeX, blend)
 
-      // Legs: classic floating Paimon pose (right leg slightly tucked & bent at knee, left leg gently swinging!)
-      const rHipX = -0.24 + Math.sin(t * (excited ? 6.0 : 2.5)) * 0.18 - spinWeight * 0.25
-      const rKneeX = 0.62 + Math.sin(t * (excited ? 6.0 : 2.5) - 0.6) * 0.22 + spinWeight * 0.35
-      const lHipX = 0.12 + Math.sin(t * (excited ? 6.0 : 2.5) + Math.PI) * 0.18 - spinWeight * 0.18
-      const lKneeX = 0.38 + Math.sin(t * (excited ? 6.0 : 2.5) + Math.PI - 0.6) * 0.2 + spinWeight * 0.28
+      paimonRoot.position.y = pose.rootY
+      paimonRoot.position.x = pose.rootX
+      paimonRoot.rotation.set(pose.rootRotX, pose.rootRotY, pose.rootRotZ)
 
-      const haloBob = Math.sin(t * 3.2) * 0.16
+      const haloBob = Math.sin(t * 3.2) * 0.15
+      const spinBurst = cur === 'ballet_twirl' ? Math.sin(u * Math.PI) : 0
 
-      // Chibi-adjusted anatomical pivots
       const neckY = 6.92
-      const shY = 6.31 // 6.12 sculpted toward 6.92 by 24%
+      const shY = 6.31
       const rShX = 0.82
       const lShX = -0.82
-      const elY = 5.88
       const rElX = 1.92
       const lElX = -1.92
       const hipY = 4.44
@@ -403,57 +476,55 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
           if (rm.isCape) {
             const cw = rm.capeW[i]
             if (cw > 0.005) {
-              const wave = Math.sin(t * 4.0 - y * 1.1 + x * 0.7) * 0.32 * cw
-              x += wave * 0.4
-              z += wave + spinWeight * 0.45 * cw
+              const wave = Math.sin(t * 4.2 - y * 1.1 + x * 0.7) * 0.3 * cw
+              x += wave * 0.35
+              z += wave + spinBurst * 0.45 * cw
             }
           } else {
             const hw = rm.headW[i]
             if (hw > 0.005) {
-              ;[x, y, z] = rotZ(x, y, z, 0, neckY, headRoll * hw)
-              ;[x, y, z] = rotX(x, y, z, neckY, 0, headPitch * hw)
-              ;[x, y, z] = rotY(x, y, z, 0, 0, headYaw * hw)
-              if (rm.haloW[i] > 0.5) {
-                y += haloBob
-              }
+              ;[x, y, z] = rotZ(x, y, z, 0, neckY, pose.headRoll * hw)
+              ;[x, y, z] = rotX(x, y, z, neckY, 0, pose.headPitch * hw)
+              ;[x, y, z] = rotY(x, y, z, 0, 0, pose.headYaw * hw)
+              if (rm.haloW[i] > 0.5) y += haloBob
             }
 
             const raw = rm.rArmW[i]
             if (raw > 0.005) {
               const rfw = rm.rForeW[i]
               if (rfw > 0.005) {
-                ;[x, y, z] = rotY(x, y, z, rElX, 0.05, rElbowBend * rfw)
+                ;[x, y, z] = rotY(x, y, z, rElX, 0.05, pose.rElY * rfw)
               }
-              ;[x, y, z] = rotZ(x, y, z, rShX, shY, rShoulderZ * raw)
-              ;[x, y, z] = rotY(x, y, z, rShX, 0.05, rShoulderY * raw)
+              ;[x, y, z] = rotZ(x, y, z, rShX, shY, pose.rShZ * raw)
+              ;[x, y, z] = rotY(x, y, z, rShX, 0.05, pose.rShY * raw)
             }
 
             const law = rm.lArmW[i]
             if (law > 0.005) {
               const lfw = rm.lForeW[i]
               if (lfw > 0.005) {
-                ;[x, y, z] = rotY(x, y, z, lElX, 0.05, lElbowBend * lfw)
+                ;[x, y, z] = rotY(x, y, z, lElX, 0.05, pose.lElY * lfw)
               }
-              ;[x, y, z] = rotZ(x, y, z, lShX, shY, lShoulderZ * law)
-              ;[x, y, z] = rotY(x, y, z, lShX, 0.05, lShoulderY * law)
+              ;[x, y, z] = rotZ(x, y, z, lShX, shY, pose.lShZ * law)
+              ;[x, y, z] = rotY(x, y, z, lShX, 0.05, pose.lShY * law)
             }
 
             const rlw = rm.rLegW[i]
             if (rlw > 0.005) {
               const rsw = rm.rShinW[i]
               if (rsw > 0.005) {
-                ;[x, y, z] = rotX(x, y, z, kneeY, 0, rKneeX * rsw)
+                ;[x, y, z] = rotX(x, y, z, kneeY, 0, pose.rKneeX * rsw)
               }
-              ;[x, y, z] = rotX(x, y, z, hipY, 0, rHipX * rlw)
+              ;[x, y, z] = rotX(x, y, z, hipY, 0, pose.rHipX * rlw)
             }
 
             const llw = rm.lLegW[i]
             if (llw > 0.005) {
               const lsw = rm.lShinW[i]
               if (lsw > 0.005) {
-                ;[x, y, z] = rotX(x, y, z, kneeY, 0, lKneeX * lsw)
+                ;[x, y, z] = rotX(x, y, z, kneeY, 0, pose.lKneeX * lsw)
               }
-              ;[x, y, z] = rotX(x, y, z, hipY, 0, lHipX * llw)
+              ;[x, y, z] = rotX(x, y, z, hipY, 0, pose.lHipX * llw)
             }
           }
 
@@ -464,13 +535,13 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
         rm.posAttr.needsUpdate = true
       }
 
-      // Orbiting 3D Primogem stars
-      const a1 = t * 1.45
-      star1.position.set(Math.cos(a1) * 1.08, 0.34 + Math.sin(a1 * 2) * 0.2, Math.sin(a1) * 0.9)
+      // Wide tilted 3D star orbit (never covers Paimon's face!)
+      const a1 = t * 1.35
+      star1.position.set(Math.cos(a1) * 1.28, 0.55 + Math.sin(a1) * 0.25, Math.sin(a1) * 0.9 - 0.15)
       star1.rotation.y = t * 2.5
 
-      const a2 = -t * 1.15 + 2.4
-      star2.position.set(Math.cos(a2) * 1.0, -0.22 + Math.cos(a2 * 2) * 0.16, Math.sin(a2) * 0.85)
+      const a2 = -t * 1.05 + 2.6
+      star2.position.set(Math.cos(a2) * 1.22, -0.45 + Math.cos(a2) * 0.2, Math.sin(a2) * 0.85 - 0.15)
       star2.rotation.y = -t * 2.2
 
       renderer.render(scene, camera)
