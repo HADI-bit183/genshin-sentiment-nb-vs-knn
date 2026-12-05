@@ -1,7 +1,8 @@
 import { useEffect, useState, useCallback } from 'react'
-import { X, ArrowUpRight, MessageCircle } from 'lucide-react'
+import { X, ArrowUpRight, MessageCircle, Sparkles } from 'lucide-react'
 import { ThemeCtx, Loading, ErrorBox, VisionStar, assetUrl } from './components/ui'
 import PaimonBot from './components/PaimonBot'
+import SplashIntro from './components/SplashIntro'
 import { getSummary, errMsg } from './api'
 import Overview from './pages/Overview'
 import Methodology from './pages/Methodology'
@@ -98,6 +99,13 @@ export default function App() {
   const [error, setError] = useState(null)
   const [authorsOpen, setAuthorsOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
+  const [introKey, setIntroKey] = useState(1)
+  const [showIntro, setShowIntro] = useState(true)
+
+  const replayIntro = () => {
+    setIntroKey((k) => k + 1)
+    setShowIntro(true)
+  }
 
   const load = useCallback(() => {
     setError(null)
@@ -122,6 +130,7 @@ export default function App() {
 
   return (
     <ThemeCtx.Provider value={{ dark: false }}>
+      {showIntro && <SplashIntro key={introKey} onDone={() => setShowIntro(false)} />}
       <div className="flex min-h-screen flex-col text-[#4A3423]">
         {/* Bright Sunny HoYoFEST Top Navbar */}
         <header className="sticky top-0 z-40 border-b-2 border-[#E2C6A5] bg-[#FFFDF8]/90 backdrop-blur-md">
@@ -159,6 +168,13 @@ export default function App() {
 
             <div className="hidden shrink-0 items-center gap-2 md:flex">
               <button
+                onClick={replayIntro}
+                className="btn-white !py-2 !px-3 text-xs"
+                title="Putar ulang animasi pembuka Genshin Impact"
+              >
+                <Sparkles size={13} className="text-[#D68B22]" /> Intro
+              </button>
+              <button
                 onClick={() => setChatOpen(true)}
                 className="btn-white !py-2 !px-3.5 text-xs"
               >
@@ -189,7 +205,7 @@ export default function App() {
           )}
           {!summary && !error && <Loading />}
           {summary && (
-            <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+            <div className="page-reveal mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
               <Page key={current.id} summary={summary} go={go} onOpenAuthors={() => setAuthorsOpen(true)} />
             </div>
           )}
