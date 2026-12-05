@@ -366,9 +366,10 @@ export default function PaimonBot({ summary, go, open, setOpen }) {
           {/* Interactive 3D Paimon Canvas */}
           <div className="relative flex items-center justify-center">
             <span
-              className="paimon-halo pointer-events-none absolute h-24 w-24 rounded-full blur-lg"
+              className="paimon-halo pointer-events-none absolute h-28 w-28 rounded-full blur-md"
               style={{
-                background: 'radial-gradient(circle, rgba(134,215,255,0.5) 0%, rgba(167,139,250,0.3) 55%, transparent 75%)',
+                background:
+                  'radial-gradient(circle, rgba(99,138,247,0.34) 0%, rgba(167,139,250,0.26) 52%, transparent 74%)',
               }}
             />
             <Paimon3D size={168} hovered={paimonHover} className="relative z-10" />

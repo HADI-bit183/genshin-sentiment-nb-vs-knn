@@ -82,15 +82,15 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
     container.innerHTML = ''
     container.appendChild(renderer.domElement)
 
-    // Crisp Genshin Impact anime lighting (bright, vivid, never dim or washed-out)
-    scene.add(new THREE.AmbientLight(0xffffff, 1.05))
-    scene.add(new THREE.HemisphereLight(0xf6fbff, 0xfff0d8, 0.35))
+    // Crisp Genshin Impact anime lighting + warm contrast so white hair/dress never disappears
+    scene.add(new THREE.AmbientLight(0xfff8f2, 1.15))
+    scene.add(new THREE.HemisphereLight(0xeef6ff, 0xf5d9b8, 0.45))
 
-    const keyLight = new THREE.DirectionalLight(0xfffaf0, 0.48)
+    const keyLight = new THREE.DirectionalLight(0xfff6e8, 0.6)
     keyLight.position.set(2.2, 3.6, 5.0)
     scene.add(keyLight)
 
-    const rimLight = new THREE.DirectionalLight(0xa5dcff, 0.35)
+    const rimLight = new THREE.DirectionalLight(0x6eb8ff, 0.5)
     rimLight.position.set(-2.5, 2.4, -3.0)
     scene.add(rimLight)
 
@@ -130,24 +130,24 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
         mat.side = THREE.DoubleSide
         if (mat.map) {
           mat.map.colorSpace = THREE.SRGBColorSpace
-          // Genshin-style self-lit cel glow so Paimon is always bright & vibrant like the light website!
+          // Balanced Genshin cel-shading glow (vivid & readable on bright white background)
           mat.emissive = new THREE.Color(0xffffff)
           mat.emissiveMap = mat.map
-          mat.emissiveIntensity = 0.42
+          mat.emissiveIntensity = 0.28
         }
         if (mat.color) {
-          mat.color.setRGB(1.0, 0.99, 0.98)
+          mat.color.setRGB(0.98, 0.96, 0.95)
         }
         if (mat.name === '$Material_6') {
           mat.transparent = true
-          mat.opacity = 0.96
-          mat.emissiveIntensity = 0.32
+          mat.opacity = 0.98
+          mat.emissiveIntensity = 0.22
         }
         if (mat.name === 'en') {
           mat.transparent = true
           mat.alphaTest = 0.08
           mat.depthWrite = false
-          mat.emissiveIntensity = 0.3
+          mat.emissiveIntensity = 0.2
         }
         if (mat.specular) mat.specular.setRGB(0.03, 0.03, 0.03)
         mat.needsUpdate = true
@@ -291,12 +291,12 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
     }
     window.addEventListener('mousemove', onMouseMove, { passive: true })
 
-    // 5-State Choreographed Paimon Animation Machine (smoothly interpolated poses!)
+    // 5-State Choreographed Paimon Animation Machine (lively 2.0-2.4s beats so you see rich variety!)
     let rafId
     const clock = new THREE.Clock()
     let stateIdx = 0
     let stateTime = 0
-    const STATE_DUR = [3.6, 3.4, 2.2, 3.0, 3.2]
+    const STATE_DUR = [2.2, 2.0, 1.7, 2.2, 2.1]
 
     // Smoothed pose parameters for buttery cross-fades between all 5 animations
     const pose = {
@@ -575,7 +575,12 @@ export default function Paimon3D({ size = 168, hovered = false, className = '' }
       )}
       <div
         ref={mountRef}
-        style={{ width: size, height: size, filter: 'saturate(1.22) brightness(1.06) contrast(1.04)' }}
+        style={{
+          width: size,
+          height: size,
+          filter:
+            'saturate(1.28) contrast(1.08) drop-shadow(0 0 1.2px #4A3E72) drop-shadow(0 8px 14px rgba(45,69,184,0.28))',
+        }}
         className={`transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
       />
     </div>
