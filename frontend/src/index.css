@@ -9,19 +9,28 @@
     color-scheme: light;
   }
   body {
-    background-color: #EFFAFC;
+    background-color: #F2F7FF;
     background-image:
-      radial-gradient(ellipse 80% 45% at 15% 0%, rgba(134, 230, 248, 0.55) 0%, transparent 60%),
-      radial-gradient(ellipse 70% 40% at 88% 4%, rgba(169, 232, 168, 0.35) 0%, transparent 58%),
-      radial-gradient(ellipse 65% 45% at 50% 100%, rgba(246, 224, 152, 0.35) 0%, transparent 65%);
+      radial-gradient(ellipse 80% 45% at 15% 0%, rgba(134, 215, 255, 0.45) 0%, transparent 60%),
+      radial-gradient(ellipse 70% 42% at 88% 4%, rgba(186, 174, 255, 0.35) 0%, transparent 58%),
+      radial-gradient(ellipse 65% 45% at 50% 100%, rgba(246, 224, 152, 0.28) 0%, transparent 65%);
     background-attachment: fixed;
-    @apply text-[#4A3423] antialiased selection:bg-[#F7E08B] selection:text-[#4A3423];
+    @apply text-[#242F56] antialiased selection:bg-[#D8E5FF] selection:text-[#2541B2];
   }
 }
 
 .font-genshin {
   font-family: 'Philosopher', Georgia, system-ui, sans-serif;
   letter-spacing: 0.015em;
+}
+
+/* Miliastra Wonderland Luminous Enchanted Gradient Font (Light-Mode Optimized) */
+.text-wonderland {
+  background: linear-gradient(100deg, #2450C8 0%, #5B50E6 50%, #199EE8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 8px rgba(91, 80, 230, 0.18));
 }
 
 /* Bright HoYoFEST Sketchbook & Sunny Sky Banner */
@@ -89,10 +98,10 @@
     @apply w-full rounded-2xl border-2 border-[#DEC4A3] bg-white px-4 py-2.5 text-xs sm:text-sm text-[#4A3423] outline-none transition placeholder:text-[#A68B73] focus:border-[#C86D2D] focus:bg-[#FFFDF8];
   }
   .th-clean {
-    @apply whitespace-nowrap border-b-2 border-[#E6CEAE] bg-[#FFF4DE] px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-[#8C562B];
+    @apply whitespace-nowrap border-b-2 border-[#DCE4F7] bg-[#F3F6FF] px-4 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-[#3B4BA8];
   }
   .td-clean {
-    @apply px-4 py-3.5 align-middle text-[13px] tabular-nums text-[#5A402C];
+    @apply px-4 py-3.5 align-middle text-[13px] tabular-nums text-[#303B63];
   }
 }
 

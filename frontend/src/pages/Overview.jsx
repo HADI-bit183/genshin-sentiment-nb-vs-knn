@@ -167,16 +167,16 @@ export default function Overview({ summary, go, onOpenAuthors }) {
               HoYoFEST Edition · Universitas Teknokrat Indonesia
             </span>
 
-            <h1 className="font-genshin mt-4 text-3xl font-bold leading-[1.12] tracking-tight text-[#C86D2D] sm:text-5xl">
+            <h1 className="font-genshin text-wonderland mt-4 text-3xl font-bold leading-[1.15] tracking-tight sm:text-5xl">
               Analisis Sentimen
               <br />
-              <span className="text-[#28A98E]">Genshin Impact</span>
+              Genshin Impact
             </h1>
 
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#5E4532] sm:text-[15px]">
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#39456E] sm:text-[15px]">
               Komparasi performa <b className="text-[#117A63]">Multinomial Naive Bayes</b> dan{' '}
               <b className="text-[#5B47C7]">K-Nearest Neighbors (KNN)</b> pada{' '}
-              <b className="text-[#C86D2D]">{num(D.rows)}</b> ulasan pemain Google Play Store dengan IndoRoBERTa, TF-IDF (1,2), SMOTE, dan Uji McNemar Exact.
+              <b className="text-[#2450C8]">{num(D.rows)}</b> ulasan pemain Google Play Store dengan IndoRoBERTa, TF-IDF (1,2), SMOTE, dan Uji McNemar Exact.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -304,10 +304,10 @@ export default function Overview({ summary, go, onOpenAuthors }) {
           <span className="inline-block rounded-full border-2 border-[#E3BE5B] bg-[#FFF4C8] px-4 py-1 text-xs font-bold text-[#7A4B1B]">
             ✦ Karakter &amp; Modul Riset ✦
           </span>
-          <h2 className="font-genshin mt-3 text-2xl font-bold tracking-tight text-[#C86D2D] sm:text-3xl">
+          <h2 className="font-genshin text-wonderland mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
             Empat Pilar Petualangan Analisis Data
           </h2>
-          <p className="mt-1.5 text-sm text-[#7B614C]">
+          <p className="mt-1.5 text-sm text-[#5B678A]">
             Klik kartu karakter Chibi di bawah untuk menjelajahi masing-masing modul analisis dan evaluasi model.
           </p>
         </div>
@@ -354,7 +354,7 @@ export default function Overview({ summary, go, onOpenAuthors }) {
       <section className="grid items-center gap-10 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <span className="chip-pos">✦ Naive Bayes vs KNN</span>
-          <h2 className="font-genshin mt-3 text-2xl font-bold leading-snug tracking-tight text-[#C86D2D] sm:text-3xl">
+          <h2 className="font-genshin text-wonderland mt-3 text-2xl font-bold leading-snug tracking-tight sm:text-3xl">
             Mengapa Naive Bayes Unggul atas KNN?
           </h2>
 
@@ -491,10 +491,10 @@ export default function Overview({ summary, go, onOpenAuthors }) {
       <section className="grid gap-10 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <span className="chip-ink">✦ Catatan Akademik</span>
-          <h2 className="font-genshin mt-3 text-2xl font-bold leading-snug tracking-tight text-[#C86D2D] sm:text-3xl">
+          <h2 className="font-genshin text-wonderland mt-3 text-2xl font-bold leading-snug tracking-tight sm:text-3xl">
             Catatan Metodologis, Keterbatasan &amp; Saran Riset
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-[#7B614C]">
+          <p className="mt-3 text-sm leading-relaxed text-[#5B678A]">
             Ringkasan pertanyaan kunci mengenai validitas data, kebocoran stopword informal, serta arah penelitian lanjutan.
           </p>
           <button onClick={() => go('explorer')} className="btn-ink mt-6">

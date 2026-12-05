@@ -142,8 +142,8 @@ export default function App() {
               <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#D9A73E] bg-[#FFF3C2] text-[#D68B22] shadow-xs">
                 <VisionStar className="h-3.5 w-3.5" />
               </span>
-              <span className="font-genshin text-base font-bold tracking-tight text-[#C86D2D] sm:text-lg">
-                GENSHIN<span className="text-[#28A98E]">FEST</span>
+              <span className="font-genshin text-wonderland text-base font-bold tracking-tight sm:text-lg">
+                GENSHINFEST
               </span>
             </button>
 
@@ -211,10 +211,10 @@ export default function App() {
                   className="h-12 w-12 shrink-0 rounded-2xl border-2 border-[#E3BE5B] object-cover"
                 />
                 <div>
-                  <p className="font-genshin text-base font-bold text-[#C86D2D]">
-                    GENSHIN<span className="text-[#28A98E]">FEST</span> · Sentimen Analytics
+                  <p className="font-genshin text-wonderland text-base font-bold">
+                    GENSHINFEST · Sentimen Analytics
                   </p>
-                  <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#7B614C]">
+                  <p className="mt-1 max-w-xl text-xs leading-relaxed text-[#5B678A]">
                     Analisis Komparasi Algoritma Naive Bayes dan KNN pada Sentimen Pemain Game Genshin Impact — Hadi Priono, Muhammad Ba&apos;asith Zaurdhan, Ukhvi Khilwa Salma, Noni Fifit Wardani.
                   </p>
                 </div>

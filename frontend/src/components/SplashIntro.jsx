@@ -102,10 +102,10 @@ export default function SplashIntro({ onDone }) {
           <VisionStar className="h-3 w-3 text-[#D68B22]" />
         </div>
 
-        <h2 className="font-genshin mt-3 text-2xl font-bold tracking-tight text-[#C86D2D] sm:text-3xl">
-          GENSHIN<span className="text-[#28A98E]">FEST</span> · ML
+        <h2 className="font-genshin text-wonderland mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+          GENSHINFEST · ML
         </h2>
-        <p className="mt-1 text-xs font-medium text-[#7B614C]">
+        <p className="mt-1 text-xs font-medium text-[#4C5882]">
           Memuat Gerbang Analisis Naive Bayes &amp; KNN…
         </p>
 

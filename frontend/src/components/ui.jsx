@@ -53,11 +53,11 @@ export function PageHero({ badge, title, desc, right, character }) {
               {badge}
             </span>
           )}
-          <h1 className="font-genshin mt-3.5 text-2xl font-bold tracking-tight text-[#C86D2D] sm:text-4xl">
+          <h1 className="font-genshin text-wonderland mt-3.5 text-2xl font-bold tracking-tight sm:text-4xl">
             {title}
           </h1>
           {desc && (
-            <p className="mt-2.5 text-sm leading-relaxed text-[#6E533E] sm:text-[15px]">
+            <p className="mt-2.5 text-sm leading-relaxed text-[#4C5882] sm:text-[15px]">
               {desc}
             </p>
           )}
@@ -72,11 +72,11 @@ export function PageHero({ badge, title, desc, right, character }) {
               className="h-20 w-20 rounded-2xl border-2 border-[#E7C673] object-cover sm:h-24 sm:w-24"
             />
             <div>
-              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#C86D2D]">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#4A56B8]">
                 {character.element}
               </p>
-              <p className="font-genshin text-base font-bold text-[#4A3423]">{character.name}</p>
-              <p className="mt-0.5 text-[11px] font-medium text-[#7B614C]">{character.role}</p>
+              <p className="font-genshin text-base font-bold text-[#242F56]">{character.name}</p>
+              <p className="mt-0.5 text-[11px] font-medium text-[#5B678A]">{character.role}</p>
               <p className="mt-1 text-xs tracking-widest text-[#E5A726]">★★★★★</p>
             </div>
           </div>
@@ -93,12 +93,12 @@ export function Card({ title, subtitle, right, children, className = '' }) {
         <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             {title && (
-              <h3 className="font-genshin flex items-center gap-2 text-lg font-bold tracking-tight text-[#C86D2D] sm:text-xl">
-                <VisionStar className="h-4 w-4 shrink-0 text-[#E5A726]" />
-                <span>{title}</span>
+              <h3 className="font-genshin flex items-center gap-2 text-lg font-bold tracking-tight sm:text-xl">
+                <VisionStar className="h-4 w-4 shrink-0 text-[#5B50E6]" />
+                <span className="text-wonderland">{title}</span>
               </h3>
             )}
-            {subtitle && <p className="mt-0.5 text-xs text-[#7B614C]">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 text-xs text-[#5B678A]">{subtitle}</p>}
           </div>
           {right && <div className="shrink-0">{right}</div>}
         </div>
