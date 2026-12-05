@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { assetUrl, VisionStar } from './ui'
+import Paimon3D from './Paimon3D'
 
 const ELEMENTS = [
   { name: 'Pyro', color: '#E86432', img: 'images/elements/pyro.svg' },
@@ -83,16 +84,9 @@ export default function SplashIntro({ onDone }) {
           opening ? 'scale-110 opacity-0' : 'scale-100 opacity-100'
         }`}
       >
-        {/* Floating Paimon + Orbiting Stars */}
-        <div className="relative mb-3">
-          <span className="paimon-sparkle absolute -left-5 top-3 text-lg text-[#E5A726]">✦</span>
-          <span className="paimon-sparkle-delay absolute -right-5 top-5 text-base text-[#26A68A]">✦</span>
-          <span className="paimon-sparkle absolute -right-2 bottom-2 text-xs text-[#7C6CE6]">✧</span>
-          <img
-            src={assetUrl('images/paimon-float.png')}
-            alt="Paimon"
-            className="paimon-float h-28 w-28 object-contain drop-shadow-[0_12px_18px_rgba(181,136,99,0.28)]"
-          />
+        {/* Floating 3D Paimon */}
+        <div className="relative -mb-2">
+          <Paimon3D size={160} hovered={opening} />
         </div>
 
         {/* Title Emblem */}
