@@ -1,5 +1,5 @@
 import { createContext } from 'react'
-import { Loader2, AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react'
+import { AlertCircle, ChevronLeft, ChevronRight } from 'lucide-react'
 
 export const ThemeCtx = createContext({ dark: false })
 
@@ -111,9 +111,36 @@ export function Card({ title, subtitle, right, children, className = '' }) {
 export const LabelChip = ({ label }) =>
   label === 'positif' ? <span className="chip-pos">✦ Positif</span> : <span className="chip-neg">✦ Negatif</span>
 
-export const Loading = ({ text = 'Memuat papan petualangan Teyvat…' }) => (
-  <div className="flex items-center justify-center gap-2 py-24 text-sm font-bold text-[#8C562B]">
-    <Loader2 className="animate-spin text-[#C86D2D]" size={18} /> {text}
+const MINI_ELEMENTS = [
+  'images/elements/pyro.svg',
+  'images/elements/hydro.svg',
+  'images/elements/anemo.svg',
+  'images/elements/electro.svg',
+  'images/elements/dendro.svg',
+  'images/elements/cryo.svg',
+  'images/elements/geo.svg',
+]
+
+export const Loading = ({ text = 'Memuat arsip petualangan Teyvat…' }) => (
+  <div className="mx-auto my-14 flex max-w-md flex-col items-center justify-center rounded-3xl border-2 border-[#E5CEB0] bg-[#FFFDF8]/95 px-8 py-9 text-center shadow-[0_10px_28px_-14px_rgba(91,80,230,0.18)]">
+    <img
+      src={assetUrl('paimon-icon.png')}
+      alt="Memuat Paimon"
+      className="paimon-float h-14 w-14 rounded-2xl object-cover shadow-sm"
+    />
+    <p className="font-genshin text-wonderland mt-3.5 text-base font-bold">{text}</p>
+    <div className="mt-3.5 flex items-center justify-center gap-2">
+      {MINI_ELEMENTS.map((img, i) => (
+        <img
+          key={img}
+          src={assetUrl(img)}
+          alt=""
+          aria-hidden="true"
+          style={{ animationDelay: `${i * 0.12}s` }}
+          className="paimon-sparkle h-4 w-4 object-contain"
+        />
+      ))}
+    </div>
   </div>
 )
 

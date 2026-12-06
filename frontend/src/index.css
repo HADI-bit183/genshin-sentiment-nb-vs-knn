@@ -210,3 +210,22 @@
 .paimon-sparkle-delay {
   animation: twinkleStar 2.6s ease-in-out 0.9s infinite;
 }
+
+@keyframes astrolabeSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.astrolabe-slow {
+  animation: astrolabeSpin 38s linear infinite;
+}
+.astrolabe-reverse {
+  animation: astrolabeSpin 26s linear infinite reverse;
+}
+
+@keyframes shimmerSweep {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(260%); }
+}
+.bar-shimmer {
+  animation: shimmerSweep 1.6s ease-in-out infinite;
+}
