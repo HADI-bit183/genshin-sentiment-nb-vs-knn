@@ -137,11 +137,13 @@ export default function App() {
           <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             <button
               onClick={() => go('overview')}
-              className="flex shrink-0 items-center gap-2 text-left"
+              className="flex shrink-0 items-center gap-2.5 text-left"
             >
-              <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-[#D9A73E] bg-[#FFF3C2] text-[#D68B22] shadow-xs">
-                <VisionStar className="h-3.5 w-3.5" />
-              </span>
+              <img
+                src={assetUrl('paimon-icon.png')}
+                alt="Logo Paimon"
+                className="h-9 w-9 shrink-0 rounded-xl object-cover shadow-xs"
+              />
               <span className="font-genshin text-wonderland text-base font-bold tracking-tight sm:text-lg">
                 GENSHINFEST
               </span>
