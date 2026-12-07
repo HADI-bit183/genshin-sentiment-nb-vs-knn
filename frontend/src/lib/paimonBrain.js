@@ -5,6 +5,7 @@
 // - Relevance-verified, cleanly formatted Wikipedia Indonesia + English search for open-world topics
 
 import { preciseResearchAnswer, passageAnswer, CODE_SNIPPETS } from './paimonFacts.js'
+import { queryWikipediaSmart } from './wikiQA.js'
 
 const PAGE_LABELS = {
   overview: 'Buka Beranda',
@@ -241,110 +242,19 @@ function tryMath(rawText) {
 }
 
 // ============================================================================
-// 3. CLEAN, RELEVANCE-VERIFIED WIKIPEDIA SEARCH (ANTI ASAL-ASALAN)
+// 3. FULL-ARTICLE + INFOBOX WIKIPEDIA QA (ANTI ASAL-ASALAN)
 // ============================================================================
-const QUESTION_PREFIX_RE =
-  /^(?:halo\s+|hai\s+|paimon\s+|tolong\s+|coba\s+|bisa\s+|mohon\s+)*(?:jelaskan\s+secara\s+singkat\s+tentang|jelaskan\s+tentang|jelaskan\s+apa\s+itu|jelaskan\s+mengenai|jelaskan|ceritakan\s+tentang|ceritakan|sebutkan|apa\s+yang\s+dimaksud\s+dengan|apa\s+arti\s+dari|apa\s+itu|apakah\s+itu|siapa\s+itu|siapakah\s+nama|siapakah|siapa|pengertian\s+dari|pengertian|definisi\s+dari|definisi|dimana\s+letak|di\s+mana\s+letak|dimana|di\s+mana|kapan\s+terjadinya|bagaimana\s+cara\s+kerja|bagaimana\s+proses|info\s+tentang|tentang)\s+/i
-
-const TRAILING_FILLER_RE = /\s+(?:itu\s+apa|adalah\s+apa|artinya\s+apa|ya|dong|sih|kah)\s*$/i
-
-function extractCleanTopic(rawText) {
-  let t = String(rawText || '')
-    .trim()
-    .replace(/^(?:di\s+luar\s+(?:riset|penelitian)\s*[:\-]?\s*)/i, '')
-    .replace(/[?!.]+$/g, '')
-    .replace(QUESTION_PREFIX_RE, '')
-    .replace(TRAILING_FILLER_RE, '')
-    .trim()
-
-  // Normalize common Indonesian compound queries
-  t = t.replace(/^ibukota\b/i, 'ibu kota')
-  return t
-}
-
-function cleanWikiExtract(extract) {
-  // Remove messy empty/phonetic parentheses e.g. (; /.../) or ()
-  let s = String(extract || '')
-    .replace(/\(\s*[;,]\s*[^)]*\)/g, '')
-    .replace(/\([^)]*\/[^)]*\/[^)]*\)/g, '')
-    .replace(/\(\s*\)/g, '')
-    .replace(/\s{2,}/g, ' ')
-    .trim()
-
-  // Split into clean sentences (max 4 concise sentences so it's never a messy wall of text)
-  const sentences = s.match(/[^.!?]+[.!?]+/g)?.map((x) => x.trim()) || [s]
-  if (sentences.length <= 2) return sentences.join(' ')
-  const lead = sentences[0]
-  const bullets = sentences
-    .slice(1, 4)
-    .map((line) => `- ${line}`)
-    .join('\n')
-  return `${lead}\n\n${bullets}`
-}
-
-function isRelevantWikiResult(queryTopic, title, extract) {
-  const qWords = queryTopic
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .split(/\s+/)
-    .filter((w) => w.length >= 3 && !['dari', 'pada', 'yang', 'untuk', 'dalam', 'negara', 'kota', 'benua'].includes(w))
-
-  if (!qWords.length) return true
-  const hay = `${title} ${extract}`.toLowerCase()
-  return qWords.some((w) => hay.includes(w))
-}
-
-async function fetchWikiSummary(lang, queryTopic) {
-  const searchUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(
-    queryTopic
-  )}&srlimit=3&utf8=1&format=json&origin=*`
-  const res = await fetch(searchUrl)
-  if (!res.ok) return null
-  const json = await res.json()
-  const candidates = json?.query?.search || []
-
-  for (const item of candidates) {
-    if (!item?.title) continue
-    const sumRes = await fetch(
-      `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(item.title)}`
-    )
-    if (!sumRes.ok) continue
-    const sum = await sumRes.json()
-    if (!sum?.extract || sum.type === 'disambiguation') continue
-    if (!isRelevantWikiResult(queryTopic, sum.title, sum.extract)) continue
-
-    return {
-      title: sum.title,
-      formatted: cleanWikiExtract(sum.extract),
-      lang,
-    }
-  }
-  return null
-}
-
 async function askVerifiedWikipedia(rawText) {
-  const topic = extractCleanTopic(rawText)
-  if (!topic || topic.length < 2 || topic.split(/\s+/).length > 8) return null
-
   try {
-    const idHit = await fetchWikiSummary('id', topic)
-    if (idHit) {
-      return {
-        text: `**${idHit.title}**\n\n${idHit.formatted}`,
-        source: `Pengetahuan Umum · Ensiklopedia (${idHit.title})`,
-      }
-    }
-    const enHit = await fetchWikiSummary('en', topic)
-    if (enHit) {
-      return {
-        text: `**${enHit.title}** *(Ensiklopedia Internasional)*\n\n${enHit.formatted}`,
-        source: `General Knowledge · Wikipedia (${enHit.title})`,
-      }
+    const hit = await queryWikipediaSmart(rawText)
+    if (!hit) return null
+    return {
+      text: hit.formattedAnswer,
+      source: hit.source,
     }
   } catch {
     return null
   }
-  return null
 }
 
 // ============================================================================
@@ -412,7 +322,7 @@ function resolveFollowUp(q, context = {}) {
 // 5. MAIN ENTRYPOINT
 // ============================================================================
 const RESEARCH_HINTS =
-  /\b(penelitian|riset|skripsi|jurnal|artikel|jdmsi|ipynb|notebook|colab|dataset|ulasan|korpus|play store|scraping|preprocessing|sastrawi|slang|stopword|negasi|neg_|teks_bersih|teks_model|indoroberta|inset|lexicon|leksikon|kappa|gridsearch|gridsearchcv|mcnemar|binomtest|galat|195|7973|1595|6378|7324|177|tabel|gambar|cell|penulis|peneliti|hadi|zaurdhan|ukhvi|noni|teknokrat)\b/
+  /\b(penelitian|riset|skripsi|jurnal|artikel|jdmsi|ipynb|notebook|colab|dataset|ulasan|korpus|play store|scraping|preprocessing|sastrawi|slang|stopword|negasi|neg_|teks_bersih|teks_model|indoroberta|inset|lexicon|leksikon|kappa|gridsearch|gridsearchcv|mcnemar|binomtest|galat|195|7973|1595|6378|7324|177|tabel|gambar|cell|penulis|peneliti|hadi|zaurdhan|ukhvi|noni)\b/
 
 export async function askPaimonBrain(rawText, _summary, context = {}) {
   let q = normalizeQuery(rawText)
@@ -476,7 +386,7 @@ export async function askPaimonBrain(rawText, _summary, context = {}) {
     if (precise) {
       return {
         text: precise.text,
-        source: 'Artikel JDMSI & Notebook Sentimen_Genshin_NB_vs_KNN.ipynb',
+        source: precise.source || 'Artikel JDMSI & Notebook Sentimen_Genshin_NB_vs_KNN.ipynb',
         topic: precise.topic,
         isFollowUp: Boolean(follow?.keepPrevQuestion),
         action: precise.page ? { label: PAGE_LABELS[precise.page], page: precise.page } : undefined,

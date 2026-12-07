@@ -10,13 +10,14 @@ import {
   Minimize2,
   Copy,
   Check,
+  KeyRound,
 } from 'lucide-react'
 import { predict } from '../api'
 import { num } from '../lib/format'
 import { assetUrl, LabelChip } from './ui'
 import Paimon3D from './Paimon3D'
 import { askPaimonBrain } from '../lib/paimonBrain'
-import { streamPaimonAI, parseAIText } from '../lib/paimonAI'
+import { streamPaimonAI, parseAIText, USER_KEY_STORAGE } from '../lib/paimonAI'
 
 const QUICK_PROMPTS = [
   'Siapa yang menang, Naive Bayes atau KNN?',
@@ -305,6 +306,10 @@ export default function PaimonBot({ summary, go, open, setOpen }) {
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
   const [expanded, setExpanded] = useState(false)
+  const [keyOpen, setKeyOpen] = useState(false)
+  const [apiKeyDraft, setApiKeyDraft] = useState(() =>
+    typeof window !== 'undefined' ? window.localStorage?.getItem(USER_KEY_STORAGE) || '' : ''
+  )
   const [lineIdx, setLineIdx] = useState(0)
   const [paimonHover, setPaimonHover] = useState(false)
   const [lastContext, setLastContext] = useState({})
@@ -507,6 +512,17 @@ export default function PaimonBot({ summary, go, open, setOpen }) {
             </div>
             <div className="flex items-center gap-1.5">
               <button
+                onClick={() => setKeyOpen((v) => !v)}
+                className={`grid h-8 w-8 place-items-center rounded-full border-2 bg-white transition-colors ${
+                  apiKeyDraft.trim()
+                    ? 'border-[#26A68A] text-[#117A63]'
+                    : 'border-[#DEC4A3] text-[#7B614C] hover:text-[#2450C8]'
+                }`}
+                title="Pengaturan API Key Gemini / Groq (Opsional)"
+              >
+                <KeyRound size={13} />
+              </button>
+              <button
                 onClick={() => setExpanded((v) => !v)}
                 className="hidden h-8 w-8 place-items-center rounded-full border-2 border-[#DEC4A3] bg-white text-[#7B614C] hover:text-[#2450C8] sm:grid"
                 title={expanded ? 'Perkecil jendela chat' : 'Perlebar jendela chat'}
@@ -529,6 +545,39 @@ export default function PaimonBot({ summary, go, open, setOpen }) {
               </button>
             </div>
           </div>
+
+          {/* Optional Gemini / Groq API Key Drawer */}
+          {keyOpen && (
+            <div className="border-b-2 border-[#E6CEAE] bg-[#FFF8EB] px-4 py-3 text-[11px] text-[#4A3423]">
+              <p className="font-bold text-[#2450C8]">
+                Mode Turbo LLM Tanpa Batas (Opsional)
+              </p>
+              <p className="mt-0.5 leading-relaxed text-[#5B678A]">
+                Tempel API Key gratis dari <b>Google AI Studio</b> (<code>AIza…</code>) atau <b>Groq</b> (<code>gsk_…</code>) agar tersimpan di browser Anda tanpa kuota antrean publik.
+              </p>
+              <div className="mt-2 flex items-center gap-1.5">
+                <input
+                  type="password"
+                  value={apiKeyDraft}
+                  onChange={(e) => setApiKeyDraft(e.target.value)}
+                  placeholder="AIzaSy... atau gsk_..."
+                  className="input-soft !rounded-xl !py-1.5 !px-2.5 !text-[11px]"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const clean = apiKeyDraft.trim()
+                    if (clean) window.localStorage?.setItem(USER_KEY_STORAGE, clean)
+                    else window.localStorage?.removeItem(USER_KEY_STORAGE)
+                    setKeyOpen(false)
+                  }}
+                  className="btn-ink !rounded-xl !px-3 !py-1.5 !text-[11px]"
+                >
+                  Simpan
+                </button>
+              </div>
+            </div>
+          )}
 
           {/* Messages List */}
           <div ref={listRef} className="flex-1 space-y-3.5 overflow-y-auto bg-[#FFFBF2] p-4">

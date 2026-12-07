@@ -1,4 +1,4 @@
-// AUTO-GENERATED: paragraf Artikel JDMSI (dengan halaman & bab) untuk retrieval offline Paimon.
+// AUTO-GENERATED: paragraf Artikel JDMSI + 35 cell Sentimen_Genshin_NB_vs_KNN.ipynb untuk RAG Paimon AI.
 
 export const ARTICLE_PASSAGES = [
  {
@@ -320,5 +320,218 @@ export const ARTICLE_PASSAGES = [
   "page": 13,
   "section": "REFERENCES",
   "text": "[22] R. Rahmanda and E. B. Setiawan, “Word2Vec on Sentiment Analysis with Synthetic Minority Oversampling Technique and Boosting Algorithm,” Jurnal RESTI (Rekayasa Sistem dan Teknologi Informasi), vol. 6, no. 4, pp. 599–605, 2022, doi: 10.29207/resti.v6i4.4186."
+ }
+]
+
+export const NOTEBOOK_CELLS = [
+ {
+  "cell": 0,
+  "type": "markdown",
+  "source": "# Analisis Komparasi Algoritma Naive Bayes dan KNN pada Sentimen Pemain Game Genshin Impact\n\n**Alur:** Scraping Google Play → Preprocessing → Pelabelan (IndoRoBERTa) → EDA → TF-IDF + (SMOTE) → Tuning GridSearchCV → Evaluasi & Perbandingan Naive Bayes vs KNN",
+  "output": ""
+ },
+ {
+  "cell": 1,
+  "type": "markdown",
+  "source": "## 1. Instalasi & Konfigurasi",
+  "output": ""
+ },
+ {
+  "cell": 2,
+  "type": "code",
+  "source": "!pip install -q google-play-scraper Sastrawi imbalanced-learn transformers",
+  "output": ""
+ },
+ {
+  "cell": 3,
+  "type": "code",
+  "source": "import os, re, time, warnings\nfrom collections import Counter\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nimport seaborn as sns\nfrom scipy.stats import binomtest\n\nfrom Sastrawi.StopWordRemover.StopWordRemoverFactory import StopWordRemoverFactory\nfrom Sastrawi.Stemmer.StemmerFactory import StemmerFactory\n\nfrom sklearn.model_selection import train_test_split, StratifiedKFold, GridSearchCV\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.naive_bayes import MultinomialNB\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.metrics import (accuracy_score, precision_recall_fscore_support,\n                             classification_report, confusion_matrix, cohen_kappa_score)\nfrom imblearn.pipeline import Pipeline\nfrom imblearn.over_sampling import SMOTE\n\nwarnings.filterwarnings('ignore')\nRANDOM_STATE = 42\nBASE = '/content' if os.path.exists('/content') else '.'\nKOLOM_SCRAPING = ['reviewId', 'userName', 'at', 'content', 'score']",
+  "output": ""
+ },
+ {
+  "cell": 4,
+  "type": "markdown",
+  "source": "## 2. Scraping Data (Google Play Store)\nKolom yang diambil: `reviewId`, `userName` (nama tampilan pengguna di Google Play), `at` (waktu), `content` (ulasan), `score` (rating, hanya sebagai pembanding validasi).",
+  "output": ""
+ },
+ {
+  "cell": 5,
+  "type": "code",
+  "source": "_path = f'{BASE}/dataset_genshin_impact.csv'\nTARGET_DATA = 15000\nMIN_KATA = 10\nMAX_MENTAH = 20000\n\n# scraping otomatis jika file belum ada / belum punya semua kolom yang dibutuhkan\nRUN_SCRAPING = True\nif os.path.exists(_path):\n    _lama = pd.read_csv(_path)\n    RUN_SCRAPING = (not set(KOLOM_SCRAPING).issubset(_lama.columns)) or (len(_lama) < TARGET_DATA)\n\nif RUN_SCRAPING:\n    from google_play_scraper import reviews, Sort\n\n    semua, token, gagal, valid = [], None, 0, 0\n    target_aman = int(TARGET_DATA * 1.15)   # cadangan untuk data yang gugur saat dedup\n    while valid < target_aman and len(semua) < MAX_MENTAH:\n        try:\n            batch, token = reviews('com.miHoYo.GenshinImpact', lang='id', country='id',\n                                   sort=Sort.NEWEST, count=200, continuation_token=token)\n            gagal = 0\n        except Exception as e:\n            gagal += 1\n            print(f'Error ({gagal}/5): {e}')\n            if gagal >= 5: break\n            time.sleep(10); continue\n        if not batch:\n            print('Ulasan habis.'); break\n        semua.extend(batch)\n        valid += sum(len(str(r['content']).split()) > MIN_KATA for r in batch)\n        if len(semua) % 2000 < 200:\n            print(f'Mentah: {len(semua)} | lolos filter: {valid}')\n            pd.DataFrame(semua)[KOLOM_SCRAPING].to_csv(f'{BASE}/dataset_mentah_backup.csv', index=False)\n        time.sleep(0.5)\n        if token is None: break\n\n    d = pd.DataFrame(semua)[KOLOM_SCRAPING]\n    d = d.dropna(subset=['content']).drop_duplicates(subset=['content'])\n    print('Mentah (tanpa duplikat):', len(d))\n    d = d[d['content'].apply(lambda x: len(str(x).split()) > MIN_KATA)]\n    print(f'Setelah filter > {MIN_KATA} kata:', len(d))\n    d.to_csv(_path, index=False)\nelse:\n    print('Dataset sudah ada, scraping dilewati.')",
+  "output": "Mentah: 2000 | lolos filter: 935\nMentah: 4000 | lolos filter: 1836\nMentah: 6000 | lolos filter: 2680\nMentah: 8000 | lolos filter: 3477\nMentah: 10000 | lolos filter: 4253\nMentah: 12000 | lolos filter: 5126\nMentah: 14000 | lolos filter: 5831\nMentah: 16000 | lolos filter: 6585\nMentah: 18000 | lolos filter: 7309\nMentah: 20000 | lolos filter: 7976\nMentah (tanpa duplikat): 17084\nSetelah filter > 10 kata: 7976"
+ },
+ {
+  "cell": 6,
+  "type": "markdown",
+  "source": "## 3. Load Data",
+  "output": ""
+ },
+ {
+  "cell": 7,
+  "type": "code",
+  "source": "df = pd.read_csv(_path)\ndf = df.dropna(subset=['content']).drop_duplicates(subset=['content']).reset_index(drop=True)\nprint('Jumlah data mentah:', len(df))\ndf.head()",
+  "output": "Jumlah data mentah: 7976\n                               reviewId           userName  \\\n0  0dfb96d0-2618-47ff-ad8c-96d3eea78663   Yusvian Game2026   \n1  9a161b44-cb0d-49d5-9c53-19c3ae40f660  Nugraha Abi Satya   \n2  686c5b3b-3eaa-495b-9d98-bdf0be6d7fd0            RAFKA 7   \n3  629c9431-46c5-4910-a432-d6e494f33068            Agus 49   \n4  2d824f0a-5f83-46a1-9921-cf0e4571ec6d  Sasameisa maharrr   \n                    at                                            content  \\\n0  2026-11-18 20:01:41  Game Adventure keren dengan peta yang sangat b...   \n1  2026-11-18 17:19:34  game pelit reward buat f2p, udahmah habisin wa...   \n2  2026-11-18 15:04:12  grafik nya bagus bgt tapi kok harus pakai wakt...   \n3  2026-11-18 13:47:43  bug mitya nya kacau sekali, menyesal bela-bela...   \n4  2026-11-18 11:21:59  plz lah hoyo, ini aku mau masukin security ver...   \n   score  \n0      5  \n1      1  \n2      4  \n3      1  \n4      2  "
+ },
+ {
+  "cell": 8,
+  "type": "markdown",
+  "source": "## 4. Preprocessing Teks",
+  "output": ""
+ },
+ {
+  "cell": 9,
+  "type": "code",
+  "source": "NEGASI = {'tidak', 'bukan', 'belum', 'jangan', 'tanpa', 'kurang', 'tak'}\n\nSLANG = {\n    'ga':'tidak','gak':'tidak','nggak':'tidak','ngga':'tidak','gk':'tidak','tdk':'tidak','tak':'tidak',\n    'gabakal':'tidak akan','gasuka':'tidak suka','gabisa':'tidak bisa','gaje':'tidak jelas',\n    'jgn':'jangan','blm':'belum','kagak':'tidak','enggak':'tidak',\n    'klo':'kalau','kalo':'kalau','kl':'kalau','yg':'yang','dgn':'dengan','utk':'untuk','untk':'untuk',\n    'krn':'karena','karna':'karena','tp':'tapi','cmn':'cuma','cuman':'cuma','bs':'bisa',\n    'udah':'sudah','udh':'sudah','dah':'sudah','sdh':'sudah','lg':'lagi','lgi':'lagi','emg':'memang',\n    'bgt':'banget','bngt':'banget','bgtt':'banget','bgd':'banget','sy':'saya','gw':'saya','gue':'saya',\n    'gua':'saya','aku':'saya','pake':'pakai','pk':'pakai','jg':'juga','jga':'juga','sm':'sama','dr':'dari',\n    'trs':'terus','trus':'terus','bkn':'bukan','org':'orang','skrg':'sekarang','sekrg':'sekarang',\n    'bnyk':'banyak','sdkt':'sedikit','mnding':'mending','pdhl':'padahal','spy':'supaya','biar':'supaya',\n    'bgs':'bagus','jlk':'jelek','mantul':'mantap','mantab':'mantap','kerenn':'keren','thx':'terima kasih',\n    'makasih':'terima kasih','tks':'terima kasih','plis':'tolong','pls':'tolong','please':'tolong',\n    'lemot':'lambat','ngelag':'lag','ngelek':'lag','lagging':'lag','nge-lag':'lag','uninstal':'uninstall',\n    'donwolod':'download','donlod':'download','rungkad':'rugi',\n}\n\nSTOPWORDS = set(StopWordRemoverFactory().get_stop_words()) - NEGASI   # kata negasi dipertahankan\nstemmer = StemmerFactory().create_stemmer()\n_stem_cache = {}\n\ndef stem_kata(w):\n    if w in NEGASI:\n        return w\n    if w not in _stem_cache:\n        _stem_cache[w] = stemmer.stem(w)\n    return _stem_cache[w]\n\ndef preprocess(text):\n    t = str(text).lower()                                          # case folding\n    t = re.sub(r'http\\S+|www\\S+', ' ', t)                          # hapus URL\n    t = re.sub(r'[^a-z\\s]', ' ', t)                                # hapus angka & simbol\n    t = re.sub(r'(.)\\1{2,}', r'\\1', t)                             # bagusss -> bagus\n    tokens = t.split()                                             # tokenizing\n    norm = []\n    for w in tokens:                                               # normalisasi slang\n        norm.extend(SLANG.get(w, w).split())\n    norm = [w for w in norm if w not in STOPWORDS and len(w) > 1]  # stopword removal\n    return [stem_kata(w) for w in norm]                            # stemming\n\ndef gabung_negasi(tokens):\n    # \"tidak bagus\" -> \"neg_bagus\"\n    out, i = [], 0\n    while i < len(tokens):\n        if tokens[i] in NEGASI and i + 1 < len(tokens) and tokens[i+1] not in NEGASI:\n            out.append('neg_' + tokens[i+1]); i += 2\n        else:\n            out.append(tokens[i]); i += 1\n    return out",
+  "output": ""
+ },
+ {
+  "cell": 10,
+  "type": "code",
+  "source": "df['tokens'] = df['content'].apply(preprocess)\ndf['n_token'] = df['tokens'].apply(len)\n\nn0 = len(df)\ndf = df[df['n_token'] >= 1].reset_index(drop=True)\nprint(f'Dibuang karena kosong setelah cleaning: {n0 - len(df)}')\n\ndf['teks_bersih'] = df['tokens'].apply(lambda t: ' '.join(t))\ndf['teks_model']  = df['tokens'].apply(lambda t: ' '.join(gabung_negasi(t)))\n\n# hapus duplikat SETELAH preprocessing (mencegah teks identik ada di train & test)\nn1 = len(df)\ndf = df.drop_duplicates(subset=['teks_model']).reset_index(drop=True)\nprint(f'Dibuang karena duplikat setelah preprocessing: {n1 - len(df)}')\ndf = df.head(TARGET_DATA).reset_index(drop=True)   # ambil tepat TARGET_DATA (ulasan terbaru)\nprint('Total data siap diproses:', len(df))\ndf[['userName', 'content', 'teks_bersih', 'teks_model']].head()",
+  "output": "Dibuang karena kosong setelah cleaning: 2\nDibuang karena duplikat setelah preprocessing: 1\nTotal data siap diproses: 7973\n            userName                                            content  \\\n0   Yusvian Game2026  Game Adventure keren dengan peta yang sangat b...   \n1  Nugraha Abi Satya  game pelit reward buat f2p, udahmah habisin wa...   \n2            RAFKA 7  grafik nya bagus bgt tapi kok harus pakai wakt...   \n3            Agus 49  bug mitya nya kacau sekali, menyesal bela-bela...   \n4  Sasameisa maharrr  plz lah hoyo, ini aku mau masukin security ver...   \n                                         teks_bersih  \\\n0  game adventure keren peta sangat besar jalan c...   \n1  game pelit reward buat udahmah habisin waktu j...   \n2  grafik nya bagus banget kok pakai waktu buat main   \n3  bug mitya nya kacau sekali sesal bela bain gac...   \n4  plz lah hoyo mau masukin security verification...   \n                                          teks_model  \n0  game adventure keren peta sangat besar jalan c...  \n1  game pelit reward buat udahmah habisin waktu j...  \n2  grafik nya bagus banget kok pakai waktu buat main  \n3  bug mitya nya kacau sekali sesal bela bain gac...  \n4  plz lah hoyo mau masukin security verification...  "
+ },
+ {
+  "cell": 11,
+  "type": "markdown",
+  "source": "## 5. Pelabelan Sentimen\n### 5.1 Lexicon InSet (sebagai pembanding)\nLabel utama berasal dari IndoRoBERTa (5.2). Lexicon dipakai sebagai label pembanding dan validasi.",
+  "output": ""
+ },
+ {
+  "cell": 12,
+  "type": "code",
+  "source": "URL_POS = 'https://raw.githubusercontent.com/fajri91/InSet/master/positive.tsv'\nURL_NEG = 'https://raw.githubusercontent.com/fajri91/InSet/master/negative.tsv'\ninset = pd.concat([pd.read_csv(URL_POS, sep='\\t'), pd.read_csv(URL_NEG, sep='\\t')], ignore_index=True)\ninset['weight'] = pd.to_numeric(inset['weight'], errors='coerce')\ninset = inset.dropna()\ninset['stem'] = inset['word'].astype(str).apply(stem_kata)\nLEX = inset.groupby('stem')['weight'].mean().to_dict()\n\n# kata topik (bukan opini) dikeluarkan dari lexicon\nTOPIK = ['gacha','grafik','story','cerita','storage','memori','penuh','waifu','karakter','game','main',\n         'update','versi','server','banner','event','akun','level','dunia','abyss','spiral','boss','item',\n         'mode','data','download','unduh','install','hp','handphone','layar','fps','gambar','suara','musik']\nfor k in TOPIK:\n    LEX.pop(stem_kata(k), None)\n\n# kata opini khas ulasan game\nDOMAIN = {\n    'lag':-3,'bug':-3,'nerf':-3,'sampah':-4,'ampas':-4,'kecewa':-4,'jelek':-3,'buruk':-3,'lambat':-2,\n    'panas':-2,'crash':-3,'error':-3,'rugi':-3,'pelit':-3,'toxic':-3,'bosan':-3,'bosen':-3,'mahal':-3,\n    'susah':-2,'uninstall':-3,'hapus':-2,'tolol':-4,'anjing':-4,'benci':-4,'parah':-3,'rusak':-3,\n    'patah':-3,'macet':-3,'keluar':-1,'ribet':-2,'curang':-3,'tipu':-4,'scam':-4,\n    'bagus':3,'keren':3,'seru':3,'mantap':3,'asyik':3,'nyaman':3,'terbaik':4,'love':3,'suka':3,'puas':3,\n    'indah':3,'recommended':3,'rekomendasi':3,'lancar':3,'stabil':3,'adil':2,'murah':2,'hebat':3,'cinta':3,\n}\nfor k, v in DOMAIN.items():\n    LEX[stem_kata(k)] = v\nprint('Total kata lexicon:', len(LEX))\n\ndef skor_sentimen(tokens):\n    s = 0\n    for i, t in enumerate(tokens):\n        w = LEX.get(t, 0)\n        if w == 0:\n            continue\n        if any(x in NEGASI for x in tokens[max(0, i-2):i]):   # negasi membalik polaritas\n            w = -w\n        s += w\n    return s\n\ndf['skor_lex'] = df['tokens'].apply(skor_sentimen)\ndf['label_lexicon'] = np.where(df['skor_lex'] > 0, 'positif', np.where(df['skor_lex'] < 0, 'negatif', 'netral'))\nprint(df['label_lexicon'].value_counts())",
+  "output": "Total kata lexicon: 6544\nlabel_lexicon\nnegatif    4603\npositif    3151\nnetral      219\nName: count, dtype: int64"
+ },
+ {
+  "cell": 13,
+  "type": "markdown",
+  "source": "### 5.2 IndoRoBERTa (label utama)\nModel: `w11wo/indonesian-roberta-base-sentiment-classifier`. Komentar netral dialihkan ke sisi yang lebih condong (positif/negatif) agar tidak ada data yang dibuang.",
+  "output": ""
+ },
+ {
+  "cell": 14,
+  "type": "code",
+  "source": "import torch\nfrom transformers import pipeline\nfrom tqdm.auto import tqdm\n\nMODEL_ID = 'w11wo/indonesian-roberta-base-sentiment-classifier'\nCACHE_BERT = f'{BASE}/cache_label_indoroberta.csv'\n\ndef kunci_label(l):\n    l = str(l).lower()\n    if l.startswith('pos') or l == 'label_0': return 'pos'\n    if l.startswith('neg') or l == 'label_2': return 'neg'\n    return 'net'\n\nteks = df['content'].astype(str).str.replace(r'\\s+', ' ', regex=True).str.strip().tolist()\n\npakai_cache = False\nif os.path.exists(CACHE_BERT):\n    cache = pd.read_csv(CACHE_BERT)\n    if len(cache) == len(df) and cache['teks'].tolist() == teks:\n        df['p_pos'], df['p_neg'], df['p_net'] = cache['p_pos'].values, cache['p_neg'].values, cache['p_net'].values\n        pakai_cache = True\n        print('Memakai cache hasil IndoRoBERTa.')\n\nif not pakai_cache:\n    device = 0 if torch.cuda.is_available() else -1\n    print('Device:', 'GPU' if device == 0 else 'CPU (lebih lambat, aktifkan GPU: Runtime > Change runtime type)')\n    clf = pipeline('text-classification', model=MODEL_ID, tokenizer=MODEL_ID,\n                   device=device, truncation=True, max_length=128, top_k=None)\n    print('Label model:', clf.model.config.id2label)\n    p_pos, p_neg, p_net = [], [], []\n    for i in tqdm(range(0, len(teks), 256)):\n        for skor_kelas in clf(teks[i:i+256], batch_size=32):\n            d = {kunci_label(s['label']): s['score'] for s in skor_kelas}\n            p_pos.append(d.get('pos', 0.0)); p_neg.append(d.get('neg', 0.0)); p_net.append(d.get('net', 0.0))\n    df['p_pos'], df['p_neg'], df['p_net'] = p_pos, p_neg, p_net\n    df[['p_pos', 'p_neg', 'p_net']].assign(teks=teks).to_csv(CACHE_BERT, index=False)\n\ndf['label_bert'] = np.where(df['p_pos'] >= df['p_neg'], 'positif', 'negatif')\nkelas_teratas = df[['p_pos', 'p_neg', 'p_net']].idxmax(axis=1)\nprint('Komentar netral yang dialihkan ke sisi terdekat:', int((kelas_teratas == 'p_net').sum()))\nprint('\\nLabel IndoRoBERTa:\\n', df['label_bert'].value_counts())",
+  "output": "Device: CPU (lebih lambat, aktifkan GPU: Runtime > Change runtime type)\nLabel model: {0: 'positive', 1: 'neutral', 2: 'negative'}\nKomentar netral yang dialihkan ke sisi terdekat: 290\nLabel IndoRoBERTa:\n label_bert\nnegatif    4945\npositif    3028\nName: count, dtype: int64"
+ },
+ {
+  "cell": 15,
+  "type": "markdown",
+  "source": "### 5.3 Validasi terhadap Rating\nRating bukan dipakai sebagai label, hanya pembanding (rating 4-5 = positif, 1-2 = negatif, 3 dikeluarkan dari perbandingan saja).",
+  "output": ""
+ },
+ {
+  "cell": 16,
+  "type": "code",
+  "source": "df['label_lexicon_biner'] = np.where(df['skor_lex'] > 0, 'positif',\n                             np.where(df['skor_lex'] < 0, 'negatif', df['label_bert']))\n\ndf['label_rating'] = df['score'].apply(lambda r: 'positif' if r >= 4 else ('negatif' if r <= 2 else 'netral'))\ncek = df[df['label_rating'] != 'netral']\nvalidasi = []\nfor nama, kol in [('Lexicon', 'label_lexicon_biner'), ('IndoRoBERTa', 'label_bert')]:\n    validasi.append({'Sumber label': nama, 'Data dibandingkan': len(cek),\n                     'Kesepakatan dgn rating (%)': (cek[kol] == cek['label_rating']).mean() * 100,\n                     \"Cohen's Kappa\": cohen_kappa_score(cek['label_rating'], cek[kol])})\n    print(pd.crosstab(cek['label_rating'], cek[kol], rownames=['Rating'], colnames=[nama]), '\\n')\npd.DataFrame(validasi).round(3)",
+  "output": "Lexicon  negatif  positif\nRating                   \nnegatif     2504      763\npositif     1824     2233 \nIndoRoBERTa  negatif  positif\nRating                       \nnegatif         2961      306\npositif         1461     2596 \n  Sumber label  Data dibandingkan  Kesepakatan dgn rating (%)  Cohen's Kappa\n0      Lexicon               7324                      64.678          0.307\n1  IndoRoBERTa               7324                      75.874          0.528"
+ },
+ {
+  "cell": 17,
+  "type": "markdown",
+  "source": "### 5.4 Label Akhir",
+  "output": ""
+ },
+ {
+  "cell": 18,
+  "type": "code",
+  "source": "LABEL_MODE = 'indoroberta'   # 'indoroberta' (disarankan) atau 'lexicon'\n\ndata = df.copy()\ndata['label'] = data['label_bert'] if LABEL_MODE == 'indoroberta' else data['label_lexicon_biner']\ndata = data.reset_index(drop=True)\n\nprint(f'Mode label : {LABEL_MODE} | Total data: {len(data)}')\npd.concat([data['label'].value_counts().rename('jumlah'),\n           data['label'].value_counts(normalize=True).round(3).rename('proporsi')], axis=1)",
+  "output": "Mode label : indoroberta | Total data: 7973\n         jumlah  proporsi\nlabel                    \nnegatif    4945      0.62\npositif    3028      0.38"
+ },
+ {
+  "cell": 19,
+  "type": "markdown",
+  "source": "## 6. Eksplorasi Data (EDA)",
+  "output": ""
+ },
+ {
+  "cell": 20,
+  "type": "code",
+  "source": "fig, ax = plt.subplots(1, 2, figsize=(11, 4))\nsns.countplot(data=data, x='label', order=['negatif', 'positif'], palette=['#e74c3c', '#3498db'], ax=ax[0])\nax[0].set_title('Distribusi Label'); ax[0].set_xlabel(''); ax[0].set_ylabel('Jumlah')\nfor c in ax[0].containers: ax[0].bar_label(c)\n\ndata['panjang_kata'] = data['content'].astype(str).str.split().str.len()\nsns.histplot(data['panjang_kata'].clip(upper=100), bins=30, ax=ax[1], color='#7f8c8d')\nax[1].set_title('Distribusi Panjang Ulasan (kata, dipotong 100)'); ax[1].set_xlabel('Jumlah kata')\nplt.tight_layout(); plt.show()\n\n# 15 kata paling sering per kelas\ntop = {}\nfor lb in ['positif', 'negatif']:\n    cnt = Counter(' '.join(data.loc[data['label'] == lb, 'teks_bersih']).split())\n    top[lb] = cnt.most_common(15)\npd.DataFrame({lb: [f'{w} ({n})' for w, n in top[lb]] for lb in top})",
+  "output": "<Figure size 1100x400 with 2 Axes>\n           positif         negatif\n0      game (2516)    tidak (3484)\n1       nya (1997)     game (2679)\n2     bagus (1693)      nya (2256)\n3     tidak (1121)     main (1427)\n4      main (1022)     skip (1100)\n5     banget (850)     kalau (999)\n6   karakter (660)      buat (988)\n7       seru (630)    banget (940)\n8       buat (602)       aja (916)\n9     sangat (600)      lama (911)\n10    banyak (585)     bagus (880)\n11   genshin (553)  karakter (847)\n12      suka (528)    banyak (808)\n13     kalau (499)      jadi (735)\n14    grafik (480)     quest (734)"
+ },
+ {
+  "cell": 21,
+  "type": "markdown",
+  "source": "## 7. Simpan Dataset",
+  "output": ""
+ },
+ {
+  "cell": 22,
+  "type": "code",
+  "source": "mentah = pd.read_csv(_path)\nkolom_bersih = ['reviewId', 'userName', 'at', 'content', 'score', 'teks_bersih', 'teks_model', 'label']\nbersih = data[[k for k in kolom_bersih if k in data.columns]]\n\nmentah.to_csv(f'{BASE}/data_mentah_genshin.csv', index=False, encoding='utf-8-sig')\nbersih.to_csv(f'{BASE}/data_bersih_genshin.csv', index=False, encoding='utf-8-sig')\nprint('Data mentah :', mentah.shape, '-> data_mentah_genshin.csv')\nprint('Data bersih :', bersih.shape, '-> data_bersih_genshin.csv')\n\ntry:\n    from google.colab import files\n    files.download(f'{BASE}/data_mentah_genshin.csv')\n    files.download(f'{BASE}/data_bersih_genshin.csv')\nexcept ImportError:\n    print('Bukan Colab: file tersimpan di folder kerja.')",
+  "output": "Data mentah : (7976, 5) -> data_mentah_genshin.csv\nData bersih : (7973, 8) -> data_bersih_genshin.csv"
+ },
+ {
+  "cell": 23,
+  "type": "markdown",
+  "source": "## 8. Split Data & Pipeline\nTF-IDF dan SMOTE berada di dalam pipeline, sehingga hanya di-fit pada data latih tiap fold (tanpa kebocoran data).",
+  "output": ""
+ },
+ {
+  "cell": 24,
+  "type": "code",
+  "source": "X, y = data['teks_model'], data['label']\nX_train, X_test, y_train, y_test = train_test_split(\n    X, y, test_size=0.2, random_state=RANDOM_STATE, stratify=y)\nprint('Train:', len(X_train), '| Test:', len(X_test))\n\ncv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)\nSMOTE_OPSI = ['passthrough', SMOTE(random_state=RANDOM_STATE)]\nTFIDF_NGRAM = [(1, 1), (1, 2)]\n\npipe_nb = Pipeline([('tfidf', TfidfVectorizer(min_df=2)),\n                    ('smote', 'passthrough'),\n                    ('clf', MultinomialNB())])\ngrid_nb = {'tfidf__ngram_range': TFIDF_NGRAM,\n           'smote': SMOTE_OPSI,\n           'clf__alpha': [0.01, 0.1, 0.5, 1.0]}\n\npipe_knn = Pipeline([('tfidf', TfidfVectorizer(min_df=2)),\n                     ('smote', 'passthrough'),\n                     ('clf', KNeighborsClassifier(metric='cosine', algorithm='brute'))])\ngrid_knn = {'tfidf__ngram_range': TFIDF_NGRAM,\n            'smote': SMOTE_OPSI,\n            'clf__n_neighbors': [3, 5, 7, 9],\n            'clf__weights': ['uniform', 'distance']}",
+  "output": "Train: 6378 | Test: 1595"
+ },
+ {
+  "cell": 25,
+  "type": "markdown",
+  "source": "## 9. Tuning Hyperparameter (GridSearchCV 5-fold, skor F1 macro)",
+  "output": ""
+ },
+ {
+  "cell": 26,
+  "type": "code",
+  "source": "gs_nb  = GridSearchCV(pipe_nb,  grid_nb,  scoring='f1_macro', cv=cv, n_jobs=-1, refit=True)\ngs_knn = GridSearchCV(pipe_knn, grid_knn, scoring='f1_macro', cv=cv, n_jobs=-1, refit=True)\n\nprint('Tuning Naive Bayes...'); gs_nb.fit(X_train, y_train)\nprint('Tuning KNN...');         gs_knn.fit(X_train, y_train)\n\ndef ringkas(p):\n    p = dict(p); p['smote'] = 'SMOTE' if p['smote'] != 'passthrough' else 'tanpa SMOTE'\n    return p\n\nprint('Naive Bayes:', ringkas(gs_nb.best_params_), '| CV F1 macro =', round(gs_nb.best_score_, 4))\nprint('KNN        :', ringkas(gs_knn.best_params_), '| CV F1 macro =', round(gs_knn.best_score_, 4))",
+  "output": "Tuning Naive Bayes...\nTuning KNN...\nNaive Bayes: {'clf__alpha': 0.5, 'smote': 'SMOTE', 'tfidf__ngram_range': (1, 2)} | CV F1 macro = 0.8263\nKNN        : {'clf__n_neighbors': 9, 'clf__weights': 'distance', 'smote': 'tanpa SMOTE', 'tfidf__ngram_range': (1, 2)} | CV F1 macro = 0.7707"
+ },
+ {
+  "cell": 27,
+  "type": "code",
+  "source": "def cv_row(gs, nama):\n    i = gs.best_index_; r = gs.cv_results_\n    return {'Model': nama, 'CV F1 macro (mean)': r['mean_test_score'][i], 'CV F1 macro (std)': r['std_test_score'][i]}\n\npd.DataFrame([cv_row(gs_nb, 'Naive Bayes'), cv_row(gs_knn, 'KNN')]).round(4)",
+  "output": "         Model  CV F1 macro (mean)  CV F1 macro (std)\n0  Naive Bayes              0.8263             0.0055\n1          KNN              0.7707             0.0092"
+ },
+ {
+  "cell": 28,
+  "type": "markdown",
+  "source": "## 10. Evaluasi pada Data Uji",
+  "output": ""
+ },
+ {
+  "cell": 29,
+  "type": "code",
+  "source": "hasil, preds = [], {}\nfor nama, gs in [('Naive Bayes', gs_nb), ('KNN', gs_knn)]:\n    t0 = time.perf_counter()\n    p = gs.best_estimator_.predict(X_test)\n    t_pred = time.perf_counter() - t0\n    preds[nama] = np.asarray(p)\n    pr, rc, f1, _ = precision_recall_fscore_support(y_test, p, average='macro', zero_division=0)\n    hasil.append({'Model': nama, 'Akurasi': accuracy_score(y_test, p),\n                  'Precision (macro)': pr, 'Recall (macro)': rc, 'F1 (macro)': f1,\n                  'Waktu training (detik)': gs.refit_time_, 'Waktu prediksi (detik)': t_pred})\n    print(f'===== {nama} =====')\n    print(classification_report(y_test, p, zero_division=0))\n\ndf_hasil = pd.DataFrame(hasil).set_index('Model').round(4)\ndf_hasil",
+  "output": "===== Naive Bayes =====\n              precision    recall  f1-score   support\n     negatif       0.86      0.85      0.86       989\n     positif       0.76      0.78      0.77       606\n    accuracy                           0.82      1595\n   macro avg       0.81      0.82      0.81      1595\nweighted avg       0.83      0.82      0.82      1595\n===== KNN =====\n              precision    recall  f1-score   support\n     negatif       0.78      0.86      0.82       989\n     positif       0.73      0.61      0.67       606\n    accuracy                           0.77      1595\n   macro avg       0.76      0.74      0.74      1595\nweighted avg       0.76      0.77      0.76      1595\n             Akurasi  Precision (macro)  Recall (macro)  F1 (macro)  \\\nModel                                                                 \nNaive Bayes   0.8245             0.8132          0.8163      0.8146   \nKNN           0.7668             0.7571          0.7368      0.7434   \n             Waktu training (detik)  Waktu prediksi (detik)  \nModel                                                        \nNaive Bayes                  0.7172                  0.0705  \nKNN                          0.3791                  0.5324  "
+ },
+ {
+  "cell": 30,
+  "type": "code",
+  "source": "labels = ['negatif', 'positif']\nfig, ax = plt.subplots(1, 2, figsize=(11, 4.5))\nfor a, nama in zip(ax, ['Naive Bayes', 'KNN']):\n    cm = confusion_matrix(y_test, preds[nama], labels=labels)\n    sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', xticklabels=labels, yticklabels=labels, ax=a, cbar=False)\n    a.set_title(f'Confusion Matrix - {nama}'); a.set_xlabel('Prediksi'); a.set_ylabel('Aktual')\nplt.tight_layout(); plt.show()",
+  "output": "<Figure size 1100x450 with 2 Axes>"
+ },
+ {
+  "cell": 31,
+  "type": "code",
+  "source": "metrik = ['Akurasi', 'Precision (macro)', 'Recall (macro)', 'F1 (macro)']\nax = (df_hasil[metrik] * 100).T.plot(kind='bar', figsize=(9, 5), color=['#3498db', '#e74c3c'], rot=0)\nax.set_ylabel('Nilai (%)'); ax.set_ylim(0, 100)\nax.set_title('Perbandingan Naive Bayes vs KNN (Data Uji)')\nfor c in ax.containers:\n    ax.bar_label(c, fmt='%.1f', padding=2)\nplt.tight_layout(); plt.show()\n\nprint('Model terbaik (F1 macro):', df_hasil['F1 (macro)'].idxmax())",
+  "output": "<Figure size 900x500 with 1 Axes>\nModel terbaik (F1 macro): Naive Bayes"
+ },
+ {
+  "cell": 32,
+  "type": "markdown",
+  "source": "## 11. Uji Signifikansi (McNemar) & Analisis Kesalahan",
+  "output": ""
+ },
+ {
+  "cell": 33,
+  "type": "code",
+  "source": "yt = np.asarray(y_test)\nbenar_nb  = preds['Naive Bayes'] == yt\nbenar_knn = preds['KNN'] == yt\nb = int((benar_nb & ~benar_knn).sum())    # NB benar, KNN salah\nc = int((~benar_nb & benar_knn).sum())    # NB salah, KNN benar\np_val = binomtest(min(b, c), b + c, 0.5).pvalue if (b + c) > 0 else 1.0\n\nprint(f'NB benar & KNN salah : {b}')\nprint(f'NB salah & KNN benar : {c}')\nprint(f'p-value (McNemar exact) = {p_val:.4f} ->',\n      'perbedaan signifikan (alpha 0,05)' if p_val < 0.05 else 'perbedaan TIDAK signifikan (alpha 0,05)')",
+  "output": "NB benar & KNN salah : 177\nNB salah & KNN benar : 85\np-value (McNemar exact) = 0.0000 -> perbedaan signifikan (alpha 0,05)"
+ },
+ {
+  "cell": 34,
+  "type": "code",
+  "source": "# contoh ulasan yang salah diprediksi oleh kedua model\nsalah = pd.DataFrame({'userName': data.loc[X_test.index, 'userName'].values if 'userName' in data.columns else '',\n                      'ulasan': data.loc[X_test.index, 'content'].values,\n                      'label': yt, 'prediksi_NB': preds['Naive Bayes'], 'prediksi_KNN': preds['KNN']})\nsalah_dua = salah[(salah['label'] != salah['prediksi_NB']) & (salah['label'] != salah['prediksi_KNN'])]\nprint('Jumlah ulasan salah di kedua model:', len(salah_dua))\nsalah_dua.head(10)",
+  "output": "Jumlah ulasan salah di kedua model: 195\n                  userName                                             ulasan  \\\n9              Faris Hakim  tolong lebih dengarkan feedback dari para fans...   \n23     1Million Subscriber  udahlah ni gem emg ga salah kalo d bilang yg t...   \n24             Muti Asiffa  kasih multi player sama bisa on mic biar seru ...   \n30              Banyu Biru  ok lah untuk gameplay nya masih bagus tapi ada...   \n39  Raden Eddy Martadinata  saya memainkan game ini sudah lama dan melihat...   \n44            Ario Saputro  harusnya di aksi custom tombol skill, basic at...   \n53        Andypratama Andy  Bagos banget coy wajib di download ya GG parah...   \n67            Callum Jones  aku main ini ngak pernah dapet karakter baru d...   \n70             Sasmita Aan  sudah bagus gamenya aku maen di hp vivo y03 ra...   \n71                Hendra S  good story and lore, please don't focus on gra...   \n      label prediksi_NB prediksi_KNN  \n9   positif     negatif      negatif  \n23  positif     negatif      negatif  \n24  negatif     positif      positif  \n30  negatif     positif      positif  \n39  negatif     positif      positif  \n44  positif     negatif      negatif  \n53  negatif     positif      positif  \n67  positif     negatif      negatif  \n70  positif     negatif      negatif  \n71  negatif     positif      positif  "
  }
 ]

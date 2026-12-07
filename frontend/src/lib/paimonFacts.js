@@ -746,8 +746,17 @@ const FACTS = [
     ref: 'Artikel Bab 2.5 & Bab 3.4 (Tabel 5); Notebook Cell 24–27',
   },
   {
+    topic: 'campus',
+    source: 'Pengetahuan Umum · Profil Universitas Teknokrat Indonesia',
+    re: /\b(rektor|wakil rektor|warek)\b.{0,35}\bteknokrat\b|\bteknokrat\b.{0,35}\b(rektor|wakil rektor|warek)\b/,
+    text:
+      `Rektor **Universitas Teknokrat Indonesia** saat ini adalah **Prof. Dr. H. M. Nasrullah Yusuf, S.E., M.B.A.**, didampingi Wakil Rektor **Dr. H. Mahathir Muhammad, S.E., M.M.** Kampus ini berlokasi di Jl. Zainal Abidin Pagar Alam No. 9–11, Labuhan Ratu, Kota Bandar Lampung.`,
+    ref: 'Profil Resmi Universitas Teknokrat Indonesia',
+  },
+  {
     topic: 'authors',
-    re: /penulis|peneliti|pembuat|author|siapa yang meneliti|email|teknokrat|afiliasi|jdmsi/,
+    re: /\b(penulis|peneliti|pembuat|author|tim riset)\b|siapa yang (meneliti|menulis|membuat)|email penulis|afiliasi penulis/,
+    not: /\b(rektor|dekan|kaprodi|dosen pembimbing)\b/,
     text:
       `**Identitas Peneliti & Afiliasi Artikel (Jurnal JDMSI):**\n` +
       `1. **Hadi Priono** (\`hadi_priono@teknokrat.ac.id\`)\n` +
@@ -792,7 +801,7 @@ const FACTS = [
   },
   {
     topic: 'overview',
-    re: /library|pustaka python|tools|versi|dipakai di colab|isi notebook|berapa cell/,
+    re: /\b(library|pustaka python|dipakai di colab|isi notebook|struktur notebook|berapa cell)\b/,
     text:
       `Notebook **\`Sentimen_Genshin_NB_vs_KNN.ipynb\`** terdiri atas **35 cell (12 Markdown & 23 Kode Python)** menggunakan pustaka utama:\n` +
       `- \`google-play-scraper\` — pengambilan ulasan Google Play Store\n` +
@@ -822,7 +831,7 @@ const FACTS = [
 export function factAnswer(q) {
   for (const f of FACTS) {
     if (f.re.test(q) && !(f.not && f.not.test(q))) {
-      return { text: f.text + cite(f.ref), topic: f.topic, page: f.page }
+      return { text: f.text + cite(f.ref), topic: f.topic, page: f.page, source: f.source }
     }
   }
   return null
