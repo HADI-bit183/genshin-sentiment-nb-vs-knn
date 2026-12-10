@@ -176,7 +176,7 @@ export default function Overview({ summary, go, onOpenAuthors }) {
             <p className="mt-4 max-w-lg text-sm leading-relaxed text-[#39456E] sm:text-[15px]">
               Komparasi performa <b className="text-[#117A63]">Multinomial Naive Bayes</b> dan{' '}
               <b className="text-[#5B47C7]">K-Nearest Neighbors (KNN)</b> pada{' '}
-              <b className="text-[#2450C8]">{num(D.rows)}</b> ulasan pemain Google Play Store dengan IndoRoBERTa, TF-IDF (1,2), SMOTE, dan Uji McNemar Exact.
+              <b className="text-[#2450C8]">{num(D.rows)}</b> ulasan pemain game Genshin Impact berbahasa Indonesia yang diperoleh melalui scraping Google Play Store (google-play-scraper) dan preprocessing, menggunakan pelabelan IndoRoBERTa, pembobotan TF-IDF (1,2), SMOTE, serta uji McNemar exact.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
